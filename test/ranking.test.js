@@ -12,7 +12,17 @@ test("랭킹 풀이 보너스는 누적 풀이 수에 따라 최대 200점에 �
 test("랭킹 난이도 점수는 상위 레벨일수록 더 큰 폭으로 증가한다", async () => {
   const { RANKING_DIFFICULTY_POINTS } = await import("../lib/ranking.ts")
 
-  assert.deepEqual(RANKING_DIFFICULTY_POINTS, [5, 8, 13, 21, 34, 55])
+  assert.deepEqual(RANKING_DIFFICULTY_POINTS, [5, 8, 14, 18, 33, 55])
+})
+
+test("공통 티어 가중치는 브론즈5부터 루비1까지 단조 증가한다", async () => {
+  const { tierPoints } = await import("../lib/ranking.ts")
+  const points = Array.from({ length: 30 }, (_, index) => tierPoints(index + 1))
+
+  assert.deepEqual(points, [
+    4, 5, 6, 6, 7, 8, 9, 11, 12, 14, 16, 18, 20, 23, 26,
+    29, 33, 38, 43, 48, 55, 62, 71, 80, 91, 103, 117, 133, 151, 171,
+  ])
 })
 
 test("랭킹 난이도 점수는 가장 어려운 100문제만 반영한다", async () => {

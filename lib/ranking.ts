@@ -1,7 +1,16 @@
 export const RANKING_TOP_PROBLEM_LIMIT = 100
 export const RANKING_SOLVE_BONUS_MAX = 200
 export const RANKING_SOLVE_BONUS_DECAY = 0.997
-export const RANKING_DIFFICULTY_POINTS = [5, 8, 13, 21, 34, 55] as const
+// 공통 난이도 척도는 solved.ac 레벨(1 브론즈5 ~ 30 루비1)이다. supabase/common-tier-score.sql과 같아야 한다.
+// 프로그래머스 Lv0~5 → 브론즈4, 실버5, 실버1, 골드4, 플래티넘4, 다이아5
+export const PROGRAMMERS_LEVEL_TIERS = [2, 6, 10, 12, 17, 21] as const
+
+// 티어당 약 1.13배: 브론즈4 5점, 다이아5 55점, 루비1 171점
+export function tierPoints(tier: number) {
+  return Math.round(5 * 11 ** ((tier - 2) / 19))
+}
+
+export const RANKING_DIFFICULTY_POINTS = PROGRAMMERS_LEVEL_TIERS.map(tierPoints)
 
 type RankingDifficultyLevel = 0 | 1 | 2 | 3 | 4 | 5
 
