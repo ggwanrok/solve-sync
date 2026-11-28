@@ -8,6 +8,12 @@ function fixtureClient(failingTable) {
     title: `문제 ${index}`, url: `https://example.com/${index}`, language: "Python",
     problem_type: "algorithm", difficulty: 1, accepted_at: "2026-09-01T00:00:00Z",
   }))
+  // 같은 번호의 백준 문제는 프로그래머스 복습·메모와 섞이면 안 된다.
+  solves.push({
+    id: "boj-1004", user_id: "viewer", platform: "boj", problem_id: "1004",
+    title: "백준 1004", url: "https://www.acmicpc.net/problem/1004", language: "C++17",
+    problem_type: "algorithm", difficulty: 3, tier: 13, accepted_at: "2026-08-01T00:00:00Z",
+  })
   const rows = {
     solve_events: solves,
     problem_memos: [{
@@ -46,9 +52,14 @@ test("1000개를 넘는 풀이에서도 오래된 복습 문제와 메모를 빠
   const { loadProblemNotes } = await import("../lib/server/problem-notes.ts")
   const { filterBookmarkedProblems } = await import("../lib/problem-memo.ts")
   const problems = await loadProblemNotes(fixtureClient(), "viewer")
-  assert.equal(problems.length, 1005)
-  assert.equal(new Set(problems.map((problem) => problem.id)).size, 1005)
-  assert.deepEqual(filterBookmarkedProblems(problems, "").map((problem) => problem.problemId), ["1003", "1004"])
+  assert.equal(problems.length, 1006)
+  assert.equal(new Set(problems.map((problem) => problem.id)).size, 1006)
+  assert.deepEqual(filterBookmarkedProblems(problems, "").map((problem) => `${problem.platform}:${problem.problemId}`), ["programmers:1003", "programmers:1004"])
+  const boj = problems.find((problem) => problem.id === "boj-1004")
+  assert.equal(boj.platform, "boj")
+  assert.equal(boj.tier, 13)
+  assert.equal(boj.needsReview, false)
+  assert.equal(boj.memo, null)
   assert.equal(problems[1003].memo, null)
   assert.equal(problems[1004].memo.approach, "큐 사용")
   assert.equal(problems[1].needsReview, false)

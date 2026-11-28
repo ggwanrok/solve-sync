@@ -1,3 +1,5 @@
+import type { ProblemPlatform } from "@/lib/problem-platform"
+
 export type DashboardRankingEntry = {
   rankingPosition: number
   userId: string
@@ -29,12 +31,14 @@ export function dashboardRankingType(value: unknown): DashboardRankingType {
 export const DASHBOARD_PAGE_SIZE = 10
 export type DashboardSolve = {
   id: string
+  platform: ProblemPlatform
   problem_id: string
   title: string
   url: string
   language: string | null
   problem_type: "algorithm" | "sql"
   difficulty: number | null
+  tier: number | null
   accepted_at: string
   needsReview: boolean
 }

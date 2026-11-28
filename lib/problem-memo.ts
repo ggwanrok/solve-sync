@@ -1,3 +1,5 @@
+import type { ProblemPlatform } from "@/lib/problem-platform"
+
 export const PROBLEM_MEMO_TAGS_LIMIT = 300
 export const PROBLEM_MEMO_APPROACH_LIMIT = 500
 export const PROBLEM_MEMO_CODE_LIMIT = 10_000
@@ -13,6 +15,8 @@ export type ProblemMemoFields = {
 }
 
 export type ProblemMemoInput = ProblemMemoFields & {
+  // 확장 프로그램의 프로그래머스 메모 API는 platform 없이 보낸다.
+  platform?: ProblemPlatform
   problemId: string
 }
 
@@ -22,12 +26,14 @@ export type ProblemMemoRecord = ProblemMemoFields & {
 
 export type SolvedProblemNote = {
   id: string
+  platform: ProblemPlatform
   problemId: string
   title: string
   url: string
   language: string | null
   problemType: "algorithm" | "sql"
   difficulty: number | null
+  tier: number | null
   acceptedAt: string
   needsReview: boolean
   memo: ProblemMemoRecord | null
@@ -63,11 +69,14 @@ function normalizedText(value: unknown, maxLength: number) {
   return value.trim().slice(0, maxLength)
 }
 
-export function normalizeProblemMemoInput(input: ProblemMemoInput): ProblemMemoInput | null {
+export function normalizeProblemMemoInput(input: ProblemMemoInput): (ProblemMemoInput & { platform: ProblemPlatform }) | null {
   const problemId = normalizedText(input.problemId, 100)
   if (!/^\d+$/.test(problemId)) return null
+  const platform = input.platform ?? "programmers"
+  if (platform !== "programmers" && platform !== "boj") return null
 
   return {
+    platform,
     problemId,
     algorithmTags: normalizedText(input.algorithmTags, PROBLEM_MEMO_TAGS_LIMIT),
     approach: normalizedText(input.approach, PROBLEM_MEMO_APPROACH_LIMIT),
