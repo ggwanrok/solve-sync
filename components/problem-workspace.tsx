@@ -239,7 +239,7 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
                           <Badge variant="outline">{selected.problemType === "sql" ? "SQL" : "알고리즘"}</Badge>
                           {selected.language && <Badge variant="outline">{selected.language}</Badge>}
                         </div>
-                        <h2 ref={editorHeadingRef} tabIndex={-1} className="mt-3 text-xl font-bold tracking-tight outline-none sm:text-2xl">{selected.title}</h2>
+                        <h2 ref={editorHeadingRef} tabIndex={-1} className="mt-3 text-xl font-semibold tracking-tight outline-none sm:text-2xl">{selected.title}</h2>
                         <p className="mt-1 text-xs text-muted-foreground">{dateLabel(selected.acceptedAt)} 해결 · 문제 #{selected.problemId}</p>
                       </div>
                       <div className="flex shrink-0 flex-wrap gap-2">

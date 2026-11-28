@@ -1,14 +1,14 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { BarChart3, Crown, Gauge, LoaderCircle, Trophy } from "lucide-react"
+import { motion } from "motion/react"
+import { LoaderCircle, Trophy } from "lucide-react"
 import { loadDashboardRanking } from "@/app/dashboard-actions"
 import { DashboardPagination } from "@/components/dashboard-pagination"
-import { DifficultyBadge } from "@/components/difficulty-badge"
+import { AnimatedNumber } from "@/components/animated-number"
 import { MemberProfileDialog } from "@/components/member-profile-dialog"
 import { RankingFormulaHelp } from "@/components/ranking-formula-help"
 import { UserAvatar } from "@/components/user-avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -27,19 +27,6 @@ const donutStroke = [
 
 function formatScore(value: number) {
   return new Intl.NumberFormat("ko-KR").format(value)
-}
-
-function PodiumIconGradient({ id }: { id: string }) {
-  return (
-    <defs>
-      <linearGradient id={id} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor="var(--podium-icon-blue)" />
-        <stop offset="0.34" stopColor="var(--podium-icon-purple)" />
-        <stop offset="0.68" stopColor="var(--podium-icon-pink)" />
-        <stop offset="1" stopColor="var(--podium-icon-mint)" />
-      </linearGradient>
-    </defs>
-  )
 }
 
 function DifficultyDonutChart({ counts }: { counts: ViewerRanking["levelSolved"] }) {
@@ -83,15 +70,18 @@ function DifficultyDonutChart({ counts }: { counts: ViewerRanking["levelSolved"]
           })}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <p className="text-2xl font-bold tabular-nums">{formatScore(total)}</p>
+          <p className="text-2xl font-semibold"><AnimatedNumber value={total} /></p>
           <p className="text-[11px] text-muted-foreground">문제</p>
         </div>
       </div>
       <div className="grid grid-cols-[repeat(2,8rem)] gap-x-6 gap-y-3">
         {counts.map((count, level) => (
           <div key={level} className="flex items-center justify-between gap-2">
-            <DifficultyBadge level={`Lv.${level}` as `Lv.${0 | 1 | 2 | 3 | 4 | 5}`} />
-            <p className={cn("font-semibold tabular-nums", !count && "text-muted-foreground")}>{formatScore(count)}<span className="ml-0.5 text-[10px] font-normal text-muted-foreground">문제</span></p>
+            <span className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: donutStroke[level] }} />
+              Lv.{level}
+            </span>
+            <p className={cn("font-medium tabular-nums", !count && "text-muted-foreground")}>{formatScore(count)}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">문제</span></p>
           </div>
         ))}
       </div>
@@ -99,66 +89,70 @@ function DifficultyDonutChart({ counts }: { counts: ViewerRanking["levelSolved"]
   )
 }
 
-function RankingSummaryCard({ ranking, rankingType }: { ranking: ViewerRanking; rankingType: DashboardRankingType }) {
-  const isPodium = isPodiumRank(ranking.rankingPosition)
+type DashboardSummaryFigures = { totalSolved: number; currentStreak: number }
+
+function Figure({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-3xl font-semibold tracking-tight">{children}</p>
+    </div>
+  )
+}
+
+function Unit({ children }: { children: ReactNode }) {
+  return <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">{children}</span>
+}
+
+// 숫자 네 개와 단계별 풀이 도넛 하나. 색은 도넛과 상위권 잔디 점에만 쓴다.
+function RankingSummaryCard({ ranking, summary, rankingType }: { ranking: ViewerRanking | null; summary: DashboardSummaryFigures | null; rankingType: DashboardRankingType }) {
+  const label = DASHBOARD_RANKING_LABELS[rankingType]
+  const isPodium = isPodiumRank(ranking?.rankingPosition)
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Trophy className="size-4.5 text-muted-foreground" />
-          나의 {DASHBOARD_RANKING_LABELS[rankingType]} 랭킹
-        </CardTitle>
+        <CardTitle>나의 기록</CardTitle>
         <CardAction>
           <RankingFormulaHelp />
         </CardAction>
       </CardHeader>
-      <CardContent className="grid gap-7 lg:grid-cols-2">
-        <div className="grid self-center grid-cols-2 gap-3 lg:grid-cols-1">
-          <div className={cn("flex min-h-28 items-center gap-3 rounded-xl p-4 sm:gap-4 sm:p-5", isPodium ? "podium-surface" : "bg-muted/75")}>
-            <div className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg border border-border/70", isPodium ? "border-white/80 bg-white/75 text-foreground dark:border-white/10 dark:bg-white/10" : "bg-card text-foreground")}>
-              <Crown className="size-4.5" color={isPodium ? "url(#podium-rank-icon-gradient)" : undefined}>
-                {isPodium && <PodiumIconGradient id="podium-rank-icon-gradient" />}
-              </Crown>
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{DASHBOARD_RANKING_LABELS[rankingType]} 순위</p>
-              <p className="mt-1 text-3xl font-bold tracking-tight">
-                {ranking.rankingPosition ? `${formatScore(ranking.rankingPosition)}위` : "집계 전"}
-              </p>
-            </div>
-          </div>
-          <div className={cn("flex min-h-28 items-center gap-3 rounded-xl p-4 sm:gap-4 sm:p-5", isPodium ? "podium-surface" : "bg-muted/75")}>
-            <div className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg border border-border/70", isPodium ? "border-white/80 bg-white/75 text-foreground dark:border-white/10 dark:bg-white/10" : "bg-card text-accent-foreground")}>
-              <Gauge className="size-4.5" color={isPodium ? "url(#podium-score-icon-gradient)" : undefined}>
-                {isPodium && <PodiumIconGradient id="podium-score-icon-gradient" />}
-              </Gauge>
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">랭킹 점수</p>
-              <p className="mt-1 text-3xl font-bold tracking-tight">{formatScore(ranking.rankingScore)}</p>
-            </div>
-          </div>
+      <CardContent className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-6">
+          <Figure label={<>{isPodium && <span className="grass-dot bg-primary" aria-hidden="true" />}{label} 순위</>}>
+            {ranking?.rankingPosition
+              ? <span className={cn(isPodium && "text-primary")}><AnimatedNumber value={ranking.rankingPosition} /><Unit>위</Unit></span>
+              : <span className="text-muted-foreground">집계 전</span>}
+          </Figure>
+          <Figure label={`${label} 점수`}>
+            {ranking ? <><AnimatedNumber value={ranking.rankingScore} /><Unit>점</Unit></> : "—"}
+          </Figure>
+          <Figure label="총 푼 문제">
+            {summary ? <><AnimatedNumber value={summary.totalSolved} /><Unit>문제</Unit></> : "—"}
+          </Figure>
+          <Figure label="연속 스트릭">
+            {summary ? <><AnimatedNumber value={summary.currentStreak} /><Unit>일</Unit></> : "—"}
+          </Figure>
         </div>
 
-        <div className="flex max-w-full min-w-0 flex-col justify-center gap-4 justify-self-center">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="flex items-center gap-1.5 text-sm font-medium"><BarChart3 className="size-4 text-muted-foreground" />단계별 풀이</p>
-              <p className="mt-1 text-xs text-muted-foreground">{DASHBOARD_RANKING_LABELS[rankingType]}</p>
+        {ranking && (
+          <div className="flex min-w-0 flex-col gap-4 border-t pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-sm font-medium">{label} 단계별 풀이</p>
+              {ranking.unknownSolved > 0 && <span className="text-[11px] text-muted-foreground">난이도 미확인 {ranking.unknownSolved}문제</span>}
             </div>
-            {ranking.unknownSolved > 0 && <span className="text-[11px] text-muted-foreground">난이도 미확인 {ranking.unknownSolved}문제</span>}
+            <DifficultyDonutChart counts={ranking.levelSolved} />
           </div>
-          <DifficultyDonutChart counts={ranking.levelSolved} />
-        </div>
+        )}
       </CardContent>
     </Card>
   )
 }
 
-export function DashboardRankings({ initialResult, viewerId, children }: {
+export function DashboardRankings({ initialResult, viewerId, summary, children }: {
   initialResult: DashboardResult<DashboardRankingPage>
   viewerId: string
+  summary: DashboardSummaryFigures | null
   children: ReactNode
 }) {
   const [data, setData] = useState(initialResult.ok ? initialResult.data : null)
@@ -185,9 +179,7 @@ export function DashboardRankings({ initialResult, viewerId, children }: {
 
   return (
     <>
-      {data?.viewer ? <RankingSummaryCard ranking={data.viewer} rankingType={rankingType} /> : (
-        <Card><CardContent><p className="text-sm text-muted-foreground">{data ? "아직 내 랭킹이 집계되지 않았습니다." : "내 랭킹을 불러오지 못했습니다. 아래에서 다시 시도해 주세요."}</p></CardContent></Card>
-      )}
+      <RankingSummaryCard ranking={data?.viewer ?? null} summary={summary} rankingType={rankingType} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <LeaderboardCard data={data} error={error} pending={pending} rankingType={rankingType} viewerId={viewerId} loadPage={loadPage} />
         {children}
@@ -209,7 +201,7 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, loadPage
   return (
     <Card className="h-full min-w-0" aria-busy={pending}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Trophy className="size-4.5 text-muted-foreground" />랭킹</CardTitle>
+        <CardTitle>랭킹</CardTitle>
         {pending && <CardAction><LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label="랭킹 불러오는 중" /></CardAction>}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
@@ -226,38 +218,39 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, loadPage
               {entries.length ? entries.map((entry) => {
                 const isViewer = entry.userId === viewerId
                 return (
-                  <MemberProfileDialog
-                    key={entry.userId}
-                    profile={{
-                      id: entry.userId,
-                      name: entry.nickname || entry.handle,
-                      handle: entry.handle,
-                      bio: entry.bio,
-                      avatarUrl: entry.avatarUrl,
-                    }}
-                    badgeLabel={`${isViewer ? "나 · " : ""}${DASHBOARD_RANKING_LABELS[rankingType]} ${formatScore(entry.rankingPosition)}위`}
-                    ranking={entry}
-                    rankingType={rankingType}
-                    triggerClassName={cn(
-                      "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring",
-                      isViewer && "bg-muted/75",
-                    )}
-                  >
-                    <div className="flex size-9 shrink-0 items-center justify-center font-bold tabular-nums">
-                      <span className={cn(isPodiumRank(entry.rankingPosition) ? "podium-rank-ink text-base" : "text-xs text-muted-foreground")}>
-                        {entry.rankingPosition}
-                      </span>
-                    </div>
-                    <UserAvatar name={entry.nickname || entry.handle} imageUrl={entry.avatarUrl} className="size-9" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <p className="truncate text-sm font-medium">{entry.nickname || entry.handle}</p>
-                        {isViewer && <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-[9px]">나</Badge>}
+                  <motion.div key={entry.userId} layout="position" transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
+                    <MemberProfileDialog
+                      profile={{
+                        id: entry.userId,
+                        name: entry.nickname || entry.handle,
+                        handle: entry.handle,
+                        bio: entry.bio,
+                        avatarUrl: entry.avatarUrl,
+                      }}
+                      badgeLabel={`${isViewer ? "나 · " : ""}${DASHBOARD_RANKING_LABELS[rankingType]} ${formatScore(entry.rankingPosition)}위`}
+                      ranking={entry}
+                      rankingType={rankingType}
+                      triggerClassName={cn(
+                        "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring",
+                        isViewer && "bg-muted/75",
+                      )}
+                    >
+                      <div className="flex size-9 shrink-0 items-center justify-center tabular-nums">
+                        <span className={cn(isPodiumRank(entry.rankingPosition) ? "text-sm font-semibold text-primary" : "text-xs text-muted-foreground")}>
+                          {entry.rankingPosition}
+                        </span>
                       </div>
-                      {entry.bio && <p className="truncate text-[11px] text-muted-foreground">{entry.bio}</p>}
-                    </div>
-                    <p className="shrink-0 text-sm font-semibold tabular-nums">{formatScore(entry.rankingScore)}<span className="ml-0.5 text-[10px] font-normal text-muted-foreground">점</span></p>
-                  </MemberProfileDialog>
+                      <UserAvatar name={entry.nickname || entry.handle} imageUrl={entry.avatarUrl} className="size-9" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <p className="truncate text-sm font-medium">{entry.nickname || entry.handle}</p>
+                          {isViewer && <span className="shrink-0 text-[11px] text-muted-foreground">나</span>}
+                        </div>
+                        {entry.bio && <p className="truncate text-[11px] text-muted-foreground">{entry.bio}</p>}
+                      </div>
+                      <p className="shrink-0 text-sm font-medium tabular-nums">{formatScore(entry.rankingScore)}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">점</span></p>
+                    </MemberProfileDialog>
+                  </motion.div>
                 )
               }) : data ? (
                 <div className="flex min-h-64 flex-col items-center justify-center rounded-xl bg-muted/45 px-6 text-center">

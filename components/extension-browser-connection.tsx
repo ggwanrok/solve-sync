@@ -124,7 +124,7 @@ export function ExtensionBrowserIndicator({ className }: { className?: string })
   const connected = status === "connected"
   return (
     <span role="status" className={cn("flex flex-wrap items-center gap-1.5 px-1 text-xs text-muted-foreground", className)} title={copy.description}>
-      <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", connected ? "bg-primary" : "bg-muted-foreground", status === "checking" && "animate-pulse")} />
+      <span aria-hidden="true" className={cn("grass-dot", connected && "bg-primary")} />
       <span>현재 브라우저</span>
       <span className={cn("font-medium", connected && "text-primary")}>{copy.label}</span>
     </span>
@@ -140,20 +140,20 @@ export function ExtensionConnectionMenu() {
       ? "현재 브라우저 연결됨"
       : "현재 브라우저 연결 안 됨"
   const shortLabel = status === "checking" ? "연결 중" : status === "connected" ? "연결됨" : "연결 안 됨"
-  const dotClass = status === "checking" ? "bg-amber-500 animate-pulse" : status === "connected" ? "bg-primary" : "bg-destructive"
+  const dotClass = status === "checking" ? "bg-amber-500" : status === "connected" ? "bg-primary" : "bg-destructive/80"
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger aria-label={label} className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-muted/70 px-2.5 text-[11px] font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35">
-        <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", dotClass)} />
+      <Popover.Trigger aria-label={label} className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35">
+        <span aria-hidden="true" className={cn("grass-dot", dotClass)} />
         <span role="status" aria-live="polite">{shortLabel}</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner align="end" sideOffset={8} className="z-50">
-          <Popover.Popup className="w-[min(18rem,calc(100vw-2rem))] rounded-2xl bg-popover p-3 text-popover-foreground shadow-[0_16px_48px_rgba(15,23,42,0.16)] ring-1 ring-foreground/[0.065] outline-none">
+          <Popover.Popup className="w-[min(18rem,calc(100vw-2rem))] rounded-2xl bg-popover p-3 text-popover-foreground shadow-overlay ring-1 ring-foreground/[0.065] outline-none">
             <Popover.Title className="sr-only">브라우저 연결 상태</Popover.Title>
             <div className="flex items-center gap-2 px-1 py-1 text-sm font-semibold">
-              <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", dotClass)} />
+              <span aria-hidden="true" className={cn("grass-dot", dotClass)} />
               {label}
             </div>
             <Popover.Description className="px-1 py-1 text-xs leading-relaxed text-muted-foreground">

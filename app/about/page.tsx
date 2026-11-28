@@ -46,7 +46,7 @@ function PolicySection({
   return (
     <section id={id} className="scroll-mt-24 border-t pt-10 first:border-0 first:pt-0">
       <p className="text-xs font-semibold text-muted-foreground">{String(number).padStart(2, "0")}</p>
-      <h2 className="mt-2 text-xl font-bold tracking-tight">{title}</h2>
+      <h2 className="mt-2 text-xl font-semibold tracking-tight">{title}</h2>
       <div className="mt-5 space-y-4 text-sm leading-7 text-muted-foreground">{children}</div>
     </section>
   )
@@ -96,7 +96,7 @@ export default function AboutPage() {
               <span className="inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
                 About Solve-Sync
               </span>
-              <h1 className="mt-6 text-balance text-4xl font-bold tracking-[-0.05em] md:text-5xl">
+              <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.05em] md:text-5xl">
                 풀이 기록은 편리하게,
                 <br />
                 개인정보는 투명하게.
@@ -129,7 +129,7 @@ export default function AboutPage() {
 
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 md:px-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-20">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">개인정보 처리방침</p>
+            <p className="text-xs font-medium text-muted-foreground">개인정보 처리방침</p>
             <p className="mt-2 text-sm font-medium">시행일 {effectiveDate}</p>
             <nav className="mt-6 hidden flex-col gap-1 lg:flex" aria-label="개인정보 처리방침 목차">
               {sections.map(([id, label], index) => (
@@ -192,7 +192,7 @@ export default function AboutPage() {
                   ["Vercel", "웹 서비스 호스팅 및 이용 분석", "https://vercel.com/legal/privacy-policy"],
                   ["solved.ac", "백준 문제 제목·티어 조회 (문제 번호만 전송)", "https://solved.ac/policies/privacy"],
                 ].map(([name, purpose, href]) => (
-                  <a key={name} href={href} target="_blank" rel="noreferrer" className="group rounded-2xl bg-card p-4 shadow-sm ring-1 ring-foreground/[0.055] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-md">
+                  <a key={name} href={href} target="_blank" rel="noreferrer" className="group rounded-2xl bg-card p-4 shadow-sm ring-1 ring-foreground/[0.055] transition-colors hover:ring-foreground/15">
                     <span className="flex items-center gap-1.5 font-medium text-foreground">{name}<ExternalLink className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary" /></span>
                     <span className="mt-2 block text-xs leading-5">{purpose}</span>
                   </a>
@@ -255,7 +255,7 @@ export default function AboutPage() {
 
             <section className="border-t pt-10">
               <p className="text-xs font-semibold text-muted-foreground">09</p>
-              <h2 className="mt-2 text-xl font-bold tracking-tight">처리방침의 변경</h2>
+              <h2 className="mt-2 text-xl font-semibold tracking-tight">처리방침의 변경</h2>
               <p className="mt-5 text-sm leading-7 text-muted-foreground">법령, 서비스 또는 개인정보 처리 방식이 변경되면 이 페이지를 통해 변경 내용과 시행일을 안내합니다. 중요한 변경은 시행 전에 서비스 내에서 별도로 알립니다.</p>
               <p className="mt-4 text-sm font-medium">공고 및 시행일: {effectiveDate}</p>
             </section>

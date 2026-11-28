@@ -81,7 +81,7 @@ export function MemberProfileDialog({
         <div className="flex flex-col items-center rounded-2xl bg-muted/60 px-5 py-7 text-center sm:flex-row sm:text-left">
           <UserAvatar name={profile.name} imageUrl={profile.avatarUrl} className="size-24 ring-4 ring-background" />
           <div className="mt-4 min-w-0 sm:ml-5 sm:mt-0">
-            <p className="truncate text-2xl font-bold tracking-tight">{profile.name}</p>
+            <p className="truncate text-2xl font-semibold tracking-tight">{profile.name}</p>
             <p className="mt-0.5 truncate text-sm text-muted-foreground">@{profile.handle}</p>
             {badgeLabel && <Badge variant="secondary" className="mt-3">{badgeLabel}</Badge>}
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -105,13 +105,13 @@ export function MemberProfileDialog({
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-card p-4 shadow-sm">
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Crown className="size-3.5" />{DASHBOARD_RANKING_LABELS[rankingType]} 순위</p>
-                <p className="mt-1 text-2xl font-bold tracking-tight">
+                <p className="mt-1 text-2xl font-semibold tracking-tight">
                   {ranking.rankingPosition ? `${formatNumber(ranking.rankingPosition)}위` : "집계 전"}
                 </p>
               </div>
               <div className="rounded-xl bg-card p-4 shadow-sm">
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><BarChart3 className="size-3.5" />랭킹 점수</p>
-                <p className="mt-1 text-2xl font-bold tracking-tight">{formatNumber(ranking.rankingScore)}점</p>
+                <p className="mt-1 text-2xl font-semibold tracking-tight">{formatNumber(ranking.rankingScore)}점</p>
               </div>
             </div>
 
