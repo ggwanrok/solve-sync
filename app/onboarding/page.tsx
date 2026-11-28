@@ -72,10 +72,10 @@ export default function OnboardingPage() {
           </div>
         </div>
       )}
-      <div className="w-full max-w-md rounded-3xl bg-card p-7 shadow-[0_16px_60px_rgba(15,23,42,0.07)] ring-1 ring-foreground/[0.055] sm:p-9">
+      <div className="w-full max-w-md rounded-3xl bg-card p-7 shadow-raised ring-1 ring-foreground/[0.055] sm:p-9">
         <Logo />
         <div className="mt-8">
-          <h1 className="text-2xl font-bold tracking-[-0.035em]">사용할 아이디를 설정해주세요.</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.035em]">사용할 아이디를 설정해 주세요</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             친구 검색에 사용하는 고유한 아이디이며, 생성 후에는 변경할 수 없습니다.
           </p>

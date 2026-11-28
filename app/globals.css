@@ -62,6 +62,9 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* 그림자는 두 단계만: 떠 있는 카드(raised)와 팝오버·다이얼로그(overlay) */
+  --shadow-raised: 0 1px 2px rgb(15 23 42 / 0.03), 0 12px 40px rgb(15 23 42 / 0.06);
+  --shadow-overlay: 0 16px 48px rgb(15 23 42 / 0.16);
 }
 
 :root {
@@ -107,11 +110,6 @@
   --grass-4: oklch(0.48 0.15 156);
   --grass-5: oklch(0.42 0.15 156);
   --grass-6: oklch(0.36 0.14 156);
-  --podium-surface: linear-gradient(112deg, #edf6ff 0%, #f1eaff 23%, #ffeaf2 44%, #fff1db 66%, #edffe8 100%);
-  --podium-icon-blue: #4d8ee8;
-  --podium-icon-purple: #8b5cf6;
-  --podium-icon-pink: #ec6f9f;
-  --podium-icon-mint: #2ba982;
   --radius: 0.875rem;
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.18 0 0);
@@ -165,11 +163,6 @@
   --grass-4: oklch(0.8 0.17 157);
   --grass-5: oklch(0.86 0.18 157);
   --grass-6: oklch(0.91 0.16 157);
-  --podium-surface: linear-gradient(112deg, #1c2937 0%, #2b2338 23%, #39252f 44%, #36301f 66%, #21352b 100%);
-  --podium-icon-blue: #8bc2ff;
-  --podium-icon-purple: #c9a0ff;
-  --podium-icon-pink: #ff9fbd;
-  --podium-icon-mint: #84e2c1;
   --sidebar: oklch(0.18 0 0);
   --sidebar-foreground: oklch(0.95 0 0);
   --sidebar-primary: var(--primary);
@@ -201,6 +194,10 @@
 }
 
 @layer components {
+  /* 시그니처: 잔디 한 칸. 연결 상태, 상위권 표시에만 쓴다. */
+  .grass-dot {
+    @apply inline-block size-2 shrink-0 rounded-[2px] bg-muted-foreground/40;
+  }
   .page-container {
     @apply mx-auto flex w-full max-w-6xl flex-col gap-6;
   }
@@ -208,7 +205,7 @@
     @apply mx-auto flex w-full max-w-7xl flex-col gap-5;
   }
   .page-heading {
-    @apply text-[1.75rem] leading-tight font-bold tracking-[-0.035em] sm:text-[2rem];
+    @apply text-[1.75rem] leading-tight font-semibold tracking-[-0.025em] sm:text-[2rem];
   }
   .page-description {
     @apply mt-2 max-w-2xl text-sm leading-6 text-muted-foreground;
@@ -218,21 +215,6 @@
   }
   .empty-state {
     @apply rounded-xl border border-border/80 bg-card px-6 py-16 text-center;
-  }
-  .podium-surface {
-    background-image: var(--podium-surface);
-  }
-  .podium-rank-ink {
-    background-image: linear-gradient(135deg, var(--podium-icon-blue) 0%, var(--podium-icon-purple) 34%, var(--podium-icon-pink) 68%, var(--podium-icon-mint) 100%);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  @media (forced-colors: active) {
-    .podium-rank-ink {
-      background-image: none;
-      -webkit-text-fill-color: currentColor;
-    }
   }
 }
 

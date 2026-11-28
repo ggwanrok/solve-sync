@@ -5,7 +5,6 @@ import { loadDashboardSolves } from "@/app/dashboard-actions"
 import { DashboardPagination } from "@/components/dashboard-pagination"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import { ProblemReviewButton } from "@/components/problem-review-button"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { APP_TIME_ZONE } from "@/lib/calendar"
@@ -28,7 +27,7 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
       <CardHeader>
         <div className="flex items-center justify-between gap-3">
           <CardTitle>풀이 기록</CardTitle>
-          <Badge variant="outline">프로그래머스</Badge>
+          <span className="text-xs text-muted-foreground">프로그래머스</span>
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
@@ -45,11 +44,10 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
               <a href={solve.url} target="_blank" rel="noreferrer" className="block min-w-0 flex-1 rounded-lg px-3 py-2.5 transition-colors hover:bg-muted/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <div className="flex min-w-0 items-center gap-2">
                   <p className="min-w-0 flex-1 truncate text-sm font-medium">{solve.title || `문제 ${solve.problem_id}`}</p>
-                  <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">{solve.problem_type === "sql" ? "SQL" : "알고리즘"}</Badge>
                   <ProblemDifficultyBadge difficulty={solve.difficulty} />
                   <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </div>
-                <p className="text-xs text-muted-foreground">{solve.language && <>{solve.language} · </>}{new Date(solve.accepted_at).toLocaleDateString("ko-KR", { timeZone: APP_TIME_ZONE })}</p>
+                <p className="text-xs text-muted-foreground">{solve.problem_type === "sql" ? "SQL" : "알고리즘"} · {solve.language && <>{solve.language} · </>}{new Date(solve.accepted_at).toLocaleDateString("ko-KR", { timeZone: APP_TIME_ZONE })}</p>
                 <span className="sr-only">새 탭에서 문제 열기</span>
               </a>
             </div>

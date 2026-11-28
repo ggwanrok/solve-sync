@@ -82,7 +82,7 @@ function ProfileMenu({ user, contributions, refreshLabel, refreshPending, onRefr
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner align="end" sideOffset={8} className="z-50">
-            <Popover.Popup className="w-[min(18rem,calc(100vw-2rem))] rounded-2xl bg-popover p-3 text-popover-foreground shadow-[0_16px_48px_rgba(15,23,42,0.16)] ring-1 ring-foreground/[0.065] outline-none">
+            <Popover.Popup className="w-[min(18rem,calc(100vw-2rem))] rounded-2xl bg-popover p-3 text-popover-foreground shadow-overlay ring-1 ring-foreground/[0.065] outline-none">
               <Popover.Title className="sr-only">내 계정</Popover.Title>
               <div className="flex items-center gap-3 px-1 py-1">
                 <UserAvatar name={user.name} imageUrl={user.avatarUrl} className="size-9" />

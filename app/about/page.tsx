@@ -46,7 +46,7 @@ function PolicySection({
   return (
     <section id={id} className="scroll-mt-24 border-t pt-10 first:border-0 first:pt-0">
       <p className="text-xs font-semibold text-muted-foreground">{String(number).padStart(2, "0")}</p>
-      <h2 className="mt-2 text-xl font-bold tracking-tight">{title}</h2>
+      <h2 className="mt-2 text-xl font-semibold tracking-tight">{title}</h2>
       <div className="mt-5 space-y-4 text-sm leading-7 text-muted-foreground">{children}</div>
     </section>
   )
@@ -96,7 +96,7 @@ export default function AboutPage() {
               <span className="inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
                 About Solve-Sync
               </span>
-              <h1 className="mt-6 text-balance text-4xl font-bold tracking-[-0.05em] md:text-5xl">
+              <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.05em] md:text-5xl">
                 풀이 기록은 편리하게,
                 <br />
                 개인정보는 투명하게.
@@ -129,7 +129,7 @@ export default function AboutPage() {
 
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 md:px-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-20">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">개인정보 처리방침</p>
+            <p className="text-xs font-medium text-muted-foreground">개인정보 처리방침</p>
             <p className="mt-2 text-sm font-medium">시행일 {effectiveDate}</p>
             <nav className="mt-6 hidden flex-col gap-1 lg:flex" aria-label="개인정보 처리방침 목차">
               {sections.map(([id, label], index) => (
@@ -151,7 +151,7 @@ export default function AboutPage() {
               <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
                 <li>Google OAuth를 통한 회원 식별, 로그인 및 인증 세션 관리</li>
                 <li>고유 닉네임, 프로필과 대시보드 제공</li>
-                <li>프로그래머스 풀이 기록 수집 및 학습 통계 제공</li>
+                <li>프로그래머스·백준 풀이 기록 수집 및 학습 통계 제공</li>
                 <li>친구 요청, 스터디룸 참여, 목표 진행도, 댓글 및 선택형 푸시 알림 기능 제공</li>
                 <li>부정 이용 방지, 보안 유지, 오류 분석과 서비스 개선</li>
               </ul>
@@ -163,12 +163,12 @@ export default function AboutPage() {
                   <span>구분</span><span>처리 항목</span><span>이용 목적</span>
                 </div>
                 <DataItem title="회원·프로필" items="Google 계정 식별자, 이메일, 이름, 프로필 이미지, 고유 닉네임, 한 줄 소개" purpose="회원 식별, 로그인, 서비스 내 프로필 표시" />
-                <DataItem title="풀이 연동" items="문제 ID·제목·URL, 언어, 풀이 시작·정답 시각, 소요 시간, 기기 이름, 기기별 연동 토큰의 해시값과 마지막 통신 시각" purpose="풀이 자동 기록, 다중 기기 연결, 대시보드와 스터디 진행도 제공" />
+                <DataItem title="풀이 연동" items="플랫폼(프로그래머스·백준), 문제 ID·제목·URL·난이도, 언어, 풀이 시작·정답 시각, 소요 시간, 기기 이름, 기기별 연동 토큰의 해시값과 마지막 통신 시각" purpose="풀이 자동 기록, 다중 기기 연결, 대시보드와 스터디 진행도 제공" />
                 <DataItem title="친구·스터디" items="친구 요청 및 관계, 스터디 가입·탈퇴 이력, 방 정보·목표·접근 확인, 작성한 댓글" purpose="친구 및 스터디 협업 기능 제공" />
                 <DataItem title="푸시 알림" items="스터디별 알림 동의, 브라우저 푸시 구독 주소와 암호화 키, 브라우저 정보, 목표 알림 및 콕 찌르기 발송 기록" purpose="목표 마감 및 스터디 구성원 독려 알림 전달, 중복·과도한 발송 방지" />
                 <DataItem title="자동 생성 정보" items="인증 쿠키, IP 주소, 접속 일시, 브라우저·기기 정보, 이용 및 오류 기록" purpose="세션 유지, 보안, 장애 대응 및 서비스 개선" />
               </div>
-              <p>회원 정보는 Google 로그인과 온보딩 과정에서, 풀이 정보는 이용자가 연결한 Chrome 확장 프로그램에서, 활동 정보는 서비스 기능을 이용하는 과정에서 수집됩니다.</p>
+              <p>회원 정보는 Google 로그인과 온보딩 과정에서, 풀이 정보는 이용자가 연결한 Chrome 확장 프로그램이 이용자가 연 프로그래머스 제출 결과와 백준 채점 현황 화면에서, 활동 정보는 서비스 기능을 이용하는 과정에서 수집됩니다.</p>
               <p>고유 닉네임, 프로필 이미지와 한 줄 소개는 랭킹, 친구 검색 및 스터디 활동 과정에서 다른 로그인 이용자에게 표시될 수 있으며, 스터디 댓글과 진행도는 해당 스터디 구성원에게 제공됩니다.</p>
             </PolicySection>
 
@@ -190,8 +190,9 @@ export default function AboutPage() {
                   ["Google", "OAuth 로그인 및 본인 인증", "https://policies.google.com/privacy"],
                   ["Supabase", "인증, 데이터베이스 및 실시간 기능", "https://supabase.com/privacy"],
                   ["Vercel", "웹 서비스 호스팅 및 이용 분석", "https://vercel.com/legal/privacy-policy"],
+                  ["solved.ac", "백준 문제 제목·티어 조회 (문제 번호만 전송)", "https://solved.ac/policies/privacy"],
                 ].map(([name, purpose, href]) => (
-                  <a key={name} href={href} target="_blank" rel="noreferrer" className="group rounded-2xl bg-card p-4 shadow-sm ring-1 ring-foreground/[0.055] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-md">
+                  <a key={name} href={href} target="_blank" rel="noreferrer" className="group rounded-2xl bg-card p-4 shadow-sm ring-1 ring-foreground/[0.055] transition-colors hover:ring-foreground/15">
                     <span className="flex items-center gap-1.5 font-medium text-foreground">{name}<ExternalLink className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary" /></span>
                     <span className="mt-2 block text-xs leading-5">{purpose}</span>
                   </a>
@@ -254,7 +255,7 @@ export default function AboutPage() {
 
             <section className="border-t pt-10">
               <p className="text-xs font-semibold text-muted-foreground">09</p>
-              <h2 className="mt-2 text-xl font-bold tracking-tight">처리방침의 변경</h2>
+              <h2 className="mt-2 text-xl font-semibold tracking-tight">처리방침의 변경</h2>
               <p className="mt-5 text-sm leading-7 text-muted-foreground">법령, 서비스 또는 개인정보 처리 방식이 변경되면 이 페이지를 통해 변경 내용과 시행일을 안내합니다. 중요한 변경은 시행 전에 서비스 내에서 별도로 알립니다.</p>
               <p className="mt-4 text-sm font-medium">공고 및 시행일: {effectiveDate}</p>
             </section>

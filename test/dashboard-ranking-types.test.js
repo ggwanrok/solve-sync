@@ -13,7 +13,8 @@ test("유형별 랭킹의 기본값, 점수, 동점 정렬, 페이지, 내 통�
     return schema.slice(start, schema.indexOf("\n);", start) + 3)
   }
   const migration = (path) => readFileSync(path, "utf8").replace(/^begin;\s*/i, "").replace(/commit;\s*$/i, "")
-  const { rankingBreakdown } = await import("../lib/ranking.ts")
+  const { rankingBreakdown, tierPoints, PROGRAMMERS_LEVEL_TIERS } = await import("../lib/ranking.ts")
+  const tierTable = Array.from({ length: 30 }, (_, index) => tierPoints(index + 1))
   const sqlScore = rankingBreakdown([...Array(101).fill(5), null]).rankingScore
   const sql = `
     begin;
@@ -33,7 +34,15 @@ test("유형별 랭킹의 기본값, 점수, 동점 정렬, 페이지, 내 통�
     ${migration("supabase/dashboard-ranking.sql")}
     ${migration("supabase/dashboard-pagination.sql")}
     ${migration("supabase/dashboard-ranking-types.sql")}
-    ${migration("supabase/dashboard-ranking-types.sql")}
+    ${migration("supabase/common-tier-score.sql")}
+    ${migration("supabase/common-tier-score.sql")}
+    do $$ begin
+      assert (select array_agg(public.tier_points(t::smallint) order by t) from generate_series(1, 30) t)
+        = array[${tierTable}], 'SQL 티어 가중치가 lib/ranking.ts와 같음';
+      assert (select array_agg(public.solve_event_tier(null, d::smallint) order by d) from generate_series(0, 5) d)
+        = array[${PROGRAMMERS_LEVEL_TIERS}]::smallint[], '프로그래머스 Lv 티어 환산';
+      assert public.solve_event_tier(25::smallint, 1::smallint) = 25, '저장된 티어 우선';
+    end $$;
     insert into auth.users select md5('user:' || n)::uuid from generate_series(1, 25) n;
     insert into public.profiles (id, handle, nickname)
       select md5('user:' || n)::uuid, case when n <= 24 then 'user_' || lpad(n::text, 3, '0') end, '사용자 ' || n

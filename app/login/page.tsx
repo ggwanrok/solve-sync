@@ -51,7 +51,7 @@ export default function LoginPage() {
         <Logo />
 
         <div className="max-w-md">
-          <h1 className="text-balance text-[2.75rem] font-bold leading-[1.18] tracking-[-0.045em] xl:text-5xl">
+          <h1 className="text-balance text-[2.75rem] font-semibold leading-[1.18] tracking-[-0.045em] xl:text-5xl">
             꾸준함이 실력이 되는
             <br />
             알고리즘 스터디 플랫폼
@@ -105,9 +105,9 @@ export default function LoginPage() {
         </div>
 
         <div className="flex flex-1 items-center justify-center px-6 pb-12">
-          <div className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-[0_12px_50px_rgba(15,23,42,0.05)] ring-1 ring-foreground/[0.05] sm:p-8 lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0">
+          <div className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-raised ring-1 ring-foreground/[0.05] sm:p-8 lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0">
             <div className="mb-8 text-center">
-              <h2 className="text-2xl font-bold tracking-[-0.035em]">함께 성장할 준비가 되셨나요?</h2>
+              <h2 className="text-2xl font-semibold tracking-[-0.035em]">함께 성장할 준비가 되셨나요?</h2>
               <p className="mt-2 text-sm text-muted-foreground">
                 Google로 시작하고, 스터디 멤버들과 목표를 달성해보세요.
               </p>

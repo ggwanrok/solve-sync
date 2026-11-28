@@ -33,11 +33,11 @@ export function StudyDailyChampionBanner({ champions, className }: { champions: 
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary"><Crown className="size-3" />오늘의 풀이왕</span>
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary"><Crown className="size-3" />오늘의 풀이왕</span>
         <p className="mt-1 truncate text-base font-semibold leading-tight tracking-tight">{nameLabel}</p>
       </div>
       <div className="shrink-0 rounded-xl bg-card/80 px-3 py-2 text-center shadow-sm">
-        <p className="text-xl font-bold leading-none tabular-nums text-foreground">{primaryChampion.solvedCount}</p>
+        <p className="text-xl font-semibold leading-none tabular-nums text-foreground">{primaryChampion.solvedCount}</p>
         <p className="mt-1 text-[9px] font-semibold text-muted-foreground">문제</p>
       </div>
     </div>

@@ -40,7 +40,7 @@ export function GettingStartedGuide({ deviceConnected }: { deviceConnected: bool
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="getting-started-title">
-      <div className="w-full max-w-lg rounded-3xl bg-popover p-6 text-popover-foreground shadow-[0_24px_80px_rgba(15,23,42,0.2)] ring-1 ring-foreground/[0.055]">
+      <div className="w-full max-w-lg rounded-3xl bg-popover p-6 text-popover-foreground shadow-overlay ring-1 ring-foreground/[0.055]">
         <div>
           <h2 id="getting-started-title" className="text-lg font-semibold">솔브싱크 시작하기</h2>
           <p className="mt-1 text-sm text-muted-foreground">프로그래머스 풀이 기록을 가져오려면 이 브라우저의 확장 프로그램을 계정에 연결해 주세요.</p>

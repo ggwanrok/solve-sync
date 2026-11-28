@@ -1,1 +1,48 @@
-body{width:270px;margin:0;background:#f7f7f7;color:#202020;font-family:system-ui,sans-serif}main{padding:16px}header{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:16px}.logo{display:grid;width:28px;height:28px;place-items:center;border-radius:8px;background:#079455;color:white;font-weight:800}section{padding:12px;border:1px solid #dedede;border-radius:10px;background:white}.status{margin:0;font-size:14px;font-weight:700}.detail,.error{margin:6px 0 0;font-size:12px;color:#6b6b6b}.error{color:#b42318}button,a{box-sizing:border-box;display:block;width:100%;margin-top:10px;padding:10px;border-radius:8px;font:inherit;font-size:13px;font-weight:700;text-align:center}button{border:0;background:#079455;color:white;cursor:pointer}button.secondary{border:1px solid #cdcdcd;background:white;color:#303030}button.danger{color:#b42318}button:disabled{cursor:not-allowed;opacity:.55}a{border:1px solid #cdcdcd;background:white;color:#303030;text-decoration:none}
+/* 웹 앱(app/globals.css)과 같은 색 토큰 */
+:root {
+  color-scheme: light dark;
+  --background: oklch(0.975 0 0);
+  --foreground: oklch(0.17 0 0);
+  --card: oklch(1 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --border: oklch(0.9 0 0);
+  --primary: oklch(0.52 0.13 156);
+  --primary-foreground: oklch(1 0 0);
+  --destructive: oklch(0.58 0.21 25);
+  --warning: oklch(0.7 0.15 75);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.16 0 0);
+    --foreground: oklch(0.95 0 0);
+    --card: oklch(0.2 0 0);
+    --muted-foreground: oklch(0.68 0 0);
+    --border: oklch(0.3 0 0);
+    --primary: oklch(0.72 0.16 157);
+    --primary-foreground: oklch(0.16 0 0);
+  }
+}
+
+body { width: 280px; margin: 0; background: var(--background); color: var(--foreground); font: 13px/1.5 ui-sans-serif, system-ui, sans-serif; }
+main { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+header { display: flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: -0.01em; }
+.logo { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); }
+.logo svg { width: 18px; height: 18px; }
+
+section { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+section p { margin: 0; }
+.status { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+/* 웹 앱과 같은 시그니처: 잔디 한 칸 */
+.dot { width: 8px; height: 8px; border-radius: 2px; background: var(--muted-foreground); opacity: 0.4; }
+.dot[data-state="connected"] { background: var(--primary); opacity: 1; }
+.dot[data-state="warning"] { background: var(--warning); opacity: 1; }
+.detail, .error { margin-top: 4px !important; font-size: 12px; color: var(--muted-foreground); }
+.error { color: var(--destructive); }
+
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+#connectAccount, #syncNow { padding: 9px; border: 0; border-radius: 10px; background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+footer { display: flex; justify-content: space-between; }
+.link { padding: 0; border: 0; background: none; color: var(--muted-foreground); font-size: 12px; }
+.link:hover { color: var(--foreground); }
+.link.danger:hover { color: var(--destructive); }

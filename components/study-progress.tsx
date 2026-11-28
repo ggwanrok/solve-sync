@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, ExternalLink, History, LoaderCircle } from "lucide-react"
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, Crown, ExternalLink, History, LoaderCircle } from "lucide-react"
 import { toast } from "sonner"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import { Badge } from "@/components/ui/badge"
@@ -163,7 +163,7 @@ function MemberProgressCard({
       <div className="flex items-center gap-3">
         <UserAvatar name={name} imageUrl={member.profile?.avatar_url} className="size-10" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{name}{member.role === "leader" && " ♛"}</p>
+          <p className="truncate text-sm font-medium">{name}{member.role === "leader" && <Crown className="ml-1 inline size-3.5 align-[-2px] text-muted-foreground" aria-label="방장" />}</p>
           <p className="truncate text-xs text-muted-foreground">{member.profile?.handle && `@${member.profile.handle}`}</p>
         </div>
         {showProgress && (
@@ -241,7 +241,7 @@ function HistoryMemberRow({
         <div className="flex min-w-0 items-center gap-2.5">
           <UserAvatar name={name} imageUrl={member.profile?.avatar_url} className="size-8" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{name}{member.role === "leader" && " ♛"}</p>
+            <p className="truncate text-sm font-medium">{name}{member.role === "leader" && <Crown className="ml-1 inline size-3.5 align-[-2px] text-muted-foreground" aria-label="방장" />}</p>
             <p className="truncate text-[11px] text-muted-foreground">{member.profile?.handle && `@${member.profile.handle}`}</p>
           </div>
         </div>

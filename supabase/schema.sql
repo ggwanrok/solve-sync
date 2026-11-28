@@ -354,6 +354,7 @@ create table if not exists public.solve_events (
   language text,
   problem_type text not null default 'algorithm' check (problem_type in ('algorithm', 'sql')),
   difficulty smallint check (difficulty between 0 and 5),
+  tier smallint check (tier between 1 and 30),
   started_at timestamptz,
   duration_seconds integer,
   accepted_at timestamptz not null,
@@ -1816,6 +1817,20 @@ as $$
   );
 $$;
 
+-- 공통 난이도 척도: solved.ac 레벨(1 브론즈5 ~ 30 루비1). 프로그래머스 Lv은 대응 티어로 환산한다.
+
+-- Lv0 브론즈4, Lv1 실버5, Lv2 실버1, Lv3 골드4, Lv4 플래티넘4, Lv5 다이아5
+create or replace function public.solve_event_tier(event_tier smallint, event_difficulty smallint)
+returns smallint language sql immutable set search_path = '' as $$
+  select coalesce(event_tier, (array[2, 6, 10, 12, 17, 21]::smallint[])[event_difficulty + 1])
+$$;
+
+-- 티어당 약 1.13배: 5 * 11^((tier - 2) / 19). 브론즈4 5점, 다이아5 55점.
+create or replace function public.tier_points(tier smallint)
+returns integer language sql immutable set search_path = '' as $$
+  select round(5 * power(11::float8, (tier - 2) / 19.0::float8))::integer
+$$;
+
 -- 유형별 점수와 동점 풀이 수로 정렬하며 기본 유형은 알고리즘이다.
 drop function if exists public.dashboard_ranking_page(integer);
 create or replace function public.dashboard_ranking_page(page_number integer default 1, ranking_type text default 'algorithm')
@@ -1832,9 +1847,10 @@ as $$
       event.user_id,
       event.problem_type,
       event.difficulty,
+      public.solve_event_tier(event.tier, event.difficulty) as tier,
       row_number() over (
         partition by event.user_id, event.problem_type
-        order by event.difficulty desc nulls last, event.accepted_at asc, event.id asc
+        order by public.solve_event_tier(event.tier, event.difficulty) desc nulls last, event.accepted_at asc, event.id asc
       ) as difficulty_position
     from public.solve_events event
     where event.problem_type in ('algorithm', 'sql')
@@ -1847,16 +1863,8 @@ as $$
       (
         coalesce(sum(
           case
-            when solve.difficulty_position <= 100 and solve.difficulty is not null
-              then case solve.difficulty
-                when 0 then 5
-                when 1 then 8
-                when 2 then 13
-                when 3 then 21
-                when 4 then 34
-                when 5 then 55
-                else 0
-              end
+            when solve.difficulty_position <= 100 and solve.tier is not null
+              then public.tier_points(solve.tier)
             else 0
           end
         ), 0)

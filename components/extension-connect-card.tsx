@@ -72,7 +72,7 @@ export function ExtensionConnectCard({ request, signedIn, accountLabel }: { requ
   }
 
   return (
-    <div className="w-full max-w-md rounded-3xl bg-card p-7 text-card-foreground shadow-[0_20px_70px_rgba(15,23,42,0.1)] ring-1 ring-foreground/[0.055]">
+    <div className="w-full max-w-md rounded-3xl bg-card p-7 text-card-foreground shadow-raised ring-1 ring-foreground/[0.055]">
       <div className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
         <Chrome className="size-6" />
       </div>

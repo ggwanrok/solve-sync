@@ -179,8 +179,8 @@ export function StudyRoomGrid({
               key={room.id}
               data-study-room-id={room.id}
               className={cn(
-                "group py-0 transition-all duration-200",
-                editing ? "border-dashed" : "hover:shadow-[0_14px_36px_rgba(15,23,42,0.075)]",
+                "group py-0 transition-[border-color,opacity,transform] duration-150",
+                editing ? "border-dashed" : "hover:border-foreground/15",
                 draggedId === room.id && "scale-[0.98] opacity-50",
                 dropTarget === room.id && draggedId !== room.id && "border-ring bg-muted/30 ring-2 ring-ring/20",
               )}

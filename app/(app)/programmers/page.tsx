@@ -56,7 +56,7 @@ const connectSteps = [
   {
     icon: KeyRound,
     title: "SolveSync 계정 연결",
-    description: "SolveSync 아이콘을 열고 ‘SolveSync 계정 연결’을 누르세요. 서버 통신 권한을 묻는 창이 나오면 허용해 주세요.",
+    description: "SolveSync 아이콘을 열고 ‘계정 연결’을 누르세요. 열리는 창에서 로그인하고 기기 연결을 승인하면 끝납니다.",
   },
   {
     icon: ShieldCheck,
@@ -94,7 +94,7 @@ function StepList({ steps }: { steps: typeof installSteps }) {
 export default function ProgrammersGuidePage() {
   return (
     <div className="page-container max-w-4xl">
-      <section className="overflow-hidden rounded-3xl bg-card shadow-[0_1px_2px_rgba(15,23,42,0.025),0_14px_40px_rgba(15,23,42,0.045)] ring-1 ring-foreground/[0.055]">
+      <section className="overflow-hidden rounded-3xl bg-card shadow-raised ring-1 ring-foreground/[0.055]">
         <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <RegisteredExtensionDevicesBadge />
@@ -106,7 +106,7 @@ export default function ProgrammersGuidePage() {
                 <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
                   <Chrome className="size-6" aria-hidden="true" />
                 </div>
-                <h1 className="text-2xl font-bold tracking-[-0.035em] sm:text-3xl">프로그래머스 풀이 자동 기록 연결하기</h1>
+                <h1 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">프로그래머스 풀이 자동 기록 연결하기</h1>
               </div>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                 Chrome 확장 프로그램이 프로그래머스의 정답 제출을 감지해 SolveSync로 자동 전송합니다.
