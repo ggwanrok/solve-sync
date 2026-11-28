@@ -25,6 +25,12 @@ test("공통 티어 가중치는 브론즈5부터 루비1까지 단조 증가한
   ])
 })
 
+test("티어는 그 이하 가장 가까운 프로그래머스 Lv로 내린다", async () => {
+  const { levelFromTier } = await import("../lib/ranking.ts")
+
+  assert.deepEqual([1, 2, 5, 6, 11, 12, 16, 17, 21, 30].map(levelFromTier), [0, 0, 0, 1, 2, 3, 3, 4, 5, 5])
+})
+
 test("랭킹 난이도 점수는 가장 어려운 100문제만 반영한다", async () => {
   const { rankingBreakdown } = await import("../lib/ranking.ts")
   const breakdown = rankingBreakdown([...Array(101).fill(5), null])

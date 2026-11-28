@@ -12,6 +12,11 @@ export function tierPoints(tier: number) {
 
 export const RANKING_DIFFICULTY_POINTS = PROGRAMMERS_LEVEL_TIERS.map(tierPoints)
 
+// 티어를 그 이하로 가장 가까운 프로그래머스 Lv로 내린다. 스터디 난이도 필터와 Lv 분포에 쓴다.
+export function levelFromTier(tier: number) {
+  return PROGRAMMERS_LEVEL_TIERS.reduce((level, levelTier, index) => tier >= levelTier ? index : level, 0)
+}
+
 type RankingDifficultyLevel = 0 | 1 | 2 | 3 | 4 | 5
 
 export type RankingBreakdown = {
