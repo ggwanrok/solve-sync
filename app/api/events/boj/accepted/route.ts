@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   if (connectionError) return NextResponse.json({ error: "연동 정보를 확인하지 못했습니다." }, { status: 500 })
   if (!connection) return NextResponse.json({ error: "유효하지 않은 연동 토큰입니다." }, { status: 401 })
 
-  // ponytail: 조회 실패 시 티어 없이(0점, 풀이 수 보너스만) 저장한다. 나중에 채우려면 tier null 행을 재조회하는 작업을 추가.
+  // 조회 실패 시 티어 없이(0점, 풀이 수 보너스만) 저장하고, 같은 문제가 다시 들어오면 아래에서 티어를 채운다.
   const problem = await lookupBojProblem(problemId)
   const fallbackTitle = typeof input.title === "string" ? input.title.trim().slice(0, 200) : ""
   const tier = problem?.tier ?? null
@@ -65,6 +65,15 @@ export async function POST(request: Request) {
     .select("id")
     .maybeSingle()
   if (error) return NextResponse.json({ error: "풀이 기록을 저장하지 못했습니다." }, { status: 500 })
+
+  // 이미 저장된 풀이인데 예전에 티어 조회가 실패했다면, 이번에 받은 티어로 채운다.
+  if (!event && tier != null) {
+    const { error: tierError } = await supabase.from("solve_events")
+      .update({ tier, difficulty: levelFromTier(tier), ...(problem?.title ? { title: problem.title } : {}) })
+      .eq("user_id", connection.user_id).eq("platform", "boj").eq("problem_id", problemId)
+      .is("tier", null)
+    if (tierError) console.error("boj tier backfill failed", { problemId, code: tierError.code })
+  }
 
   await supabase.from("extension_connections").update({ last_seen_at: new Date().toISOString() }).eq("token_hash", hash(token))
 
