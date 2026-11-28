@@ -263,8 +263,9 @@
   --holo-sheen-blend: screen;
 }
 @layer components {
+  /* 안쪽 반경 = 바깥 반경 - 테두리 두께여야 테두리와 안쪽 모서리가 맞물린다 (16 - 2 = 14) */
   .holo-frame {
-    @apply relative rounded-2xl p-0.5;
+    @apply relative rounded-[16px] p-0.5;
     background: var(--holo-foil);
     animation: holo-rotate 5s linear infinite;
     box-shadow: 0 10px 30px -12px rgb(139 92 246 / 0.35);

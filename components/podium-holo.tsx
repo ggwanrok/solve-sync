@@ -57,7 +57,7 @@ export function PodiumHoloCard({ rank, label, children }: { rank: PodiumRank; la
 export function PodiumHoloBadge({ rank }: { rank: PodiumRank }) {
   return (
     <span className="holo-frame inline-flex size-7.5 rounded-[9px] p-[1.5px] shadow-none" role="img" aria-label={`${rank}위`}>
-      <span className="holo-inner flex size-full items-center justify-center rounded-[8px]">
+      <span className="holo-inner flex size-full items-center justify-center rounded-[7.5px]">
         <span className="holo-text relative text-sm font-semibold tabular-nums">{rank}</span>
       </span>
     </span>
