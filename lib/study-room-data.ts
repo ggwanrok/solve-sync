@@ -1,3 +1,4 @@
+import type { ProblemPlatform } from "@/lib/problem-platform"
 import type { ProblemType } from "@/lib/problem-type"
 
 export type StudyRoomProfile = {
@@ -60,6 +61,9 @@ export type StudyHistoryPageData = {
 }
 
 export type StudyPeriodProblemRow = {
+  // 마이그레이션(study-solve-platform.sql) 전 응답에는 없다.
+  platform?: ProblemPlatform
+  tier?: number | null
   problem_id: string
   title: string
   url: string

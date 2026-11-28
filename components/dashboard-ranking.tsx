@@ -6,6 +6,8 @@ import { LoaderCircle, Trophy } from "lucide-react"
 import { loadDashboardRanking } from "@/app/dashboard-actions"
 import { DashboardPagination } from "@/components/dashboard-pagination"
 import { AnimatedNumber } from "@/components/animated-number"
+import { PodiumHoloBadge, PodiumHoloCard } from "@/components/podium-holo"
+import { bojTierRangeLabel } from "@/lib/problem-platform"
 import { MemberProfileDialog } from "@/components/member-profile-dialog"
 import { RankingFormulaHelp } from "@/components/ranking-formula-help"
 import { UserAvatar } from "@/components/user-avatar"
@@ -29,7 +31,8 @@ function formatScore(value: number) {
   return new Intl.NumberFormat("ko-KR").format(value)
 }
 
-function DifficultyDonutChart({ counts }: { counts: ViewerRanking["levelSolved"] }) {
+// 알고리즘 분포는 백준 풀이도 환산 Lv 칸에 들어가므로 칸마다 백준 티어 범위를 함께 적는다.
+function DifficultyDonutChart({ counts, showTierRange }: { counts: ViewerRanking["levelSolved"]; showTierRange: boolean }) {
   const total = counts.reduce((sum, count) => sum + count, 0)
   // 조각 사이 간격. 조각이 하나뿐이면 끊김 없이 닫힌 링으로 그린다.
   const gap = counts.filter(Boolean).length > 1 ? 1.2 : 0
@@ -74,12 +77,15 @@ function DifficultyDonutChart({ counts }: { counts: ViewerRanking["levelSolved"]
           <p className="text-[11px] text-muted-foreground">문제</p>
         </div>
       </div>
-      <div className="grid grid-cols-[repeat(2,8rem)] gap-x-6 gap-y-3">
+      <div className="grid grid-cols-[repeat(2,8.5rem)] gap-x-6 gap-y-3">
         {counts.map((count, level) => (
           <div key={level} className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-              <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: donutStroke[level] }} />
-              Lv.{level}
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: donutStroke[level] }} />
+              <span className="leading-tight">
+                Lv.{level}
+                {showTierRange && <span className="block text-[10px] text-muted-foreground/75">{bojTierRangeLabel(level)}</span>}
+              </span>
             </span>
             <p className={cn("font-medium tabular-nums", !count && "text-muted-foreground")}>{formatScore(count)}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">문제</span></p>
           </div>
@@ -107,7 +113,7 @@ function Unit({ children }: { children: ReactNode }) {
 // 숫자 네 개와 단계별 풀이 도넛 하나. 색은 도넛과 상위권 잔디 점에만 쓴다.
 function RankingSummaryCard({ ranking, summary, rankingType }: { ranking: ViewerRanking | null; summary: DashboardSummaryFigures | null; rankingType: DashboardRankingType }) {
   const label = DASHBOARD_RANKING_LABELS[rankingType]
-  const isPodium = isPodiumRank(ranking?.rankingPosition)
+  const podiumRank = isPodiumRank(ranking?.rankingPosition) ? ranking!.rankingPosition : null
 
   return (
     <Card>
@@ -119,11 +125,19 @@ function RankingSummaryCard({ ranking, summary, rankingType }: { ranking: Viewer
       </CardHeader>
       <CardContent className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="grid grid-cols-2 gap-x-6 gap-y-6">
-          <Figure label={<>{isPodium && <span className="grass-dot bg-primary" aria-hidden="true" />}{label} 순위</>}>
-            {ranking?.rankingPosition
-              ? <span className={cn(isPodium && "text-primary")}><AnimatedNumber value={ranking.rankingPosition} /><Unit>위</Unit></span>
-              : <span className="text-muted-foreground">집계 전</span>}
-          </Figure>
+          {/* 1~3위는 순위 칸만 홀로그램 카드로 바뀐다 */}
+          {podiumRank ? (
+            <PodiumHoloCard rank={podiumRank} label={`${label} 순위`}>
+              <span className="holo-text text-5xl leading-none font-extrabold">{podiumRank}</span>
+              <span className="text-sm text-muted-foreground">위</span>
+            </PodiumHoloCard>
+          ) : (
+            <Figure label={`${label} 순위`}>
+              {ranking?.rankingPosition
+                ? <><AnimatedNumber value={ranking.rankingPosition} /><Unit>위</Unit></>
+                : <span className="text-muted-foreground">집계 전</span>}
+            </Figure>
+          )}
           <Figure label={`${label} 점수`}>
             {ranking ? <><AnimatedNumber value={ranking.rankingScore} /><Unit>점</Unit></> : "—"}
           </Figure>
@@ -141,7 +155,7 @@ function RankingSummaryCard({ ranking, summary, rankingType }: { ranking: Viewer
               <p className="text-sm font-medium">{label} 단계별 풀이</p>
               {ranking.unknownSolved > 0 && <span className="text-[11px] text-muted-foreground">난이도 미확인 {ranking.unknownSolved}문제</span>}
             </div>
-            <DifficultyDonutChart counts={ranking.levelSolved} />
+            <DifficultyDonutChart counts={ranking.levelSolved} showTierRange={rankingType === "algorithm"} />
           </div>
         )}
       </CardContent>
@@ -180,7 +194,7 @@ export function DashboardRankings({ initialResult, viewerId, summary, children }
   return (
     <>
       <RankingSummaryCard ranking={data?.viewer ?? null} summary={summary} rankingType={rankingType} />
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <LeaderboardCard data={data} error={error} pending={pending} rankingType={rankingType} viewerId={viewerId} loadPage={loadPage} />
         {children}
       </div>
@@ -214,7 +228,8 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, loadPage
             <TabsTrigger value="sql" disabled={pending && rankingType !== "sql"}>SQL</TabsTrigger>
           </TabsList>
           <TabsContent value={rankingType}>
-            <div className="flex flex-1 flex-col gap-1">
+            {/* 한 페이지 10명 높이를 항상 확보해 마지막 페이지에서도 카드 높이가 줄지 않게 한다. 행 3.5rem + 간격 0.25rem */}
+            <div className="flex min-h-[calc(10*3.5rem+9*0.25rem)] flex-1 flex-col gap-1">
               {entries.length ? entries.map((entry) => {
                 const isViewer = entry.userId === viewerId
                 return (
@@ -236,9 +251,9 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, loadPage
                       )}
                     >
                       <div className="flex size-9 shrink-0 items-center justify-center tabular-nums">
-                        <span className={cn(isPodiumRank(entry.rankingPosition) ? "text-sm font-semibold text-primary" : "text-xs text-muted-foreground")}>
-                          {entry.rankingPosition}
-                        </span>
+                        {isPodiumRank(entry.rankingPosition)
+                          ? <PodiumHoloBadge rank={entry.rankingPosition} />
+                          : <span className="text-xs text-muted-foreground">{entry.rankingPosition}</span>}
                       </div>
                       <UserAvatar name={entry.nickname || entry.handle} imageUrl={entry.avatarUrl} className="size-9" />
                       <div className="min-w-0 flex-1">

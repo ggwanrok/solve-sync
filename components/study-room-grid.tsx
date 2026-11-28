@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { moveStudyRoom, reconcileStudyRoomOrder } from "@/lib/study-room-order"
 import { useActionTransition } from "@/lib/use-pending-action"
 import { cn } from "@/lib/utils"
+import { studyDifficultyLabel } from "@/lib/problem-platform"
 
 export type StudyRoomDirectoryItem = {
   id: string
@@ -228,7 +229,7 @@ export function StudyRoomGrid({
                 </div>
                 <div className="rounded-xl bg-muted/65 px-3.5 py-3 text-sm">
                   <span className="text-muted-foreground">규칙 · </span>
-                  <span className="font-medium">{room.goal_period === "daily" ? "매일" : "매주"} {room.goal_count}문제 · Lv.{room.min_difficulty} 이상</span>
+                  <span className="font-medium">{room.goal_period === "daily" ? "매일" : "매주"} {room.goal_count}문제 · {studyDifficultyLabel(room.min_difficulty)}</span>
                 </div>
                 <div className="mt-auto flex items-center justify-between">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground"><Users className="size-3.5" />{room.member_count}명</span>

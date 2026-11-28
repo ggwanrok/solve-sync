@@ -50,3 +50,13 @@ test("유형별 랭킹은 같은 산식의 점수를 축소 없이 사용한다"
   assert.equal(rankingBreakdown([1, 1]).rankingScore, 17)
   assert.equal(rankingBreakdown([]).rankingScore, 0)
 })
+
+test("프로그래머스 Lv마다 들어가는 백준 티어 범위가 빈틈없이 이어진다", async () => {
+  const { levelTierRange, levelFromTier } = await import("../lib/ranking.ts")
+  const ranges = [0, 1, 2, 3, 4, 5].map(levelTierRange)
+  assert.deepEqual(ranges, [[1, 5], [6, 9], [10, 11], [12, 16], [17, 20], [21, 30]])
+  ranges.forEach(([start, end], level) => {
+    assert.equal(levelFromTier(start), level)
+    assert.equal(levelFromTier(end), level)
+  })
+})

@@ -29,7 +29,8 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
         <CardTitle>풀이 기록</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
-        <div className="flex flex-1 flex-col gap-1.5">
+        {/* 한 페이지 10개 높이를 항상 확보한다. 행 3.5rem + 간격 0.375rem */}
+        <div className="flex min-h-[calc(10*3.5rem+9*0.375rem)] flex-1 flex-col gap-1.5">
           {data?.entries.map((solve) => {
             const problem = { platform: solve.platform, problemId: solve.problem_id }
             return (

@@ -26,6 +26,8 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
       title: solve.title || `문제 ${solve.problem_id}`,
       language: solve.language,
       difficulty: solve.difficulty,
+      platform: solve.platform,
+      tier: solve.tier,
     })
     problemsByDay.set(date, problems)
   })

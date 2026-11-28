@@ -3,6 +3,7 @@
 import { useId, useState } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { DIFFICULTY_LEVELS, type DifficultyLevel } from "@/lib/difficulty"
+import { studyDifficultyLabel } from "@/lib/problem-platform"
 
 export function StudyDifficultySelect({ defaultValue }: { defaultValue: DifficultyLevel }) {
   const [value, setValue] = useState<DifficultyLevel>(defaultValue)
@@ -29,12 +30,12 @@ export function StudyDifficultySelect({ defaultValue }: { defaultValue: Difficul
           aria-labelledby={`${id}-label ${id}-value`}
           className="w-full border-input bg-card px-3.5 font-normal shadow-none ring-0 focus-visible:ring-2 data-[size=default]:h-11 dark:bg-card dark:hover:bg-card"
         >
-          <SelectValue id={`${id}-value`}>Lv.{value} 이상</SelectValue>
+          <SelectValue id={`${id}-value`}>{studyDifficultyLabel(value)}</SelectValue>
         </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false} className="p-1">
           {DIFFICULTY_LEVELS.map((level) => (
             <SelectItem key={level} value={String(level)} className="min-h-9 px-3 pr-8">
-              Lv.{level} 이상
+              {studyDifficultyLabel(level)}
             </SelectItem>
           ))}
         </SelectContent>

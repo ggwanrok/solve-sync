@@ -5,6 +5,7 @@ import { DASHBOARD_RANKING_LABELS, type DashboardRankingType } from "@/lib/dashb
 import { BarChart3, Crown, Sprout, Trophy } from "lucide-react"
 import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { DifficultyBadge } from "@/components/difficulty-badge"
+import { bojTierRangeLabel } from "@/lib/problem-platform"
 import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -140,7 +141,10 @@ export function MemberProfileDialog({
               <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3">
                 {ranking.levelSolved.map((count, level) => (
                   <div key={level} className="flex items-center justify-between gap-2">
-                    <DifficultyBadge level={`Lv.${level}` as `Lv.${0 | 1 | 2 | 3 | 4 | 5}`} />
+                    <span className="flex flex-col items-start gap-0.5">
+                      <DifficultyBadge level={`Lv.${level}` as `Lv.${0 | 1 | 2 | 3 | 4 | 5}`} />
+                      {rankingType === "algorithm" && <span className="font-mono text-[10px] text-muted-foreground">{bojTierRangeLabel(level)}</span>}
+                    </span>
                     <p className="text-sm font-semibold tabular-nums">{formatNumber(count)}<span className="ml-0.5 text-[10px] font-normal text-muted-foreground">문제</span></p>
                   </div>
                 ))}

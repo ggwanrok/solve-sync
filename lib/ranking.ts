@@ -12,6 +12,13 @@ export function tierPoints(tier: number) {
 
 export const RANKING_DIFFICULTY_POINTS = PROGRAMMERS_LEVEL_TIERS.map(tierPoints)
 
+// 프로그래머스 Lv 하나에 들어가는 백준 티어 범위(포함). Lv.0은 브론즈 전체, Lv.5는 다이아 이상 전체다.
+export function levelTierRange(level: number): [number, number] {
+  const start = level === 0 ? 1 : PROGRAMMERS_LEVEL_TIERS[level]
+  const end = level === PROGRAMMERS_LEVEL_TIERS.length - 1 ? 30 : PROGRAMMERS_LEVEL_TIERS[level + 1] - 1
+  return [start, end]
+}
+
 // 티어를 그 이하로 가장 가까운 프로그래머스 Lv로 내린다. 스터디 난이도 필터와 Lv 분포에 쓴다.
 export function levelFromTier(tier: number) {
   return PROGRAMMERS_LEVEL_TIERS.reduce((level, levelTier, index) => tier >= levelTier ? index : level, 0)
