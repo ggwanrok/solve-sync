@@ -2,6 +2,7 @@ import { cache } from "react"
 import { addCalendarDays, dayKey } from "@/lib/calendar"
 import { createClient } from "@/utils/supabase/server"
 import { loadProblemNotes } from "@/lib/server/problem-notes"
+import type { ProblemPlatform } from "@/lib/problem-platform"
 import type { StudyNotification, StudyNotificationInbox, StudyNotificationType } from "@/lib/study-notification"
 
 export const getViewer = cache(async () => {
@@ -97,6 +98,8 @@ export const getViewerStudyNotifications = cache(async (): Promise<StudyNotifica
 })
 
 export type ViewerSidebarSolve = {
+  platform: ProblemPlatform
+  tier: number | null
   title: string
   language: string | null
   difficulty: number | null
@@ -111,7 +114,7 @@ export const getViewerSidebarSolves = cache(async () => {
   const firstDate = addCalendarDays(dayKey(new Date()), -111)
   const { data } = await supabase
     .from("solve_events")
-    .select("title,language,difficulty,accepted_at,problem_id")
+    .select("platform,tier,title,language,difficulty,accepted_at,problem_id")
     .eq("user_id", user.id)
     .gte("accepted_at", `${firstDate}T00:00:00+09:00`)
     .order("accepted_at", { ascending: true })

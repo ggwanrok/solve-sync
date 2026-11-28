@@ -29,7 +29,3 @@ export function contributionIntensity(difficulties: readonly unknown[]) {
 
   return Math.min(score, MAX_CONTRIBUTION_INTENSITY)
 }
-
-export function minimumDifficultyLabel(value: DifficultyLevel) {
-  return `${value}단계 이상`
-}

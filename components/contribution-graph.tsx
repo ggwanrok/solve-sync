@@ -2,6 +2,7 @@
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
+import type { ProblemPlatform } from "@/lib/problem-platform"
 import { APP_TIME_ZONE } from "@/lib/calendar"
 import { contributionIntensity } from "@/lib/difficulty"
 import { cn } from "@/lib/utils"
@@ -11,7 +12,7 @@ const weekdayLabels = ["월", "화", "수", "목", "금", "토", "일"]
 
 export type ContributionDay = {
   date: string
-  problems: Array<{ title: string; language: string | null; difficulty: number | null }>
+  problems: Array<{ title: string; language: string | null; difficulty: number | null; platform?: ProblemPlatform; tier?: number | null }>
   isFuture?: boolean
 }
 
@@ -126,7 +127,7 @@ export function ContributionGraph({ data, compact = false }: { data: Contributio
                             <li key={`${problem.title}-${index}`} className="rounded-md px-2 py-1.5 hover:bg-muted/50">
                               <p className="break-words font-medium leading-4">{problem.title}</p>
                               <div className="mt-1 flex min-w-0 items-center gap-1.5">
-                                <ProblemDifficultyBadge difficulty={problem.difficulty} className="text-[10px]" />
+                                <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} className="text-[10px]" />
                                 {problem.language && (
                                   <span className="truncate text-[11px] text-muted-foreground">{problem.language}</span>
                                 )}

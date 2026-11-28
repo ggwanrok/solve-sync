@@ -17,7 +17,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createStudyRoom } from "@/app/actions"
-import { DIFFICULTY_LEVELS, minimumDifficultyLabel, type DifficultyLevel } from "@/lib/difficulty"
+import { DIFFICULTY_LEVELS, type DifficultyLevel } from "@/lib/difficulty"
+import { bojMinTierLabel, studyDifficultyLabel } from "@/lib/problem-platform"
 
 export function CreateStudyDialog() {
   const [open, setOpen] = useState(false)
@@ -134,16 +135,16 @@ export function CreateStudyDialog() {
             <Label htmlFor="min-difficulty">난이도 수준</Label>
             <Select disabled={pending} value={String(minDifficulty)} onValueChange={(value) => setMinDifficulty(Number(value) as DifficultyLevel)}>
               <SelectTrigger id="min-difficulty" className="w-full bg-background">
-                <SelectValue>{minimumDifficultyLabel(minDifficulty)}</SelectValue>
+                <SelectValue>{studyDifficultyLabel(minDifficulty)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {DIFFICULTY_LEVELS.map((level) => (
-                  <SelectItem key={level} value={String(level)}>{minimumDifficultyLabel(level)}</SelectItem>
+                  <SelectItem key={level} value={String(level)}>{studyDifficultyLabel(level)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <p className="text-sm text-muted-foreground">
-              프로그래머스 <span className="font-medium text-foreground">Lv.{minDifficulty} 이상</span> 문제만 목표에 반영돼요.
+              {minDifficulty === 0 ? "모든 난이도의 문제가 목표에 반영돼요." : <>프로그래머스 <span className="font-medium text-foreground">Lv.{minDifficulty} 이상</span>, <span className="font-medium text-foreground">{bojMinTierLabel(minDifficulty)}</span> 문제만 목표에 반영돼요.</>}
             </p>
           </div>
 

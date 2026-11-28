@@ -14,6 +14,7 @@ import { UserAvatar } from "@/components/user-avatar"
 import { cn } from "@/lib/utils"
 import { problemTypeFromLanguage, type ProblemType } from "@/lib/problem-type"
 import type { StudyHistoryPageData, StudyPeriodProblemRow } from "@/lib/study-room-data"
+import { PLATFORM_LABELS, type ProblemPlatform } from "@/lib/problem-platform"
 import { createClient } from "@/utils/supabase/client"
 
 export type StudyProgressProfile = {
@@ -23,12 +24,14 @@ export type StudyProgressProfile = {
 }
 
 export type StudyProgressProblem = {
+  platform: ProblemPlatform
   problemId: string
   title: string
   url: string
   language: string | null
   problemType: ProblemType
   difficulty: number | null
+  tier: number | null
   acceptedAt: string
 }
 
@@ -103,7 +106,7 @@ function ProblemList({ id, problems, open, loading }: { id: string; problems: St
           ) : problems.length ? (
             <ul className="space-y-1.5">
               {problems.map((problem) => (
-                <li key={problem.problemId}>
+                <li key={`${problem.platform}:${problem.problemId}`}>
                   <a
                     href={problem.url}
                     target="_blank"
@@ -113,11 +116,10 @@ function ProblemList({ id, problems, open, loading }: { id: string; problems: St
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 items-center gap-2">
                         <p className="min-w-0 flex-1 truncate text-sm font-medium">{problem.title || `문제 ${problem.problemId}`}</p>
-                        <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">{problem.problemType === "sql" ? "SQL" : "알고리즘"}</Badge>
-                        <ProblemDifficultyBadge difficulty={problem.difficulty} />
+                        <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} />
                       </div>
                       <p className="text-[11px] text-muted-foreground">
-                        {solvedAtFormatter.format(new Date(problem.acceptedAt))}
+                        {PLATFORM_LABELS[problem.platform]} · {problem.problemType === "sql" ? "SQL" : "알고리즘"} · {solvedAtFormatter.format(new Date(problem.acceptedAt))}
                         {problem.language && <> · {problem.language}</>}
                       </p>
                     </div>
@@ -414,6 +416,8 @@ export function StudyProgress({
       if (error) throw error
 
       const problems = ((data || []) as unknown as StudyPeriodProblemRow[]).map((problem) => ({
+        platform: problem.platform ?? "programmers",
+        tier: problem.tier ?? null,
         problemId: problem.problem_id,
         title: problem.title,
         url: problem.url,

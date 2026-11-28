@@ -2,7 +2,8 @@
 
 import { Popover } from "@base-ui/react/popover"
 import { Info } from "lucide-react"
-import { RANKING_DIFFICULTY_POINTS, RANKING_SOLVE_BONUS_MAX, RANKING_TOP_PROBLEM_LIMIT } from "@/lib/ranking"
+import { bojTierRangeLabel } from "@/lib/problem-platform"
+import { RANKING_DIFFICULTY_POINTS, RANKING_SOLVE_BONUS_MAX, RANKING_TOP_PROBLEM_LIMIT, tierPoints } from "@/lib/ranking"
 
 export function RankingFormulaHelp() {
   return (
@@ -25,8 +26,14 @@ export function RankingFormulaHelp() {
             <div className="space-y-2 text-xs leading-5">
               <p>
                 <span className="font-medium">난이도 점수</span>
-                <span className="ml-2 text-muted-foreground">Lv.0부터 Lv.5까지 {RANKING_DIFFICULTY_POINTS.join(" · ")}점</span>
+                <span className="ml-2 text-muted-foreground">프로그래머스 Lv.0부터 Lv.5까지 {RANKING_DIFFICULTY_POINTS.join(" · ")}점</span>
               </p>
+              <p className="text-muted-foreground">
+                백준은 solved.ac 티어로 계산해요. 브론즈5 {tierPoints(1)}점부터 루비1 {tierPoints(30)}점까지 티어마다 약 13%씩 올라가며, 프로그래머스 Lv과 같은 척도예요.
+              </p>
+              <ul className="grid grid-cols-3 gap-x-3 gap-y-1 rounded-lg bg-muted/55 px-3 py-2 font-mono text-[11px] text-muted-foreground">
+                {RANKING_DIFFICULTY_POINTS.map((_, level) => <li key={level}>Lv.{level} {bojTierRangeLabel(level)}</li>)}
+              </ul>
               <p>
                 <span className="font-medium">풀이 보너스</span>
                 <span className="ml-2 text-muted-foreground">유형별 최대 {RANKING_SOLVE_BONUS_MAX}점</span>

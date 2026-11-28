@@ -238,3 +238,70 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* 상위 3위 홀로그램. 1~3위 모두 같은 펄 무지개 하나를 쓴다. */
+@property --holo-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@keyframes holo-rotate { to { --holo-angle: 360deg; } }
+@keyframes holo-flow { to { background-position: 200% 0; } }
+@keyframes holo-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1); }
+}
+:root {
+  --holo-foil: conic-gradient(from var(--holo-angle), #ff8fd8, #ffd88f, #8fffc7, #8fd8ff, #c69bff, #ff8fd8);
+  --holo-ink: linear-gradient(90deg, #e64fb4, #e8a21c, #1fb37a, #2b8fe0, #8b5cf6, #e64fb4);
+  --holo-pearl: linear-gradient(135deg, #fdfbff 0%, #f4f8ff 35%, #fbf5ff 65%, #f6fffb 100%);
+  --holo-sheen-blend: multiply;
+}
+.dark {
+  --holo-ink: linear-gradient(90deg, #ff8fd8, #ffd88f, #8fffc7, #8fd8ff, #c69bff, #ff8fd8);
+  --holo-pearl: linear-gradient(135deg, #22202b 0%, #1b2030 35%, #241d2c 65%, #1a2622 100%);
+  --holo-sheen-blend: screen;
+}
+@layer components {
+  .holo-frame {
+    @apply relative rounded-2xl p-0.5;
+    background: var(--holo-foil);
+    animation: holo-rotate 5s linear infinite;
+    box-shadow: 0 10px 30px -12px rgb(139 92 246 / 0.35);
+  }
+  .holo-inner {
+    @apply relative overflow-hidden rounded-[14px];
+    background: var(--holo-pearl);
+  }
+  .holo-inner::before {
+    content: "";
+    @apply pointer-events-none absolute inset-0;
+    background: repeating-linear-gradient(60deg, rgb(120 100 200 / 0.05) 0 2px, transparent 2px 7px);
+  }
+  .holo-sheen {
+    @apply pointer-events-none absolute inset-0 opacity-55;
+    background: linear-gradient(115deg, transparent 22%, rgb(255 143 216 / 0.28) 38%, rgb(255 216 143 / 0.28) 44%, rgb(143 255 199 / 0.28) 50%, rgb(143 216 255 / 0.28) 56%, rgb(198 155 255 / 0.28) 62%, transparent 76%);
+    background-size: 260% 100%;
+    background-position: var(--holo-x, 30%) 0;
+    mix-blend-mode: var(--holo-sheen-blend);
+    transition: background-position 0.2s ease-out;
+  }
+  .holo-text {
+    background-image: var(--holo-ink);
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: holo-flow 3s linear infinite;
+  }
+  .holo-spark {
+    @apply pointer-events-none absolute size-2;
+    background-image: var(--holo-ink);
+    background-size: 300% 100%;
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    animation: holo-twinkle 2.4s ease-in-out infinite;
+  }
+  @media (forced-colors: active) {
+    .holo-text { background-image: none; color: CanvasText; }
+  }
+}
