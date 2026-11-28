@@ -10,7 +10,7 @@ const routeScript = ts.transpileModule(routeSource, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText
 
-async function acceptedRoute(problem) {
+async function acceptedRoute(problem, { duplicate = false } = {}) {
   const writes = []
   const client = createClient("https://example.supabase.co", "test-key", {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -18,7 +18,7 @@ async function acceptedRoute(problem) {
       const table = new URL(input).pathname.split("/").at(-1)
       if (init.method === "GET") return Response.json([{ user_id: "viewer" }])
       writes.push({ table, method: init.method, body: JSON.parse(init.body) })
-      return Response.json(table === "solve_events" ? [{ id: "solve" }] : [])
+      return Response.json(table === "solve_events" && init.method === "POST" && !duplicate ? [{ id: "solve" }] : [])
     } },
   })
   const modules = {
@@ -77,4 +77,17 @@ test("문제 번호가 숫자가 아니면 거부한다", async () => {
   const route = await acceptedRoute(null)
   assert.equal((await route.post({ problemId: "../1000" })).status, 400)
   assert.equal(route.writes.length, 0)
+})
+
+test("이미 저장된 풀이의 비어 있는 티어를 다시 들어온 조회 결과로 채운다", async () => {
+  const route = await acceptedRoute({ title: "A+B", tier: 1 }, { duplicate: true })
+  assert.equal((await route.post({ problemId: "1000" })).status, 200)
+  const update = route.writes.find((write) => write.table === "solve_events" && write.method === "PATCH")
+  assert.deepEqual(update.body, { tier: 1, difficulty: 0, title: "A+B" })
+})
+
+test("티어 조회에 다시 실패하면 기존 풀이를 건드리지 않는다", async () => {
+  const route = await acceptedRoute(null, { duplicate: true })
+  assert.equal((await route.post({ problemId: "1000" })).status, 200)
+  assert.equal(route.writes.some((write) => write.method === "PATCH" && write.table === "solve_events"), false)
 })
