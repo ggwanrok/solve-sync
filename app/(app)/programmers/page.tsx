@@ -56,7 +56,7 @@ const connectSteps = [
   {
     icon: KeyRound,
     title: "SolveSync 계정 연결",
-    description: "SolveSync 아이콘을 열고 ‘SolveSync 계정 연결’을 누르세요. 서버 통신 권한을 묻는 창이 나오면 허용해 주세요.",
+    description: "SolveSync 아이콘을 열고 ‘계정 연결’을 누르세요. 열리는 창에서 로그인하고 기기 연결을 승인하면 끝납니다.",
   },
   {
     icon: ShieldCheck,

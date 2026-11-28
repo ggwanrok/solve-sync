@@ -29,8 +29,13 @@ function withQueueLock(operation) {
   return result;
 }
 
+// 이전 버전이 큐에 남긴 이벤트에는 platform이 없으며 모두 프로그래머스입니다.
+function eventPlatform(event) {
+  return event.platform === 'boj' ? 'boj' : 'programmers';
+}
+
 function eventId(event) {
-  return `programmers:${String(event.problemId)}`;
+  return `${eventPlatform(event)}:${String(event.problemId)}`;
 }
 
 function normalizeQueueItem(value) {
@@ -202,9 +207,21 @@ async function performConnectAccount() {
   return { ok: true, ...syncStatus, connection };
 }
 
+// 로그인 창이 열리면 팝업은 닫히므로, 결과는 저장해 두고 실패하면 아이콘 배지로 알립니다.
 function connectAccount() {
   if (!connectionPromise) {
-    connectionPromise = performConnectAccount().finally(() => { connectionPromise = null; });
+    connectionPromise = performConnectAccount()
+      .then(async (result) => {
+        await chrome.action.setBadgeText({ text: '' });
+        return result;
+      })
+      .catch(async (error) => {
+        await updateSyncState({ lastError: { message: `계정 연결 실패: ${error.message}`, at: new Date().toISOString() } });
+        await chrome.action.setBadgeBackgroundColor({ color: '#d92d20' });
+        await chrome.action.setBadgeText({ text: '!' });
+        throw error;
+      })
+      .finally(() => { connectionPromise = null; });
   }
   return connectionPromise;
 }
@@ -275,7 +292,7 @@ async function sendEvent(token, event) {
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${API_BASE.replace(/\/$/, '')}/api/events/programmers/accepted`, {
+    const response = await fetch(`${API_BASE.replace(/\/$/, '')}/api/events/${eventPlatform(event)}/accepted`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -528,6 +545,11 @@ async function ensureRetryAlarm() {
 chrome.runtime.onMessage.addListener((message, _sender, respond) => {
   if (message.type === 'PROGRAMMERS_ACCEPTED') {
     record(message.event).then(respond).catch((error) => respond({ ok: false, error: error.message }));
+    return true;
+  }
+
+  if (message.type === 'BOJ_ACCEPTED') {
+    record({ ...message.event, platform: 'boj' }).then(respond).catch((error) => respond({ ok: false, error: error.message }));
     return true;
   }
 
