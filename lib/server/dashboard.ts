@@ -1,3 +1,4 @@
+import { problemKey } from "@/lib/problem-platform"
 import { getViewer } from "@/lib/server/viewer"
 import { dashboardPage, dashboardRankingType, type DashboardRankingType, type DashboardRankingEntry, type DashboardRankingPage, type DashboardResult, type DashboardSolvesPage, type DashboardSummary } from "@/lib/dashboard"
 
@@ -49,21 +50,23 @@ export async function getDashboardSolves(page = 1): Promise<DashboardResult<Dash
     console.error("dashboard solves page failed", error)
     return { ok: false, message: "풀이 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." }
   }
-  const result = data as DashboardSolvesPage
+  // 마이그레이션(solve-platform-display.sql) 전 응답에는 platform/tier가 없고, 그때 기록은 모두 프로그래머스다.
+  const raw = data as DashboardSolvesPage
+  const result = { ...raw, entries: raw.entries.map((solve) => ({ ...solve, platform: solve.platform ?? "programmers", tier: solve.tier ?? null })) }
   if (!result.entries.length) return { ok: true, data: result }
   const { data: reviews, error: reviewError } = await supabase.from("problem_reviews")
-    .select("problem_id")
+    .select("platform,problem_id")
     .eq("user_id", user.id)
-    .eq("platform", "programmers")
     .in("problem_id", result.entries.map((solve) => solve.problem_id))
   if (reviewError) {
     console.error("dashboard problem reviews failed", reviewError)
     return { ok: false, message: "복습 지정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." }
   }
-  const reviewIds = new Set((reviews || []).map((review) => review.problem_id))
+  // 같은 번호라도 플랫폼이 다르면 다른 문제다.
+  const reviewKeys = new Set((reviews || []).map((review) => problemKey({ platform: review.platform, problemId: review.problem_id })))
   return { ok: true, data: {
     ...result,
-    entries: result.entries.map((solve) => ({ ...solve, needsReview: reviewIds.has(solve.problem_id) })),
+    entries: result.entries.map((solve) => ({ ...solve, needsReview: reviewKeys.has(problemKey({ platform: solve.platform, problemId: solve.problem_id })) })),
   } }
 }
 

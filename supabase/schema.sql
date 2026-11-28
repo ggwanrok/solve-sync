@@ -1773,8 +1773,8 @@ as $$
       least(greatest(coalesce(page_number, 1), 1)::bigint, greatest((total_count + 9) / 10, 1)) as page
     from totals
   ), page_entries as (
-    select event.id, event.problem_id, event.title, event.url, event.language,
-      event.problem_type, event.difficulty, event.accepted_at
+    select event.id, event.platform, event.problem_id, event.title, event.url, event.language,
+      event.problem_type, event.difficulty, event.tier, event.accepted_at
     from public.solve_events event
     where event.user_id = (select auth.uid())
     order by event.accepted_at desc, event.id desc

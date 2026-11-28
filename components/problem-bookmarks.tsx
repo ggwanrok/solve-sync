@@ -10,12 +10,13 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { APP_TIME_ZONE } from "@/lib/calendar"
 import { filterBookmarkedProblems, type SolvedProblemNote } from "@/lib/problem-memo"
+import { PLATFORM_LABELS, problemKey, type ProblemRef } from "@/lib/problem-platform"
 
-export function ProblemBookmarks({ problems, pendingIds, onToggle, onOpenMemo }: {
+export function ProblemBookmarks({ problems, pendingKeys, onToggle, onOpenMemo }: {
   problems: SolvedProblemNote[]
-  pendingIds: ReadonlySet<string>
-  onToggle: (problemId: string, needsReview: boolean) => void
-  onOpenMemo: (problemId: string) => void
+  pendingKeys: ReadonlySet<string>
+  onToggle: (problem: ProblemRef, needsReview: boolean) => void
+  onOpenMemo: (noteId: string) => void
 }) {
   const [search, setSearch] = useState("")
   const bookmarks = useMemo(() => filterBookmarkedProblems(problems, search), [problems, search])
@@ -33,14 +34,15 @@ export function ProblemBookmarks({ problems, pendingIds, onToggle, onOpenMemo }:
           <ul className="divide-y divide-border/60">
             {bookmarks.map((problem) => (
               <li key={problem.id} className="flex min-w-0 items-center gap-2 py-3 first:pt-0 last:pb-0 sm:gap-3">
-                <ProblemReviewButton compact title={problem.title} needsReview={problem.needsReview} pending={pendingIds.has(problem.problemId)} onClick={() => onToggle(problem.problemId, problem.needsReview)} />
+                <ProblemReviewButton compact title={problem.title} needsReview={problem.needsReview} pending={pendingKeys.has(problemKey(problem))} onClick={() => onToggle(problem, problem.needsReview)} />
                 <a href={problem.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 rounded-lg py-1 outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="truncate text-sm font-medium">{problem.title}</span>
                     <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   </span>
                   <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    <ProblemDifficultyBadge difficulty={problem.difficulty} />
+                    <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} />
+                    <Badge variant="outline">{PLATFORM_LABELS[problem.platform]}</Badge>
                     <Badge variant="outline">{problem.problemType === "sql" ? "SQL" : "알고리즘"}</Badge>
                     <span className="text-xs text-muted-foreground">{problem.language && `${problem.language} · `}{new Date(problem.acceptedAt).toLocaleDateString("ko-KR", { timeZone: APP_TIME_ZONE })}</span>
                   </span>

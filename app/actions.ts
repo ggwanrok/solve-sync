@@ -323,7 +323,7 @@ export async function saveProblemMemo(input: ProblemMemoInput) {
     .from("solve_events")
     .select("problem_id")
     .eq("user_id", user.id)
-    .eq("platform", "programmers")
+    .eq("platform", normalized.platform)
     .eq("problem_id", normalized.problemId)
     .maybeSingle()
   if (solveError || !solve) return { ok: false as const, message: "내가 풀이한 문제에서만 메모를 작성할 수 있습니다." }
@@ -331,7 +331,7 @@ export async function saveProblemMemo(input: ProblemMemoInput) {
   const updatedAt = new Date().toISOString()
   const { error } = await supabase.from("problem_memos").upsert({
     user_id: user.id,
-    platform: "programmers",
+    platform: normalized.platform,
     problem_id: normalized.problemId,
     algorithm_tags: normalized.algorithmTags,
     approach: normalized.approach,

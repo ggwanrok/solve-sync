@@ -23,7 +23,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "올바른 JSON 요청이 필요합니다." }, { status: 400 })
   }
 
-  const normalized = normalizeProblemMemoInput(input as ProblemMemoInput)
+  // 이 경로는 프로그래머스 메모 전용이다.
+  const normalized = normalizeProblemMemoInput({ ...(input as ProblemMemoInput), platform: "programmers" })
   if (!normalized) return NextResponse.json({ error: "저장할 문제 메모가 올바르지 않습니다." }, { status: 400 })
 
   const admin = createAdminClient()

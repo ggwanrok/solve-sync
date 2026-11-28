@@ -25,6 +25,7 @@ import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import { SolutionCodeEditor } from "@/components/solution-code-editor"
 import { ProblemReviewButton } from "@/components/problem-review-button"
 import { ProblemBookmarks } from "@/components/problem-bookmarks"
+import { PLATFORM_LABELS, problemKey } from "@/lib/problem-platform"
 import { useProblemReview } from "@/lib/use-problem-review"
 import {
   EMPTY_PROBLEM_MEMO,
@@ -80,8 +81,8 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
   ))
   const [dirtyIds, setDirtyIds] = useState<Set<string>>(new Set())
   const saves = usePendingActions()
-  const reviews = useProblemReview((problemId, needsReview) => {
-    setProblems((current) => current.map((problem) => problem.problemId === problemId ? { ...problem, needsReview } : problem))
+  const reviews = useProblemReview((target, needsReview) => {
+    setProblems((current) => current.map((problem) => problem.platform === target.platform && problem.problemId === target.problemId ? { ...problem, needsReview } : problem))
   })
   const draftVersions = useRef<Record<string, number>>({})
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false)
@@ -141,7 +142,7 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
     if (!selected || !draft || !saves.start(selected.id)) return
     const savedVersion = draftVersions.current[selected.id] || 0
     try {
-      const result = await saveProblemMemo({ problemId: selected.problemId, ...draft })
+      const result = await saveProblemMemo({ platform: selected.platform, problemId: selected.problemId, ...draft })
       if (!result.ok) {
         toast.error(result.message)
         return
@@ -210,10 +211,10 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
                             <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", problem.memo ? "bg-card text-primary" : "bg-muted text-muted-foreground")}>{problem.memo ? <Check className="size-3.5" /> : <NotebookPen className="size-3.5" />}</span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-medium">{problem.title}</span>
-                              <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{problem.language || "언어 미확인"} · {dateLabel(problem.acceptedAt)}{dirtyIds.has(problem.id) ? " · 저장 전" : ""}</span>
+                              <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{PLATFORM_LABELS[problem.platform]} · {problem.language || "언어 미확인"} · {dateLabel(problem.acceptedAt)}{dirtyIds.has(problem.id) ? " · 저장 전" : ""}</span>
                             </span>
                           </button>
-                          <ProblemReviewButton compact title={problem.title} needsReview={problem.needsReview} pending={reviews.pendingIds.has(problem.problemId)} onClick={() => reviews.toggle(problem.problemId, problem.needsReview)} />
+                          <ProblemReviewButton compact title={problem.title} needsReview={problem.needsReview} pending={reviews.pendingKeys.has(problemKey(problem))} onClick={() => reviews.toggle(problem, problem.needsReview)} />
                         </div>
                       ))}
                     </div>
@@ -235,7 +236,8 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <ProblemDifficultyBadge difficulty={selected.difficulty} />
+                          <ProblemDifficultyBadge difficulty={selected.difficulty} platform={selected.platform} tier={selected.tier} />
+                          <Badge variant="outline">{PLATFORM_LABELS[selected.platform]}</Badge>
                           <Badge variant="outline">{selected.problemType === "sql" ? "SQL" : "알고리즘"}</Badge>
                           {selected.language && <Badge variant="outline">{selected.language}</Badge>}
                         </div>
@@ -243,7 +245,7 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
                         <p className="mt-1 text-xs text-muted-foreground">{dateLabel(selected.acceptedAt)} 해결 · 문제 #{selected.problemId}</p>
                       </div>
                       <div className="flex shrink-0 flex-wrap gap-2">
-                        <ProblemReviewButton title={selected.title} needsReview={selected.needsReview} pending={reviews.pendingIds.has(selected.problemId)} onClick={() => reviews.toggle(selected.problemId, selected.needsReview)} />
+                        <ProblemReviewButton title={selected.title} needsReview={selected.needsReview} pending={reviews.pendingKeys.has(problemKey(selected))} onClick={() => reviews.toggle(selected, selected.needsReview)} />
                         <Button render={<a href={selected.url} target="_blank" rel="noreferrer" />} nativeButton={false} variant="outline">문제 열기 <ExternalLink /></Button>
                       </div>
                     </div>
@@ -313,7 +315,7 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
         <TabsContent value="bookmarks" keepMounted>
           <ProblemBookmarks
             problems={problems}
-            pendingIds={reviews.pendingIds}
+            pendingKeys={reviews.pendingKeys}
             onToggle={reviews.toggle}
             onOpenMemo={(problemId) => {
               setTab("notes")

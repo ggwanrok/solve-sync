@@ -1,4 +1,6 @@
 import { difficultyLabel, type Difficulty } from "@/lib/difficulty"
+import { bojTierLabel, type ProblemPlatform } from "@/lib/problem-platform"
+import { levelFromTier } from "@/lib/ranking"
 import { cn } from "@/lib/utils"
 
 // 난이도 색은 점 하나에만 쓴다. 목록의 글자와 테두리는 조용한 중성색이다.
@@ -22,7 +24,17 @@ export function DifficultyBadge({ level, className }: { level: Difficulty; class
   )
 }
 
-export function ProblemDifficultyBadge({ difficulty, className }: { difficulty: unknown; className?: string }) {
+// 백준 풀이는 환산한 Lv 대신 원래 티어(G4 등)를 보여주고, 점 색만 환산 Lv을 따른다.
+export function ProblemDifficultyBadge({ difficulty, platform, tier, className }: { difficulty: unknown; platform?: ProblemPlatform; tier?: number | null; className?: string }) {
+  const tierLabel = platform === "boj" && tier != null ? bojTierLabel(tier) : null
+  if (tierLabel) {
+    return (
+      <span className={cn(badgeClass, className)} title={`백준 티어 ${tierLabel}`}>
+        <span aria-hidden="true" className={cn("size-1.5 rounded-full", dotStyles[`Lv.${levelFromTier(tier!)}` as Difficulty])} />
+        {tierLabel}
+      </span>
+    )
+  }
   const level = difficultyLabel(difficulty)
   if (level) return <DifficultyBadge level={level} className={className} />
 
