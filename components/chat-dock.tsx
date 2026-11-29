@@ -332,11 +332,16 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       className={cn(
         "bg-card motion-reduce:transition-none",
         desktop
-          ? "relative z-0 h-[28rem] w-80 overflow-hidden rounded-2xl border shadow-xl [transition:transform_220ms_cubic-bezier(0.4,0,0.2,1),opacity_160ms_ease_60ms]"
-          : "fixed inset-0 z-50 transition-transform duration-200 ease-out",
+          // 목록 카드와 폭이 같아야 뒤로 들어갔을 때 삐져나오지 않는다.
+          ? "relative z-0 h-[28rem] w-80 overflow-hidden rounded-2xl border shadow-xl"
+          : "fixed inset-0 z-50",
         windowShown
-          ? "pointer-events-auto translate-x-0 opacity-100"
-          : desktop ? "pointer-events-none translate-x-[calc(100%+0.75rem)] opacity-0" : "pointer-events-none translate-x-full",
+          ? "pointer-events-auto translate-x-0 opacity-100 [transition:transform_260ms_cubic-bezier(0.2,0.8,0.2,1)]"
+          // 닫힐 때는 불투명한 채로 목록 뒤로 빨려 들어간 다음에 사라진다.
+          : cn(
+            "pointer-events-none opacity-0 [transition:transform_220ms_cubic-bezier(0.4,0,1,1),opacity_40ms_linear_180ms]",
+            desktop ? "translate-x-[calc(100%+0.75rem)]" : "translate-x-full",
+          ),
       )}
     >
       <ChatWindow
@@ -375,7 +380,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       inert={!panelOpen}
       className={cn(
         "flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xl origin-bottom-right transition duration-200 ease-out motion-reduce:transition-none",
-        desktop ? "relative z-10 h-[28rem] w-72" : "fixed inset-x-4 bottom-20 z-40 h-[70dvh]",
+        desktop ? "relative z-10 h-[28rem] w-80" : "fixed inset-x-4 bottom-20 z-40 h-[70dvh]",
         panelOpen ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-95 opacity-0",
       )}
     >
