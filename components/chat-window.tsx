@@ -1,6 +1,6 @@
 "use client"
 
-import { EllipsisVertical, LoaderCircle, Minus, RotateCw, Send, X } from "lucide-react"
+import { EllipsisVertical, LoaderCircle, RotateCw, Send, X } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { sendChatMessage } from "@/app/chat-actions"
@@ -33,9 +33,6 @@ export function ChatWindow({
   viewerId,
   messages,
   hasOlder,
-  minimized,
-  mobile,
-  onToggle,
   onClose,
   onLoadOlder,
   onSent,
@@ -45,9 +42,6 @@ export function ChatWindow({
   viewerId: string
   messages: ChatMessage[]
   hasOlder: boolean
-  minimized: boolean
-  mobile: boolean
-  onToggle(): void
   onClose(): void
   onLoadOlder(): Promise<void>
   onSent(message: ChatMessage): void
@@ -68,11 +62,11 @@ export function ChatWindow({
   const lastMessageId = messages.at(-1)?.id ?? null
 
   useEffect(() => {
-    if (minimized || !lastMessageId) return
+    if (!lastMessageId) return
     void createClient().rpc("mark_chat_read", { target_room_id: room.id }).then(({ error }) => {
       if (error) console.error("chat mark read failed", { roomId: room.id, message: error.message })
     })
-  }, [lastMessageId, minimized, room.id])
+  }, [lastMessageId, room.id])
 
   useLayoutEffect(() => {
     const element = scrollRef.current
@@ -84,7 +78,7 @@ export function ChatWindow({
       element.scrollTop = element.scrollHeight
     }
     lastIdRef.current = lastMessageId
-  }, [lastMessageId, messages.length, pending.length, minimized])
+  }, [lastMessageId, messages.length, pending.length])
 
   async function loadOlder() {
     const element = scrollRef.current
@@ -151,28 +145,8 @@ export function ChatWindow({
     }
   }
 
-  const unread = room.unread_count
-
-  if (minimized && !mobile) {
-    return (
-      <div className="pointer-events-auto flex w-44 items-center gap-2 rounded-t-2xl border border-b-0 bg-card px-3 py-2 shadow-lg">
-        <button type="button" onClick={onToggle} className="min-w-0 flex-1 truncate text-left text-sm font-medium outline-none focus-visible:underline">
-          {title}
-        </button>
-        {unread > 0 && <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[18px] text-primary-foreground">{unread > 99 ? "99+" : unread}</span>}
-        <button type="button" onClick={onClose} aria-label={`${title} 대화창 닫기`} className="text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
-      </div>
-    )
-  }
-
   return (
-    <section
-      aria-label={`${title} 대화`}
-      className={cn(
-        "pointer-events-auto flex flex-col bg-card",
-        mobile ? "fixed inset-0 z-50" : "h-[26rem] w-72 rounded-t-2xl border border-b-0 shadow-lg",
-      )}
-    >
+    <section aria-label={`${title} 대화`} className="flex h-full w-full flex-col bg-card">
       <header className="flex items-center gap-1 border-b px-3 py-2">
         {renaming ? (
           <form onSubmit={saveName} className="flex min-w-0 flex-1 gap-1">
@@ -189,10 +163,10 @@ export function ChatWindow({
             <Button type="submit" size="xs">저장</Button>
           </form>
         ) : (
-          <button type="button" onClick={mobile ? undefined : onToggle} className="min-w-0 flex-1 truncate text-left text-sm font-semibold outline-none">
+          <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
             {title}
             {room.is_group && <span className="ml-1 text-xs font-normal text-muted-foreground">{room.members.length}</span>}
-          </button>
+          </h2>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="icon-xs" aria-label="채팅방 메뉴" />}>
@@ -208,7 +182,6 @@ export function ChatWindow({
             <DropdownMenuItem variant="destructive" onClick={() => setConfirmLeave(true)}>나가기</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        {!mobile && <Button type="button" variant="ghost" size="icon-xs" onClick={onToggle} aria-label="최소화"><Minus /></Button>}
         <Button type="button" variant="ghost" size="icon-xs" onClick={onClose} aria-label="대화창 닫기"><X /></Button>
       </header>
 

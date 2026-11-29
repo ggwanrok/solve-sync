@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronDown, ChevronUp, MessageCircle, Plus, X } from "lucide-react"
+import { MessageCircle, Plus, X } from "lucide-react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
@@ -12,9 +12,11 @@ import { cn } from "@/lib/utils"
 import { createClient } from "@/utils/supabase/client"
 
 const PAGE_SIZE = 50
+const DEGRADED_SYNC_INTERVAL_MS = 15_000
+const FRESH_HIGHLIGHT_MS = 2_000
+const WINDOW_SLIDE_MS = 220
 const MESSAGE_COLUMNS = "id,room_id,sender_id,body,created_at"
 
-type OpenWindow = { id: string; minimized: boolean }
 type MemberRow = { room_id: string; user_id: string; joined_at?: string; last_read_at?: string; left_at?: string | null }
 
 async function fetchChatRooms() {
@@ -40,19 +42,24 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   const [draftRooms, setDraftRooms] = useState<Record<string, ChatRoom>>({})
   const [messagesByRoom, setMessagesByRoom] = useState<Record<string, ChatMessage[]>>({})
   const [hasOlderByRoom, setHasOlderByRoom] = useState<Record<string, boolean>>({})
-  const [openWindows, setOpenWindows] = useState<OpenWindow[]>([])
-  const [collapsed, setCollapsed] = useState(true)
+  // 대화창은 하나만 띄운다. windowShown이 false면 목록 뒤로 들어가는 중이거나 닫힌 상태다.
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [windowShown, setWindowShown] = useState(false)
+  const [panelOpen, setPanelOpen] = useState(false)
   const [newChatOpen, setNewChatOpen] = useState(false)
   const [desktop, setDesktop] = useState(true)
+  // 목록에 새로 들어온 방은 잠깐 미끄러져 들어오며 강조한다.
+  const [freshIds, setFreshIds] = useState<string[]>([])
   const roomsRef = useRef(rooms)
-  const openRef = useRef(openWindows)
+  const activeRef = useRef({ id: activeId, shown: windowShown })
+  const slideTimerRef = useRef<number | undefined>(undefined)
   const loadedMessagesRef = useRef(messagesByRoom)
   useEffect(() => {
     roomsRef.current = rooms
-    openRef.current = openWindows
+    activeRef.current = { id: activeId, shown: windowShown }
     loadedMessagesRef.current = messagesByRoom
     draftRoomsRef.current = draftRooms
-  }, [draftRooms, messagesByRoom, openWindows, rooms])
+  }, [activeId, draftRooms, messagesByRoom, rooms, windowShown])
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)")
@@ -63,14 +70,34 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   }, [])
 
   const draftRoomsRef = useRef(draftRooms)
+
+  const closeWindow = useCallback(() => {
+    window.clearTimeout(slideTimerRef.current)
+    activeRef.current = { ...activeRef.current, shown: false }
+    setWindowShown(false)
+    slideTimerRef.current = window.setTimeout(() => setActiveId(null), WINDOW_SLIDE_MS)
+  }, [])
+  const markFresh = useCallback((ids: string[]) => {
+    if (ids.length === 0) return
+    setFreshIds((current) => [...new Set([...current, ...ids])])
+    window.setTimeout(() => setFreshIds((current) => current.filter((id) => !ids.includes(id))), FRESH_HIGHLIGHT_MS)
+  }, [])
+
+  const loadedRef = useRef(false)
   const applyRooms = useCallback((next: ChatRoom[]) => {
     const isListed = (id: string) => next.some((room) => room.id === id)
+    if (loadedRef.current) {
+      const known = new Set([...roomsRef.current.map((room) => room.id), ...Object.keys(draftRoomsRef.current)])
+      markFresh(next.filter((room) => !known.has(room.id)).map((room) => room.id))
+    }
+    loadedRef.current = true
     setRooms(next)
     setDraftRooms((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !isListed(id))))
     // 다른 탭에서 나간 방처럼 더는 내 방이 아닌 창은 닫는다.
-    setOpenWindows((current) => current.filter((item) => isListed(item.id) || Boolean(draftRoomsRef.current[item.id])))
+    const activeRoomId = activeRef.current.id
+    if (activeRoomId && !isListed(activeRoomId) && !draftRoomsRef.current[activeRoomId]) closeWindow()
     setLoaded(true)
-  }, [])
+  }, [closeWindow, markFresh])
 
   const reloadRooms = useCallback(async () => {
     const next = await fetchChatRooms()
@@ -100,33 +127,46 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       delete next[roomId]
       return next
     })
-    setOpenWindows((current) => current.filter((item) => item.id !== roomId))
-  }, [])
+    if (activeRef.current.id === roomId) closeWindow()
+  }, [closeWindow])
 
   const openRoom = useCallback((roomId: string) => {
-    setOpenWindows((current) => {
-      if (current.some((item) => item.id === roomId)) {
-        return current.map((item) => item.id === roomId ? { ...item, minimized: false } : item)
-      }
-      return [{ id: roomId, minimized: false }, ...current].slice(0, desktop ? 2 : 1)
-    })
+    const current = activeRef.current
+    setPanelOpen(true)
+    if (current.id === roomId && current.shown) return
+    window.clearTimeout(slideTimerRef.current)
+    const reveal = () => {
+      activeRef.current = { id: roomId, shown: true }
+      setActiveId(roomId)
+      // 숨김 위치에서 한 프레임 그린 뒤 꺼내야 트랜지션이 보인다.
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => setWindowShown(true)))
+    }
+    if (current.id && current.shown) {
+      // 다른 방이 열려 있으면 먼저 목록 뒤로 넣고 새 방을 꺼낸다.
+      activeRef.current = { ...current, shown: false }
+      setWindowShown(false)
+      slideTimerRef.current = window.setTimeout(reveal, WINDOW_SLIDE_MS)
+    } else {
+      reveal()
+    }
     patchRoom(roomId, (room) => ({ ...room, unread_count: 0 }))
     if (!loadedMessagesRef.current[roomId]) {
       void fetchMessages(roomId).catch((error) => toast.error(error instanceof Error ? error.message : "메시지를 불러오지 못했습니다."))
     }
-  }, [desktop, fetchMessages, patchRoom])
+  }, [fetchMessages, patchRoom])
 
   useEffect(() => {
     const supabase = createClient()
     let active = true
+    let healthy = false
 
     const onMessage = (message: ChatMessage) => {
       // 시스템 메시지(초대·나가기·이름 변경)는 방 정보가 바뀐 것이므로 목록을 새로 받는다.
       if (!message.sender_id || !roomsRef.current.some((room) => room.id === message.room_id)) {
         void reloadRooms()
       } else {
-        const item = openRef.current.find((item) => item.id === message.room_id)
-        const counts = Boolean(message.sender_id) && message.sender_id !== viewerId && (!item || item.minimized)
+        const viewing = activeRef.current.id === message.room_id && activeRef.current.shown
+        const counts = Boolean(message.sender_id) && message.sender_id !== viewerId && !viewing
         setRooms((current) => {
           const target = current.find((room) => room.id === message.room_id)
           if (!target) return current
@@ -165,10 +205,12 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_members" }, () => { void reloadRooms() })
       .subscribe((status, error) => {
         if (!active) return
+        console.info("chat realtime status changed", { status, error: error?.message })
+        healthy = status === "SUBSCRIBED"
         if (status === "SUBSCRIBED") {
           // Postgres Changes는 끊긴 동안의 이벤트를 다시 보내지 않는다.
           void reloadRooms()
-          openRef.current.forEach((item) => { void fetchMessages(item.id).catch(() => undefined) })
+          if (activeRef.current.id) void fetchMessages(activeRef.current.id).catch(() => undefined)
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           console.error("chat realtime subscription failed", { status, error: error?.message })
         }
@@ -177,9 +219,16 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     const handleVisibility = () => {
       if (document.visibilityState === "visible") void reloadRooms()
     }
+    // 실시간 연결이 안 될 때도 목록과 열린 대화가 멈추지 않게 주기적으로 맞춘다.
+    const fallbackSync = window.setInterval(() => {
+      if (healthy || document.visibilityState !== "visible") return
+      void reloadRooms()
+      if (activeRef.current.id) void fetchMessages(activeRef.current.id).catch(() => undefined)
+    }, DEGRADED_SYNC_INTERVAL_MS)
     document.addEventListener("visibilitychange", handleVisibility)
     return () => {
       active = false
+      window.clearInterval(fallbackSync)
       document.removeEventListener("visibilitychange", handleVisibility)
       void supabase.removeChannel(channel)
     }
@@ -211,33 +260,53 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
         ...current,
         [roomId]: { id: roomId, name, is_group: false, last_message_at: null, last_message: null, unread_count: 0, members: [me, ...friends.map(toMember)] },
       }))
+      markFresh([roomId])
     }
     openRoom(roomId)
   }
 
+  // 내가 보낸 메시지는 실시간 이벤트를 기다리지 않고 바로 목록에 반영한다.
+  function recordSentMessage(message: ChatMessage) {
+    setMessagesByRoom((current) => ({ ...current, [message.room_id]: mergeChatMessages(current[message.room_id] || [], [message]) }))
+    const source = rooms.find((room) => room.id === message.room_id) ?? draftRooms[message.room_id]
+    if (!source) return
+    const updated = { ...source, last_message: message, last_message_at: message.created_at }
+    setRooms((current) => [updated, ...current.filter((room) => room.id !== message.room_id)])
+    setDraftRooms((current) => {
+      if (!current[message.room_id]) return current
+      const next = { ...current }
+      delete next[message.room_id]
+      return next
+    })
+  }
+
+  const listedRooms = [...Object.values(draftRooms).filter((draft) => !rooms.some((room) => room.id === draft.id)), ...rooms]
   const totalUnread = rooms.reduce((sum, room) => sum + room.unread_count, 0)
   const roomById = (id: string) => rooms.find((room) => room.id === id) ?? draftRooms[id]
 
   const roomList = (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {loaded && rooms.length === 0 ? (
+        {loaded && listedRooms.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-muted-foreground">아직 대화가 없어요.<br />새 채팅으로 친구와 대화를 시작해 보세요.</p>
         ) : (
           <ul>
-            {rooms.map((room) => (
-              <li key={room.id}>
+            {listedRooms.map((room) => (
+              <li
+                key={room.id}
+                className={cn(freshIds.includes(room.id) && "animate-in fade-in slide-in-from-top-2 bg-primary/10 duration-300 motion-reduce:animate-none")}
+              >
                 <button
                   type="button"
                   onClick={() => openRoom(room.id)}
                   className={cn(
                     "flex w-full items-center gap-2 px-3 py-2 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60",
-                    openWindows.some((item) => item.id === room.id && !item.minimized) && "bg-muted/60",
+                    activeId === room.id && windowShown && "bg-muted/60",
                   )}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{chatRoomTitle(room, viewerId)}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{room.last_message?.body || "새 채팅방"}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{room.last_message?.body || "첫 메시지를 보내보세요"}</span>
                   </span>
                   {room.unread_count > 0 && (
                     <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[18px] text-primary-foreground">{badge(room.unread_count)}</span>
@@ -256,29 +325,33 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     </div>
   )
 
-  const windows = (desktop ? openWindows : openWindows.slice(0, 1)).map((item) => {
-    const room = roomById(item.id)
-    if (!room) return null
-    return (
+  const activeRoom = activeId ? roomById(activeId) : undefined
+  const chatWindow = activeRoom && (
+    <div
+      inert={!windowShown}
+      className={cn(
+        "bg-card motion-reduce:transition-none",
+        desktop
+          ? "relative z-0 h-[28rem] w-80 overflow-hidden rounded-2xl border shadow-xl [transition:transform_220ms_cubic-bezier(0.4,0,0.2,1),opacity_160ms_ease_60ms]"
+          : "fixed inset-0 z-50 transition-transform duration-200 ease-out",
+        windowShown
+          ? "pointer-events-auto translate-x-0 opacity-100"
+          : desktop ? "pointer-events-none translate-x-[calc(100%+0.75rem)] opacity-0" : "pointer-events-none translate-x-full",
+      )}
+    >
       <ChatWindow
-        key={room.id}
-        room={room}
+        key={activeRoom.id}
+        room={activeRoom}
         viewerId={viewerId}
-        messages={messagesByRoom[room.id] || []}
-        hasOlder={hasOlderByRoom[room.id] ?? false}
-        minimized={item.minimized}
-        mobile={!desktop}
-        onToggle={() => {
-          setOpenWindows((current) => current.map((item) => item.id === room.id ? { ...item, minimized: !item.minimized } : item))
-          if (item.minimized) patchRoom(room.id, (current) => ({ ...current, unread_count: 0 }))
-        }}
-        onClose={() => setOpenWindows((current) => current.filter((item) => item.id !== room.id))}
-        onLoadOlder={() => fetchMessages(room.id, messagesByRoom[room.id]?.[0]?.created_at)}
-        onSent={(message) => setMessagesByRoom((current) => ({ ...current, [room.id]: mergeChatMessages(current[room.id] || [], [message]) }))}
-        onLeft={() => removeRoom(room.id)}
+        messages={messagesByRoom[activeRoom.id] || []}
+        hasOlder={hasOlderByRoom[activeRoom.id] ?? false}
+        onClose={closeWindow}
+        onLoadOlder={() => fetchMessages(activeRoom.id, messagesByRoom[activeRoom.id]?.[0]?.created_at)}
+        onSent={recordSentMessage}
+        onLeft={() => removeRoom(activeRoom.id)}
       />
-    )
-  })
+    </div>
+  )
 
   const dialog = (
     <NewChatDialog
@@ -291,58 +364,61 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     />
   )
 
-  if (!desktop) {
-    return (
-      <>
-        {collapsed ? (
-          <Button
-            type="button"
-            size="icon-lg"
-            className="fixed bottom-4 right-4 z-40 rounded-full shadow-lg"
-            onClick={() => setCollapsed(false)}
-            aria-label={totalUnread > 0 ? `채팅 열기, 안 읽은 메시지 ${totalUnread}개` : "채팅 열기"}
-          >
-            <MessageCircle className="size-5" />
-            {totalUnread > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-destructive px-1 text-[11px] font-semibold leading-5 text-white ring-2 ring-background">{badge(totalUnread)}</span>
-            )}
-          </Button>
-        ) : (
-          <section aria-label="채팅" className="fixed inset-x-0 bottom-0 z-40 flex h-[70dvh] flex-col rounded-t-3xl border border-b-0 bg-card shadow-2xl">
-            <header className="flex items-center gap-2 border-b px-4 py-3">
-              <MessageCircle className="size-4" />
-              <span className="flex-1 text-sm font-semibold">채팅</span>
-              <Button type="button" variant="ghost" size="icon-xs" onClick={() => setCollapsed(true)} aria-label="채팅 닫기"><X /></Button>
-            </header>
-            {roomList}
-          </section>
-        )}
-        {windows}
-        {dialog}
-      </>
-    )
+  function togglePanel() {
+    if (panelOpen) closeWindow()
+    setPanelOpen(!panelOpen)
   }
 
+  const panel = (
+    <section
+      aria-label="채팅 목록"
+      inert={!panelOpen}
+      className={cn(
+        "flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xl origin-bottom-right transition duration-200 ease-out motion-reduce:transition-none",
+        desktop ? "relative z-10 h-[28rem] w-72" : "fixed inset-x-4 bottom-20 z-40 h-[70dvh]",
+        panelOpen ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-95 opacity-0",
+      )}
+    >
+      <header className="flex items-center gap-2 border-b px-4 py-3">
+        <MessageCircle className="size-4" />
+        <h2 className="flex-1 text-sm font-semibold">채팅</h2>
+      </header>
+      {roomList}
+    </section>
+  )
+
   return (
-    <div className="pointer-events-none fixed bottom-0 right-4 z-40 flex items-end gap-2">
-      {[...windows].reverse()}
-      <section aria-label="채팅" className={cn("pointer-events-auto flex w-64 flex-col rounded-t-2xl border border-b-0 bg-card shadow-lg", !collapsed && "h-[26rem]")}>
-        <button
-          type="button"
-          onClick={() => setCollapsed((value) => !value)}
-          aria-expanded={!collapsed}
-          className={cn("flex items-center gap-2 px-3 py-2.5 text-left outline-none", !collapsed && "border-b")}
-        >
-          <MessageCircle className="size-4" />
-          <span className="flex-1 text-sm font-semibold">채팅</span>
-          {totalUnread > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[18px] text-primary-foreground">{badge(totalUnread)}</span>
-          )}
-          {collapsed ? <ChevronUp className="size-4 text-muted-foreground" /> : <ChevronDown className="size-4 text-muted-foreground" />}
-        </button>
-        {!collapsed && roomList}
-      </section>
+    <>
+      {desktop ? (
+        <div className="pointer-events-none fixed bottom-20 right-4 z-40 flex items-end gap-3">
+          {chatWindow}
+          {panel}
+        </div>
+      ) : (
+        <>
+          {panel}
+          {chatWindow}
+        </>
+      )}
+      <Button
+        type="button"
+        size="icon-lg"
+        className="fixed bottom-4 right-4 z-40 rounded-full shadow-lg"
+        onClick={togglePanel}
+        aria-expanded={panelOpen}
+        aria-label={panelOpen ? "채팅 닫기" : totalUnread > 0 ? `채팅 열기, 안 읽은 메시지 ${totalUnread}개` : "채팅 열기"}
+      >
+        {panelOpen ? <X className="size-5" /> : <MessageCircle className="size-5" />}
+        {!panelOpen && totalUnread > 0 && (
+          <span
+            key={totalUnread}
+            className="absolute -right-0.5 -top-0.5 min-w-5 animate-in zoom-in-50 rounded-full bg-destructive px-1 text-[11px] font-semibold leading-5 text-white ring-2 ring-background duration-200 motion-reduce:animate-none"
+          >
+            {badge(totalUnread)}
+          </span>
+        )}
+      </Button>
       {dialog}
-    </div>
+    </>
   )
 }
