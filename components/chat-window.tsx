@@ -33,6 +33,7 @@ export function ChatWindow({
   viewerId,
   messages,
   hasOlder,
+  visible,
   onClose,
   onLoadOlder,
   onSent,
@@ -42,6 +43,7 @@ export function ChatWindow({
   viewerId: string
   messages: ChatMessage[]
   hasOlder: boolean
+  visible: boolean
   onClose(): void
   onLoadOlder(): Promise<void>
   onSent(message: ChatMessage): void
@@ -62,11 +64,12 @@ export function ChatWindow({
   const lastMessageId = messages.at(-1)?.id ?? null
 
   useEffect(() => {
-    if (!lastMessageId) return
+    // 최소화로 가려져 있을 때는 읽음 처리하지 않는다.
+    if (!visible || !lastMessageId) return
     void createClient().rpc("mark_chat_read", { target_room_id: room.id }).then(({ error }) => {
       if (error) console.error("chat mark read failed", { roomId: room.id, message: error.message })
     })
-  }, [lastMessageId, room.id])
+  }, [lastMessageId, room.id, visible])
 
   useLayoutEffect(() => {
     const element = scrollRef.current

@@ -52,14 +52,16 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   const [freshIds, setFreshIds] = useState<string[]>([])
   const roomsRef = useRef(rooms)
   const activeRef = useRef({ id: activeId, shown: windowShown })
+  const panelOpenRef = useRef(panelOpen)
   const slideTimerRef = useRef<number | undefined>(undefined)
   const loadedMessagesRef = useRef(messagesByRoom)
   useEffect(() => {
     roomsRef.current = rooms
     activeRef.current = { id: activeId, shown: windowShown }
+    panelOpenRef.current = panelOpen
     loadedMessagesRef.current = messagesByRoom
     draftRoomsRef.current = draftRooms
-  }, [activeId, draftRooms, messagesByRoom, rooms, windowShown])
+  }, [activeId, draftRooms, messagesByRoom, panelOpen, rooms, windowShown])
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)")
@@ -165,7 +167,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       if (!message.sender_id || !roomsRef.current.some((room) => room.id === message.room_id)) {
         void reloadRooms()
       } else {
-        const viewing = activeRef.current.id === message.room_id && activeRef.current.shown
+        const viewing = activeRef.current.id === message.room_id && activeRef.current.shown && panelOpenRef.current
         const counts = Boolean(message.sender_id) && message.sender_id !== viewerId && !viewing
         setRooms((current) => {
           const target = current.find((room) => room.id === message.room_id)
@@ -336,10 +338,10 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
           ? "relative z-0 h-[28rem] w-80 overflow-hidden rounded-2xl border shadow-xl"
           : "fixed inset-0 z-50",
         windowShown
-          ? "pointer-events-auto translate-x-0 opacity-100 [transition:transform_260ms_cubic-bezier(0.2,0.8,0.2,1)]"
+          ? "pointer-events-auto translate-x-0 opacity-100 [transition:translate_260ms_cubic-bezier(0.2,0.8,0.2,1)]"
           // 닫힐 때는 불투명한 채로 목록 뒤로 빨려 들어간 다음에 사라진다.
           : cn(
-            "pointer-events-none opacity-0 [transition:transform_220ms_cubic-bezier(0.4,0,1,1),opacity_40ms_linear_180ms]",
+            "pointer-events-none opacity-0 [transition:translate_220ms_cubic-bezier(0.4,0,1,1),opacity_40ms_linear_180ms]",
             desktop ? "translate-x-[calc(100%+0.75rem)]" : "translate-x-full",
           ),
       )}
@@ -350,6 +352,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
         viewerId={viewerId}
         messages={messagesByRoom[activeRoom.id] || []}
         hasOlder={hasOlderByRoom[activeRoom.id] ?? false}
+        visible={windowShown && panelOpen}
         onClose={closeWindow}
         onLoadOlder={() => fetchMessages(activeRoom.id, messagesByRoom[activeRoom.id]?.[0]?.created_at)}
         onSent={recordSentMessage}
@@ -369,19 +372,28 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     />
   )
 
+  // 최소화는 목록과 대화창을 한 덩어리로 접는다. 다시 열면 보던 대화창이 그대로 돌아온다.
   function togglePanel() {
-    if (panelOpen) closeWindow()
+    if (!panelOpen && activeRef.current.id && activeRef.current.shown) {
+      const roomId = activeRef.current.id
+      patchRoom(roomId, (room) => ({ ...room, unread_count: 0 }))
+    }
     setPanelOpen(!panelOpen)
   }
+
+  const collapseMotion = panelOpen
+    ? "translate-y-0 scale-100 opacity-100"
+    : "pointer-events-none translate-y-3 scale-95 opacity-0"
 
   const panel = (
     <section
       aria-label="채팅 목록"
-      inert={!panelOpen}
+      inert={!desktop && !panelOpen}
       className={cn(
-        "flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xl origin-bottom-right transition duration-200 ease-out motion-reduce:transition-none",
-        desktop ? "relative z-10 h-[28rem] w-80" : "fixed inset-x-4 bottom-20 z-40 h-[70dvh]",
-        panelOpen ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-95 opacity-0",
+        "pointer-events-auto flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xl",
+        desktop
+          ? "relative z-10 h-[28rem] w-80"
+          : cn("fixed inset-x-4 bottom-20 z-40 h-[70dvh] origin-bottom-right transition duration-200 ease-out motion-reduce:transition-none", collapseMotion),
       )}
     >
       <header className="flex items-center gap-2 border-b px-4 py-3">
@@ -395,7 +407,13 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   return (
     <>
       {desktop ? (
-        <div className="pointer-events-none fixed bottom-20 right-4 z-40 flex items-end gap-3">
+        <div
+          inert={!panelOpen}
+          className={cn(
+            "pointer-events-none fixed bottom-20 right-4 z-40 flex origin-bottom-right items-end gap-3 transition duration-200 ease-out motion-reduce:transition-none",
+            collapseMotion,
+          )}
+        >
           {chatWindow}
           {panel}
         </div>
