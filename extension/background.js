@@ -319,7 +319,7 @@ async function saveProblemMemo(input) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(`${API_BASE.replace(/\/$/, '')}/api/problem-memos/programmers`, {
+    const response = await fetch(`${API_BASE.replace(/\/$/, '')}/api/problem-memos/${input.platform === 'boj' ? 'boj' : 'programmers'}`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',

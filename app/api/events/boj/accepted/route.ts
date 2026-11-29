@@ -2,7 +2,9 @@ import { createHash } from "node:crypto"
 import { createClient } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
 import { levelFromTier } from "@/lib/ranking"
+import { bojTierLabel } from "@/lib/problem-platform"
 import { lookupBojProblem } from "@/lib/server/boj"
+import { loadMemoPrompt } from "@/lib/server/memo-prompt"
 
 export const runtime = "nodejs"
 
@@ -77,10 +79,12 @@ export async function POST(request: Request) {
 
   await supabase.from("extension_connections").update({ last_seen_at: new Date().toISOString() }).eq("token_hash", hash(token))
 
+  // 프로그래머스와 같은 메모 창을 연다. 창 상단에 보일 제목과 백준 티어도 함께 준다.
+  const memoPrompt = await loadMemoPrompt(supabase, connection.user_id, "boj", problemId)
   const duplicate = !event
   return NextResponse.json({
     event: event ? { id: event.id } : null,
     duplicate,
-    memoPrompt: { enabled: false, memo: null },
+    memoPrompt: { ...memoPrompt, problem: { title: problem?.title || fallbackTitle || `${problemId}번`, tierLabel: tier == null ? null : bojTierLabel(tier) } },
   }, { status: duplicate ? 200 : 201 })
 }

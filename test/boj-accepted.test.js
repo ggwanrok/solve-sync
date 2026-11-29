@@ -10,13 +10,17 @@ const routeScript = ts.transpileModule(routeSource, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText
 
-async function acceptedRoute(problem, { duplicate = false } = {}) {
+async function acceptedRoute(problem, { duplicate = false, memoPrompt = false } = {}) {
   const writes = []
   const client = createClient("https://example.supabase.co", "test-key", {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: async (input, init) => {
       const table = new URL(input).pathname.split("/").at(-1)
-      if (init.method === "GET") return Response.json([{ user_id: "viewer" }])
+      if (init.method === "GET") {
+        if (table === "profiles") return Response.json([{ problem_memo_prompt_enabled: memoPrompt }])
+        if (table === "problem_memos") return Response.json(memoPrompt ? [{ algorithm_tags: "구현", approach: "", solution_code: "", difficulty_reason: "", learnings: "" }] : [])
+        return Response.json([{ user_id: "viewer" }])
+      }
       writes.push({ table, method: init.method, body: JSON.parse(init.body) })
       return Response.json(table === "solve_events" && init.method === "POST" && !duplicate ? [{ id: "solve" }] : [])
     } },
@@ -27,6 +31,8 @@ async function acceptedRoute(problem, { duplicate = false } = {}) {
     "next/server": require("next/server"),
     "@/lib/ranking": await import("../lib/ranking.ts"),
     "@/lib/server/boj": { lookupBojProblem: async () => problem },
+    "@/lib/server/memo-prompt": await import("../lib/server/memo-prompt.ts"),
+    "@/lib/problem-platform": { bojTierLabel: (tier) => `T${tier}` },
   }
   const context = vm.createContext({
     exports: {},
@@ -90,4 +96,12 @@ test("티어 조회에 다시 실패하면 기존 풀이를 건드리지 않는�
   const route = await acceptedRoute(null, { duplicate: true })
   assert.equal((await route.post({ problemId: "1000" })).status, 200)
   assert.equal(route.writes.some((write) => write.method === "PATCH" && write.table === "solve_events"), false)
+})
+
+test("메모 창 설정을 켠 사용자에게 백준 문제 메모 창 정보를 돌려준다", async () => {
+  const route = await acceptedRoute({ title: "LCS", tier: 11 }, { memoPrompt: true })
+  const body = await (await route.post({ problemId: "9251" })).json()
+  assert.equal(body.memoPrompt.enabled, true)
+  assert.equal(body.memoPrompt.memo.algorithmTags, "구현")
+  assert.deepEqual(body.memoPrompt.problem, { title: "LCS", tierLabel: "T11" })
 })
