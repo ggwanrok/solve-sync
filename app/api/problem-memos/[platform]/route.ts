@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { NextResponse } from "next/server"
 import { normalizeProblemMemoInput, type ProblemMemoInput } from "@/lib/problem-memo"
+import { isProblemPlatform } from "@/lib/problem-platform"
 import { createAdminClient } from "@/utils/supabase/admin"
 
 export const runtime = "nodejs"
@@ -12,7 +13,10 @@ function tokenFrom(request: Request) {
   return authorization.startsWith("Bearer ") ? authorization.slice(7) : ""
 }
 
-export async function POST(request: Request) {
+// 확장 프로그램 메모 창의 저장 경로. 예전 버전은 /programmers로 보내므로 경로가 그대로 유지된다.
+export async function POST(request: Request, { params }: { params: Promise<{ platform: string }> }) {
+  const { platform } = await params
+  if (!isProblemPlatform(platform)) return NextResponse.json({ error: "지원하지 않는 플랫폼입니다." }, { status: 404 })
   const token = tokenFrom(request)
   if (!token) return NextResponse.json({ error: "연동 토큰이 필요합니다." }, { status: 401 })
 
@@ -23,8 +27,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "올바른 JSON 요청이 필요합니다." }, { status: 400 })
   }
 
-  // 이 경로는 프로그래머스 메모 전용이다.
-  const normalized = normalizeProblemMemoInput({ ...(input as ProblemMemoInput), platform: "programmers" })
+  // 플랫폼은 본문이 아니라 경로로만 정한다.
+  const normalized = normalizeProblemMemoInput({ ...(input as ProblemMemoInput), platform })
   if (!normalized) return NextResponse.json({ error: "저장할 문제 메모가 올바르지 않습니다." }, { status: 400 })
 
   const admin = createAdminClient()
@@ -42,7 +46,7 @@ export async function POST(request: Request) {
     .from("solve_events")
     .select("problem_id")
     .eq("user_id", connection.user_id)
-    .eq("platform", "programmers")
+    .eq("platform", platform)
     .eq("problem_id", normalized.problemId)
     .maybeSingle()
   if (solveError) return NextResponse.json({ error: "풀이 기록을 확인하지 못했습니다." }, { status: 500 })
@@ -51,7 +55,7 @@ export async function POST(request: Request) {
   const updatedAt = new Date().toISOString()
   const { error } = await admin.from("problem_memos").upsert({
     user_id: connection.user_id,
-    platform: "programmers",
+    platform,
     problem_id: normalized.problemId,
     algorithm_tags: normalized.algorithmTags,
     approach: normalized.approach,
@@ -63,6 +67,7 @@ export async function POST(request: Request) {
   if (error) {
     console.error("extension problem memo save failed", {
       userId: connection.user_id,
+      platform,
       problemId: normalized.problemId,
       code: error.code,
       message: error.message,

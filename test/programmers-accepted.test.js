@@ -32,6 +32,7 @@ async function acceptedRoute({ duplicate = false } = {}) {
     "next/server": require("next/server"),
     "@/lib/problem-type": await import("../lib/problem-type.ts"),
     "@/lib/programmers-language": await import("../lib/programmers-language.ts"),
+    "@/lib/server/memo-prompt": await import("../lib/server/memo-prompt.ts"),
   }
   const context = vm.createContext({
     exports: {},

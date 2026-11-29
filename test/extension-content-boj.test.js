@@ -21,11 +21,11 @@ function row({ id, user, problemId = '1000', result, submittedAt }) {
   };
 }
 
-function load(rows) {
+function load(rows, acceptedResponse = { ok: true }) {
   const sent = [];
   let onMutation = () => {};
   const context = vm.createContext({
-    chrome: { runtime: { sendMessage: async (message) => { sent.push(message); return { ok: true }; } } },
+    chrome: { runtime: { sendMessage: async (message) => { sent.push(message); return message.type === 'BOJ_ACCEPTED' ? acceptedResponse : { ok: true }; } } },
     console,
     Date,
     document: {
@@ -65,4 +65,23 @@ test('채점 중이던 본인 제출이 맞으면 한 번만 보낸다', () => {
   mutate();
   mutate();
   assert.equal(sent.length, 1);
+});
+
+test('메모 창 설정이 켜져 있으면 백준 정답 뒤 문제 메모 창을 연다', async () => {
+  const { sent } = load([row({ id: 6, user: 'me', result: 'result-ac', submittedAt: Date.now() })], {
+    ok: true, queued: false, memoPrompt: { enabled: true, memo: null, problem: { title: 'A+B', tierLabel: 'B5' } },
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const open = sent.find((message) => message.type === 'OPEN_PROBLEM_MEMO_WINDOW');
+  assert.equal(open.prompt.problem.platform, 'boj');
+  assert.equal(open.prompt.problem.problemId, '1000');
+  assert.equal(open.prompt.problem.tierLabel, 'B5');
+});
+
+test('오프라인으로 보관만 된 백준 정답에는 메모 창을 열지 않는다', async () => {
+  const { sent } = load([row({ id: 7, user: 'me', result: 'result-ac', submittedAt: Date.now() })], {
+    ok: true, queued: true, memoPrompt: { enabled: true, memo: null },
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(sent.some((message) => message.type === 'OPEN_PROBLEM_MEMO_WINDOW'), false);
 });

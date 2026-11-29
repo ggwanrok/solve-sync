@@ -21,10 +21,25 @@ function submission(row) {
   };
 }
 
+// 프로그래머스와 같은 문제 메모 창을 연다. 오프라인으로 보관만 된 경우에는 열지 않는다.
+async function openProblemMemoWindow(event, response) {
+  if (response.queued || !response.memoPrompt?.enabled) return;
+  const shown = response.memoPrompt.problem || {};
+  const result = await chrome.runtime.sendMessage({
+    type: 'OPEN_PROBLEM_MEMO_WINDOW',
+    prompt: {
+      problem: { ...event, platform: 'boj', problemType: 'algorithm', title: shown.title || event.title, tierLabel: shown.tierLabel || null },
+      memo: response.memoPrompt.memo,
+    },
+  });
+  if (!result?.ok) console.info('[SolveSync] 문제 메모 창을 열지 못했습니다:', result?.error);
+}
+
 async function send(event) {
   try {
     const response = await chrome.runtime.sendMessage({ type: 'BOJ_ACCEPTED', event });
-    if (!response?.ok) console.info('[SolveSync] 백준 풀이 기록을 보관하지 못했습니다:', response?.error);
+    if (!response?.ok) return console.info('[SolveSync] 백준 풀이 기록을 보관하지 못했습니다:', response?.error);
+    await openProblemMemoWindow(event, response);
   } catch (error) {
     console.info('[SolveSync] 확장 프로그램 연결에 실패했습니다:', error?.message);
   }

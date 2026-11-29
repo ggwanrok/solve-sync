@@ -27,7 +27,8 @@ function render(payload) {
   problem = payload.problem;
   const memo = payload.memo || {};
   title.textContent = problem.title || `문제 ${problem.problemId}`;
-  [problem.language, problem.problemType === 'sql' ? 'SQL' : '알고리즘', problem.difficulty == null ? null : `Lv. ${problem.difficulty}`]
+  const level = problem.tierLabel || (problem.difficulty == null ? null : `Lv. ${problem.difficulty}`);
+  [problem.platform === 'boj' ? '백준' : '프로그래머스', problem.language, problem.problemType === 'sql' ? 'SQL' : '알고리즘', level]
     .filter(Boolean)
     .forEach((value) => {
       const badge = document.createElement('span');
@@ -74,7 +75,7 @@ form.addEventListener('submit', async (event) => {
   try {
     const result = await chrome.runtime.sendMessage({
       type: 'SAVE_PROBLEM_MEMO',
-      memo: { problemId: problem.problemId, ...draft },
+      memo: { platform: problem.platform, problemId: problem.problemId, ...draft },
     });
     if (!result?.ok) {
       status.classList.add('error');
