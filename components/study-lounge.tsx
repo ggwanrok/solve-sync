@@ -80,10 +80,16 @@ export function StudyLounge({
   studyId,
   currentUserId,
   memberProfiles,
+  compact = false,
+  active = true,
 }: {
   studyId: string
   currentUserId: string
   memberProfiles: Record<string, LoungeProfile | null>
+  /** 채팅 대화창 안에 넣을 때: 카드·헤더 없이 부모 높이를 채운다. */
+  compact?: boolean
+  /** 화면에 보이는 동안만 읽음 처리한다(채팅창이 최소화되면 false). */
+  active?: boolean
 }) {
   const [comments, setComments] = useState<LoungeComment[]>([])
   const [message, setMessage] = useState("")
@@ -110,7 +116,7 @@ export function StudyLounge({
   const targetFetchAttemptedRef = useRef<string | null>(null)
   const supabaseRef = useRef(createClient())
   const searchParams = useSearchParams()
-  const targetCommentId = searchParams.get("comment")
+  const targetCommentId = compact ? null : searchParams.get("comment")
   const mentionCandidates = useMemo<StudyMentionCandidate[]>(() => (
     Object.entries(memberProfiles)
       .flatMap(([id, profile]) => profile?.nickname?.trim() ? [{ id, nickname: profile.nickname.trim() }] : [])
@@ -196,7 +202,8 @@ export function StudyLounge({
     const supabase = supabaseRef.current
     let active = true
     const channel = supabase
-      .channel(`study-lounge-${studyId}`)
+      // 같은 라운지를 페이지와 채팅창에서 동시에 열 수 있으므로 채널 이름을 나눈다.
+      .channel(`study-lounge-${studyId}${compact ? "-dock" : ""}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "study_comments", filter: `study_id=eq.${studyId}` },
@@ -289,7 +296,15 @@ export function StudyLounge({
       }
       document.removeEventListener("visibilitychange", handleVisibility)
     }
-  }, [channelGeneration, fetchCommentPage, loadRecentComments, memberProfiles, studyId])
+  }, [channelGeneration, compact, fetchCommentPage, loadRecentComments, memberProfiles, studyId])
+
+  const latestCommentId = comments.at(-1)?.id ?? null
+  useEffect(() => {
+    if (!active || !latestCommentId || document.visibilityState !== "visible") return
+    void supabaseRef.current.rpc("mark_study_lounge_read", { target_study: studyId }).then(({ error }) => {
+      if (error) console.error("study lounge mark read failed", { studyId, message: error.message })
+    })
+  }, [active, latestCommentId, studyId])
 
   useEffect(() => {
     const element = scrollAreaRef.current
@@ -453,17 +468,8 @@ export function StudyLounge({
     ))
   }
 
-  return (
-    <Card className="h-fit lg:sticky lg:top-20">
-      <CardHeader className="flex-row items-center gap-2">
-        <MessageSquare className="size-4 text-muted-foreground" />
-        <CardTitle className="text-base">스터디 라운지</CardTitle>
-        <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground" aria-live="polite">
-          {realtimeStatus === "connecting" && <LoaderCircle className="size-3 animate-spin" />}
-          {realtimeStatus === "connected" ? "실시간 연결됨" : realtimeStatus === "degraded" ? "연결 끊김" : manualReconnectPending ? "재연결 중" : "연결 중"}
-        </span>
-      </CardHeader>
-      <CardContent>
+  const body = (
+    <>
         {(realtimeStatus === "degraded" || manualReconnectPending) && (
           <div className="mb-4 flex items-center gap-3 rounded-xl bg-destructive/5 p-3 ring-1 ring-destructive/15" role="status">
             {manualReconnectPending
@@ -483,7 +489,7 @@ export function StudyLounge({
             </Button>
           </div>
         )}
-        <div ref={scrollAreaRef} className="flex h-72 flex-col gap-4 overflow-y-auto overscroll-contain pr-2 sm:h-80" aria-live="polite">
+        <div ref={scrollAreaRef} className={cn("flex flex-col gap-4 overflow-y-auto overscroll-contain pr-2", compact ? "min-h-0 flex-1" : "h-72 sm:h-80")} aria-live="polite">
           {loadingInitial ? (
             <div className="flex h-full shrink-0 items-center justify-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />메시지를 불러오는 중...</div>
           ) : comments.length === 0 ? (
@@ -520,7 +526,7 @@ export function StudyLounge({
             })}
           </>}
         </div>
-        <form className="mt-4 flex gap-2" onSubmit={handleSubmit}>
+        <form className={cn("flex gap-2", compact ? "mt-3" : "mt-4")} onSubmit={handleSubmit}>
           <div className="relative min-w-0 flex-1">
             {mentionSuggestions.length > 0 && (
               <div className="absolute bottom-full left-0 right-0 z-10 mb-2 overflow-hidden rounded-xl border bg-popover p-1 shadow-lg" role="listbox" aria-label="멘션할 스터디원">
@@ -548,7 +554,22 @@ export function StudyLounge({
           </div>
           <Button type="submit" size="icon" disabled={pending || !message.trim()} aria-label="메시지 전송">{pending ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}</Button>
         </form>
-      </CardContent>
+    </>
+  )
+
+  if (compact) return <div className="flex h-full min-h-0 flex-col p-3">{body}</div>
+
+  return (
+    <Card className="h-fit lg:sticky lg:top-20">
+      <CardHeader className="flex-row items-center gap-2">
+        <MessageSquare className="size-4 text-muted-foreground" />
+        <CardTitle className="text-base">스터디 라운지</CardTitle>
+        <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground" aria-live="polite">
+          {realtimeStatus === "connecting" && <LoaderCircle className="size-3 animate-spin" />}
+          {realtimeStatus === "connected" ? "실시간 연결됨" : realtimeStatus === "degraded" ? "연결 끊김" : manualReconnectPending ? "재연결 중" : "연결 중"}
+        </span>
+      </CardHeader>
+      <CardContent>{body}</CardContent>
     </Card>
   )
 }
