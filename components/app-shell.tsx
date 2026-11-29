@@ -4,11 +4,12 @@ import { Popover } from "@base-ui/react/popover"
 import { LoaderCircle, RefreshCw, UserRound } from "lucide-react"
 import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import { Logo } from "@/components/logo"
 import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { AccountDialog, type AccountUser } from "@/components/account-dialog"
+import { ChatDock } from "@/components/chat-dock"
 import { ExtensionConnectionMenu, ExtensionConnectionProvider } from "@/components/extension-browser-connection"
 import { NotificationCenter } from "@/components/notification-center"
 import { UserAvatar } from "@/components/user-avatar"
@@ -193,6 +194,9 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
             서비스 소개 · 개인정보 처리방침
           </Link>
         </footer>
+        <Suspense fallback={null}>
+          <ChatDock viewerId={user.id} />
+        </Suspense>
       </div>
     </ExtensionConnectionProvider>
   )

@@ -10,3 +10,5 @@ node_modules/
 data/store.json
 *.tsbuildinfo
 *.log
+# 웹 스토어 업로드용 확장 프로그램 패키지
+*.zip
