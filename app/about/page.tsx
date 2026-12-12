@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { MetaSeparator } from "@/components/meta-list"
 import {
   ArrowLeft,
   Cookie,
@@ -116,7 +117,7 @@ export default function AboutPage() {
               <div className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-foreground/[0.055]">
                 <Database className="size-5 text-muted-foreground" />
                 <p className="mt-4 font-semibold">학습에 필요한 정보만</p>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">풀이 기록과 친구·스터디 활동을 서비스 제공 목적으로만 처리합니다.</p>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">풀이 기록과 친구, 스터디 활동을 서비스 제공 목적으로만 처리합니다.</p>
               </div>
               <div className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-foreground/[0.055]">
                 <ShieldCheck className="size-5 text-muted-foreground" />
@@ -151,7 +152,7 @@ export default function AboutPage() {
               <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
                 <li>Google OAuth를 통한 회원 식별, 로그인 및 인증 세션 관리</li>
                 <li>고유 닉네임, 프로필과 대시보드 제공</li>
-                <li>프로그래머스·백준 풀이 기록 수집 및 학습 통계 제공</li>
+                <li>프로그래머스, 백준 풀이 기록 수집 및 학습 통계 제공</li>
                 <li>친구 요청, 스터디룸 참여, 목표 진행도, 댓글 및 선택형 푸시 알림 기능 제공</li>
                 <li>부정 이용 방지, 보안 유지, 오류 분석과 서비스 개선</li>
               </ul>
@@ -162,11 +163,11 @@ export default function AboutPage() {
                 <div className="hidden grid-cols-[9rem_1fr_1fr] gap-6 border-b py-3 text-xs font-semibold text-foreground md:grid">
                   <span>구분</span><span>처리 항목</span><span>이용 목적</span>
                 </div>
-                <DataItem title="회원·프로필" items="Google 계정 식별자, 이메일, 이름, 프로필 이미지, 고유 닉네임, 한 줄 소개" purpose="회원 식별, 로그인, 서비스 내 프로필 표시" />
-                <DataItem title="풀이 연동" items="플랫폼(프로그래머스·백준), 문제 ID·제목·URL·난이도, 언어, 풀이 시작·정답 시각, 소요 시간, 기기 이름, 기기별 연동 토큰의 해시값과 마지막 통신 시각" purpose="풀이 자동 기록, 다중 기기 연결, 대시보드와 스터디 진행도 제공" />
-                <DataItem title="친구·스터디" items="친구 요청 및 관계, 스터디 가입·탈퇴 이력, 방 정보·목표·접근 확인, 작성한 댓글" purpose="친구 및 스터디 협업 기능 제공" />
-                <DataItem title="푸시 알림" items="스터디별 알림 동의, 브라우저 푸시 구독 주소와 암호화 키, 브라우저 정보, 목표 알림 및 콕 찌르기 발송 기록" purpose="목표 마감 및 스터디 구성원 독려 알림 전달, 중복·과도한 발송 방지" />
-                <DataItem title="자동 생성 정보" items="인증 쿠키, IP 주소, 접속 일시, 브라우저·기기 정보, 이용 및 오류 기록" purpose="세션 유지, 보안, 장애 대응 및 서비스 개선" />
+                <DataItem title="회원과 프로필" items="Google 계정 식별자, 이메일, 이름, 프로필 이미지, 고유 닉네임, 한 줄 소개" purpose="회원 식별, 로그인, 서비스 내 프로필 표시" />
+                <DataItem title="풀이 연동" items="플랫폼(프로그래머스, 백준), 문제 ID, 제목, URL, 난이도, 언어, 풀이 시작과 정답 시각, 소요 시간, 기기 이름, 기기별 연동 토큰의 해시값과 마지막 통신 시각" purpose="풀이 자동 기록, 다중 기기 연결, 대시보드와 스터디 진행도 제공" />
+                <DataItem title="친구와 스터디" items="친구 요청 및 관계, 스터디 가입과 탈퇴 이력, 방 정보, 목표, 접근 확인, 작성한 댓글" purpose="친구 및 스터디 협업 기능 제공" />
+                <DataItem title="푸시 알림" items="스터디별 알림 동의, 브라우저 푸시 구독 주소와 암호화 키, 브라우저 정보, 목표 알림 및 콕 찌르기 발송 기록" purpose="목표 마감 및 스터디 구성원 독려 알림 전달, 중복, 과도한 발송 방지" />
+                <DataItem title="자동 생성 정보" items="인증 쿠키, IP 주소, 접속 일시, 브라우저와 기기 정보, 이용 및 오류 기록" purpose="세션 유지, 보안, 장애 대응 및 서비스 개선" />
               </div>
               <p>회원 정보는 Google 로그인과 온보딩 과정에서, 풀이 정보는 이용자가 연결한 Chrome 확장 프로그램이 이용자가 연 프로그래머스 제출 결과와 백준 채점 현황 화면에서, 활동 정보는 서비스 기능을 이용하는 과정에서 수집됩니다.</p>
               <p>고유 닉네임, 프로필 이미지와 한 줄 소개는 랭킹, 친구 검색 및 스터디 활동 과정에서 다른 로그인 이용자에게 표시될 수 있으며, 스터디 댓글과 진행도는 해당 스터디 구성원에게 제공됩니다.</p>
@@ -174,11 +175,11 @@ export default function AboutPage() {
 
             <PolicySection id="retention" number={3} title="보유기간 및 파기 방법">
               <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
-                <li><strong className="font-medium text-foreground">회원·풀이·친구·스터디 정보:</strong> 회원 탈퇴 시까지</li>
+                <li><strong className="font-medium text-foreground">회원, 풀이, 친구, 스터디 정보:</strong> 회원 탈퇴 시까지</li>
                 <li><strong className="font-medium text-foreground">연동 정보:</strong> 연동 해제, 토큰 재발급 또는 회원 탈퇴 시까지</li>
-                <li><strong className="font-medium text-foreground">푸시 구독·발송 기록:</strong> 구독 만료·알림 해제 또는 회원 탈퇴 시까지. 만료된 구독은 발송 과정에서 확인되는 즉시 삭제</li>
+                <li><strong className="font-medium text-foreground">푸시 구독과 발송 기록:</strong> 구독 만료, 알림 해제 또는 회원 탈퇴 시까지. 만료된 구독은 발송 과정에서 확인되는 즉시 삭제</li>
                 <li><strong className="font-medium text-foreground">인증 쿠키:</strong> 로그아웃 또는 세션 만료 시까지</li>
-                <li><strong className="font-medium text-foreground">접속·오류 기록:</strong> 보안과 장애 대응에 필요한 기간 또는 관계 법령과 인프라 제공자의 정책에 따른 기간</li>
+                <li><strong className="font-medium text-foreground">접속과 오류 기록:</strong> 보안과 장애 대응에 필요한 기간 또는 관계 법령과 인프라 제공자의 정책에 따른 기간</li>
               </ul>
               <p>회원 탈퇴 시 인증 계정과 연결된 프로필, 풀이, 친구, 스터디, 댓글 및 연동 정보를 데이터베이스에서 삭제합니다. 전자적 파일은 복구하기 어려운 방법으로 삭제하며, 법령상 보존 의무가 있는 정보는 별도로 분리해 정해진 기간 후 파기합니다.</p>
             </PolicySection>
@@ -190,7 +191,7 @@ export default function AboutPage() {
                   ["Google", "OAuth 로그인 및 본인 인증", "https://policies.google.com/privacy"],
                   ["Supabase", "인증, 데이터베이스 및 실시간 기능", "https://supabase.com/privacy"],
                   ["Vercel", "웹 서비스 호스팅 및 이용 분석", "https://vercel.com/legal/privacy-policy"],
-                  ["solved.ac", "백준 문제 제목·티어 조회 (문제 번호만 전송)", "https://solved.ac/policies/privacy"],
+                  ["solved.ac", "백준 문제 제목과 티어 조회 (문제 번호만 전송)", "https://solved.ac/policies/privacy"],
                 ].map(([name, purpose, href]) => (
                   <a key={name} href={href} target="_blank" rel="noreferrer" className="group rounded-2xl bg-card p-4 shadow-sm ring-1 ring-foreground/[0.055] transition-colors hover:ring-foreground/15">
                     <span className="flex items-center gap-1.5 font-medium text-foreground">{name}<ExternalLink className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary" /></span>
@@ -209,7 +210,7 @@ export default function AboutPage() {
                   <Users className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
                   <div>
                     <p className="font-medium text-foreground">회원 탈퇴 전 확인해 주세요</p>
-                    <p className="mt-1 text-sm">탈퇴하면 계정과 연결된 풀이·친구·스터디 데이터가 삭제되며 복구할 수 없습니다.</p>
+                    <p className="mt-1 text-sm">탈퇴하면 계정과 연결된 풀이, 친구, 스터디 데이터가 삭제되며 복구할 수 없습니다.</p>
                   </div>
                 </div>
               </div>
@@ -266,7 +267,7 @@ export default function AboutPage() {
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-6">
           <span>© {new Date().getFullYear()} Solve-Sync</span>
-          <span>개인정보 처리방침 · {effectiveDate} 시행</span>
+          <span>개인정보 처리방침<MetaSeparator />{effectiveDate} 시행</span>
         </div>
       </footer>
     </div>

@@ -37,7 +37,7 @@ export function StudySearchFieldMenu({ defaultValue }: { defaultValue: StudySear
           }
         >
           <span className="min-w-0 flex-1 truncate">{selectedField.label}</span>
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-popup-open/search-field:rotate-180" aria-hidden="true" />
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-app group-data-popup-open/search-field:rotate-180" aria-hidden="true" />
         </DropdownMenuTrigger>
 
         <DropdownMenuContent

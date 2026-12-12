@@ -514,7 +514,7 @@ export function StudyLounge({
                     <p
                       id={`study-comment-${comment.id}`}
                       className={cn(
-                        "mt-1 w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl bg-muted px-3 py-2 text-left text-sm transition-shadow duration-500",
+                        "mt-1 w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl bg-muted px-3 py-2 text-left text-sm transition-shadow duration-400 ease-app",
                         isCurrentUser ? "ml-auto rounded-tr-sm bg-secondary text-secondary-foreground" : "rounded-tl-sm",
                         highlightedCommentId === comment.id && "bg-primary/10 ring-2 ring-primary/70 shadow-lg shadow-primary/10",
                       )}

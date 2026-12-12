@@ -1,5 +1,6 @@
 "use client"
 
+import { MetaList } from "@/components/meta-list"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, Crown, ExternalLink, History, LoaderCircle } from "lucide-react"
 import { toast } from "sonner"
@@ -94,7 +95,7 @@ function ProblemList({ id, problems, open, loading }: { id: string; problems: St
       aria-hidden={!open}
       inert={!open}
       className={cn(
-        "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+        "grid transition-[grid-template-rows,opacity] duration-200 ease-app motion-reduce:transition-none",
         open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
     >
@@ -119,8 +120,7 @@ function ProblemList({ id, problems, open, loading }: { id: string; problems: St
                         <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} />
                       </div>
                       <p className="text-[11px] text-muted-foreground">
-                        {PLATFORM_LABELS[problem.platform]} · {problem.problemType === "sql" ? "SQL" : "알고리즘"} · {solvedAtFormatter.format(new Date(problem.acceptedAt))}
-                        {problem.language && <> · {problem.language}</>}
+                        <MetaList items={[PLATFORM_LABELS[problem.platform], problem.problemType === "sql" ? "SQL" : "알고리즘", solvedAtFormatter.format(new Date(problem.acceptedAt)), problem.language]} />
                       </p>
                     </div>
                     <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -173,7 +173,7 @@ function MemberProgressCard({
             <span className={`text-xs font-medium ${member.solvedCount >= goalCount ? "text-primary" : "text-muted-foreground"}`}>
               {member.solvedCount >= goalCount ? "달성" : `${percent}%`}
             </span>
-            <ChevronDown className={cn("size-4 text-muted-foreground transition-transform duration-300", open && "rotate-180")} aria-hidden="true" />
+            <ChevronDown className={cn("size-4 text-muted-foreground transition-transform duration-200 ease-app", open && "rotate-180")} aria-hidden="true" />
           </>
         )}
       </div>
@@ -252,7 +252,7 @@ function HistoryMemberRow({
             <p className={`text-sm font-semibold ${achieved ? "text-primary" : ""}`}>{member.solvedCount} / {goalCount}</p>
             <p className="text-[11px] text-muted-foreground">{achieved ? "목표 달성" : `${percent}%`}</p>
           </div>
-          <ChevronDown className={cn("size-4 text-muted-foreground transition-transform duration-300", open && "rotate-180")} aria-hidden="true" />
+          <ChevronDown className={cn("size-4 text-muted-foreground transition-transform duration-200 ease-app", open && "rotate-180")} aria-hidden="true" />
         </div>
         <Progress value={percent} className="col-span-2 h-1.5" />
       </button>
@@ -301,14 +301,14 @@ function HistoryCard({
             <p className="truncate text-xs text-muted-foreground">{periodDateLabel(period, goalPeriod)}</p>
           </div>
           <span className="shrink-0 text-xs text-muted-foreground">{achievedCount}/{period.members.length}명 달성</span>
-          <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-300", open && "rotate-180")} aria-hidden="true" />
+          <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-app", open && "rotate-180")} aria-hidden="true" />
         </button>
         <div
           id={membersId}
           aria-hidden={!open}
           inert={!open}
           className={cn(
-            "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-app motion-reduce:transition-none",
             open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           )}
         >

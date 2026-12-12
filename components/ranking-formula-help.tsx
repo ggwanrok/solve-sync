@@ -26,7 +26,7 @@ export function RankingFormulaHelp() {
             <div className="space-y-2 text-xs leading-5">
               <p>
                 <span className="font-medium">난이도 점수</span>
-                <span className="ml-2 text-muted-foreground">프로그래머스 Lv.0부터 Lv.5까지 {RANKING_DIFFICULTY_POINTS.join(" · ")}점</span>
+                <span className="ml-2 text-muted-foreground">프로그래머스 Lv.0부터 Lv.5까지 {RANKING_DIFFICULTY_POINTS.join(", ")}점</span>
               </p>
               <p className="text-muted-foreground">
                 백준은 solved.ac 티어로 계산해요. 브론즈5 {tierPoints(1)}점부터 루비1 {tierPoints(30)}점까지 티어마다 약 13%씩 올라가며, 프로그래머스 Lv과 같은 척도예요.

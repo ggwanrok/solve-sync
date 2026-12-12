@@ -1,5 +1,6 @@
 "use client"
 
+import { MetaList } from "@/components/meta-list"
 import { useState, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { LoaderCircle, Trophy } from "lucide-react"
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
+import { DURATION, EASE, usePageTurn } from "@/lib/motion"
 import { DASHBOARD_RANKING_LABELS, dashboardRankingType, isPodiumRank, type DashboardRankingType, type DashboardRankingPage, type DashboardResult, type ViewerRanking } from "@/lib/dashboard"
 import { useActionTransition } from "@/lib/use-pending-action"
 
@@ -211,6 +213,8 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, loadPage
   loadPage: (page: number, rankingType?: DashboardRankingType) => void
 }) {
   const entries = data?.entries || []
+  const page = data?.page ?? 1
+  const pageTurn = usePageTurn(rankingType, page)
 
   return (
     <Card className="h-full min-w-0" aria-busy={pending}>
@@ -229,51 +233,54 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, loadPage
           </TabsList>
           <TabsContent value={rankingType}>
             {/* 한 페이지 10명 높이를 항상 확보해 마지막 페이지에서도 카드 높이가 줄지 않게 한다. 행 3.5rem + 간격 0.25rem */}
-            <div className="flex min-h-[calc(10*3.5rem+9*0.25rem)] flex-1 flex-col gap-1">
-              {entries.length ? entries.map((entry) => {
-                const isViewer = entry.userId === viewerId
-                return (
-                  <motion.div key={entry.userId} layout="position" transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
-                    <MemberProfileDialog
-                      profile={{
-                        id: entry.userId,
-                        name: entry.nickname || entry.handle,
-                        handle: entry.handle,
-                        bio: entry.bio,
-                        avatarUrl: entry.avatarUrl,
-                      }}
-                      badgeLabel={`${isViewer ? "나 · " : ""}${DASHBOARD_RANKING_LABELS[rankingType]} ${formatScore(entry.rankingPosition)}위`}
-                      ranking={entry}
-                      rankingType={rankingType}
-                      triggerClassName={cn(
-                        "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring",
-                        isViewer && "bg-muted/75",
-                      )}
-                    >
-                      <div className="flex size-9 shrink-0 items-center justify-center tabular-nums">
-                        {isPodiumRank(entry.rankingPosition)
-                          ? <PodiumHoloBadge rank={entry.rankingPosition} />
-                          : <span className="text-xs text-muted-foreground">{entry.rankingPosition}</span>}
-                      </div>
-                      <UserAvatar name={entry.nickname || entry.handle} imageUrl={entry.avatarUrl} className="size-9" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex min-w-0 items-center gap-1.5">
-                          <p className="truncate text-sm font-medium">{entry.nickname || entry.handle}</p>
-                          {isViewer && <span className="shrink-0 text-[11px] text-muted-foreground">나</span>}
+            {/* 바깥은 다시 받는 동안 흐림, 안쪽은 페이지가 바뀔 때만 다시 그려 넘긴 방향에서 들어온다. */}
+            <div className={cn(pending && "list-stale")}>
+              <div key={`${rankingType}-${page}`} className={cn("flex min-h-[calc(10*3.5rem+9*0.25rem)] flex-1 flex-col gap-1", pageTurn)}>
+                {entries.length ? entries.map((entry) => {
+                  const isViewer = entry.userId === viewerId
+                  return (
+                    <motion.div key={entry.userId} layout="position" transition={{ duration: DURATION.move, ease: EASE }}>
+                      <MemberProfileDialog
+                        profile={{
+                          id: entry.userId,
+                          name: entry.nickname || entry.handle,
+                          handle: entry.handle,
+                          bio: entry.bio,
+                          avatarUrl: entry.avatarUrl,
+                        }}
+                        badgeLabel={<MetaList items={[isViewer && "나", `${DASHBOARD_RANKING_LABELS[rankingType]} ${formatScore(entry.rankingPosition)}위`]} />}
+                        ranking={entry}
+                        rankingType={rankingType}
+                        triggerClassName={cn(
+                          "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring",
+                          isViewer && "bg-muted/75",
+                        )}
+                      >
+                        <div className="flex size-9 shrink-0 items-center justify-center tabular-nums">
+                          {isPodiumRank(entry.rankingPosition)
+                            ? <PodiumHoloBadge rank={entry.rankingPosition} />
+                            : <span className="text-xs text-muted-foreground">{entry.rankingPosition}</span>}
                         </div>
-                        {entry.bio && <p className="truncate text-[11px] text-muted-foreground">{entry.bio}</p>}
-                      </div>
-                      <p className="shrink-0 text-sm font-medium tabular-nums">{formatScore(entry.rankingScore)}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">점</span></p>
-                    </MemberProfileDialog>
-                  </motion.div>
-                )
-              }) : data ? (
-                <div className="flex min-h-64 flex-col items-center justify-center rounded-xl bg-muted/45 px-6 text-center">
-                  <Trophy className="mb-3 size-8 text-muted-foreground/55" />
-                  <p className="text-sm font-medium">아직 집계된 랭킹이 없습니다.</p>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">첫 풀이가 기록되면 랭킹이 시작돼요.</p>
-                </div>
-              ) : null}
+                        <UserAvatar name={entry.nickname || entry.handle} imageUrl={entry.avatarUrl} className="size-9" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <p className="truncate text-sm font-medium">{entry.nickname || entry.handle}</p>
+                            {isViewer && <span className="shrink-0 text-[11px] text-muted-foreground">나</span>}
+                          </div>
+                          {entry.bio && <p className="truncate text-[11px] text-muted-foreground">{entry.bio}</p>}
+                        </div>
+                        <p className="shrink-0 text-sm font-medium tabular-nums">{formatScore(entry.rankingScore)}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">점</span></p>
+                      </MemberProfileDialog>
+                    </motion.div>
+                  )
+                }) : data ? (
+                  <div className="flex min-h-64 flex-col items-center justify-center rounded-xl bg-muted/45 px-6 text-center">
+                    <Trophy className="mb-3 size-8 text-muted-foreground/55" />
+                    <p className="text-sm font-medium">아직 집계된 랭킹이 없습니다.</p>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">첫 풀이가 기록되면 랭킹이 시작돼요.</p>
+                  </div>
+                ) : null}
+            </div>
             </div>
             {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
             {!data && <Button type="button" variant="outline" className="mt-3 self-center" disabled={pending} aria-busy={pending} onClick={() => loadPage(1)}>{pending && <LoaderCircle className="animate-spin" />}다시 시도</Button>}

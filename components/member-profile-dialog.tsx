@@ -1,5 +1,6 @@
 "use client"
 
+import { MetaSeparator } from "@/components/meta-list"
 import type { ReactNode } from "react"
 import { DASHBOARD_RANKING_LABELS, type DashboardRankingType } from "@/lib/dashboard"
 import { BarChart3, Crown, Sprout, Trophy } from "lucide-react"
@@ -34,7 +35,7 @@ type MemberProfileDialogProps = {
   profile: MemberProfile
   children: ReactNode
   triggerClassName: string
-  badgeLabel?: string
+  badgeLabel?: ReactNode
   contributions?: ContributionDay[]
   ranking?: MemberRankingSummary
   rankingType?: DashboardRankingType
@@ -170,7 +171,7 @@ export function MemberProfileDialog({
               </div>
               <p className="text-xs text-muted-foreground">
                 활동 <span className="font-medium text-foreground">{activeDays}일</span>
-                <span aria-hidden="true"> · </span>
+                <MetaSeparator />
                 풀이 <span className="font-medium text-foreground">{solvedCount}문제</span>
               </p>
             </div>

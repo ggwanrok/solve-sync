@@ -368,7 +368,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
             {listedRooms.map((room) => (
               <li
                 key={room.id}
-                className={cn(freshIds.includes(room.id) && "animate-in fade-in slide-in-from-top-2 bg-primary/10 duration-300 motion-reduce:animate-none")}
+                className={cn(freshIds.includes(room.id) && "animate-in fade-in slide-in-from-top-2 bg-primary/10 duration-200 ease-app motion-reduce:animate-none")}
               >
                 <button
                   type="button"
@@ -545,7 +545,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
         "pointer-events-auto flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xl",
         desktop
           ? "relative z-10 h-[28rem] w-80"
-          : cn("fixed inset-x-4 bottom-20 z-40 h-[70dvh] origin-bottom-right transition duration-200 ease-out motion-reduce:transition-none", collapseMotion),
+          : cn("fixed inset-x-4 bottom-20 z-40 h-[70dvh] origin-bottom-right transition duration-200 ease-app motion-reduce:transition-none", collapseMotion),
       )}
     >
       <div role="tablist" aria-label="채팅 종류" className="flex border-b px-2 pt-2">
@@ -579,7 +579,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
         <div
           inert={!panelOpen}
           className={cn(
-            "pointer-events-none fixed bottom-20 right-4 z-40 flex origin-bottom-right items-end gap-3 transition duration-200 ease-out motion-reduce:transition-none",
+            "pointer-events-none fixed bottom-20 right-4 z-40 flex origin-bottom-right items-end gap-3 transition duration-200 ease-app motion-reduce:transition-none",
             collapseMotion,
           )}
         >
@@ -604,7 +604,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
         {!panelOpen && totalUnread > 0 && (
           <span
             key={totalUnread}
-            className="absolute -right-0.5 -top-0.5 min-w-5 animate-in zoom-in-50 rounded-full bg-destructive px-1 text-[11px] font-semibold leading-5 text-white ring-2 ring-background duration-200 motion-reduce:animate-none"
+            className="absolute -right-0.5 -top-0.5 min-w-5 animate-in zoom-in-50 rounded-full bg-destructive px-1 text-[11px] font-semibold leading-5 text-white ring-2 ring-background duration-200 ease-app motion-reduce:animate-none"
           >
             {badge(totalUnread)}
           </span>

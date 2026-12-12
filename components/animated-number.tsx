@@ -2,6 +2,7 @@
 
 import { animate, motion, useMotionValue, useTransform } from "motion/react"
 import { useEffect } from "react"
+import { DURATION, EASE } from "@/lib/motion"
 
 const numberFormat = new Intl.NumberFormat("ko-KR")
 
@@ -11,7 +12,7 @@ export function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?:
   const text = useTransform(motionValue, (latest) => `${numberFormat.format(Math.round(latest))}${suffix}`)
 
   useEffect(() => {
-    const controls = animate(motionValue, value, { duration: 0.4, ease: [0.22, 1, 0.36, 1] })
+    const controls = animate(motionValue, value, { duration: DURATION.enter, ease: EASE })
     return () => controls.stop()
   }, [motionValue, value])
 

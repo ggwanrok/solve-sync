@@ -1,4 +1,5 @@
 import { CheckCircle2, Flame, Target, UserPlus } from "lucide-react"
+import { MetaSeparator } from "@/components/meta-list"
 import { DifficultyBadge } from "@/components/difficulty-badge"
 import { UserAvatar } from "@/components/user-avatar"
 import type { ActivityItem } from "@/lib/mock-data"
@@ -31,7 +32,7 @@ export function ActivityFeedList({ items }: { items: ActivityItem[] }) {
                       {item.difficulty && <DifficultyBadge level={item.difficulty} />}
                     </>
                   ) : (
-                    <span className="text-muted-foreground"> · {item.detail}</span>
+                    <span className="text-muted-foreground"><MetaSeparator />{item.detail}</span>
                   )}
                 </p>
                 <Icon className={`mt-0.5 size-4 shrink-0 ${className}`} />

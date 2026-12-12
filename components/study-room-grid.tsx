@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState, type PointerEvent, type ReactNode } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeft, ArrowRight, Crown, GripVertical, LayoutGrid, LoaderCircle, Lock, RotateCcw, Users } from "lucide-react"
 import { toast } from "sonner"
 import { saveStudyRoomOrder } from "@/app/study-room-order-actions"
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { moveStudyRoom, reconcileStudyRoomOrder } from "@/lib/study-room-order"
 import { useActionTransition } from "@/lib/use-pending-action"
+import { listItemMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { studyDifficultyLabel } from "@/lib/problem-platform"
 
@@ -168,7 +170,8 @@ export function StudyRoomGrid({
         </p>
       )}
 
-      <div ref={gridRef} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label={editing ? "스터디룸 배치 편집" : undefined} aria-describedby={editing ? "study-room-order-help" : undefined} aria-busy={pending}>
+      <div ref={gridRef} className="relative grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label={editing ? "스터디룸 배치 편집" : undefined} aria-describedby={editing ? "study-room-order-help" : undefined} aria-busy={pending}>
+        <AnimatePresence mode="popLayout" initial={false}>
         {visibleRooms.map((room, index) => {
           const leader = room.owner_id === currentUserId
           const joined = room.is_joined
@@ -176,11 +179,11 @@ export function StudyRoomGrid({
           const previousId = visibleIds[index - 1]
           const nextId = visibleIds[index + 1]
           return (
+            <motion.div {...listItemMotion} key={room.id}>
             <Card
-              key={room.id}
               data-study-room-id={room.id}
               className={cn(
-                "group py-0 transition-[border-color,opacity,transform] duration-150",
+                "group h-full py-0 transition-[border-color,opacity,transform] duration-150 ease-app",
                 editing ? "border-dashed" : "hover:border-foreground/15",
                 draggedId === room.id && "scale-[0.98] opacity-50",
                 dropTarget === room.id && draggedId !== room.id && "border-ring bg-muted/30 ring-2 ring-ring/20",
@@ -225,11 +228,11 @@ export function StudyRoomGrid({
                     {!leader && joined && <Badge variant="secondary" className="px-1.5 py-0 text-xs">참여 중</Badge>}
                   </div>
                   <p className="mt-1 h-10 line-clamp-2 text-sm text-muted-foreground">{room.description || <span className="sr-only">소개 없음</span>}</p>
-                  <p className="mt-2 text-xs text-muted-foreground">방장 · {ownerName}</p>
+                  <p className="mt-2 text-xs"><span className="text-muted-foreground">방장</span><span className="ml-1.5">{ownerName}</span></p>
                 </div>
                 <div className="rounded-xl bg-muted/65 px-3.5 py-3 text-sm">
-                  <span className="text-muted-foreground">규칙 · </span>
-                  <span className="font-medium">{room.goal_period === "daily" ? "매일" : "매주"} {room.goal_count}문제 · {studyDifficultyLabel(room.min_difficulty)}</span>
+                  <span className="text-muted-foreground">규칙</span>
+                  <span className="ml-2.5 font-medium">{room.goal_period === "daily" ? "매일" : "매주"} {room.goal_count}문제, {studyDifficultyLabel(room.min_difficulty)}</span>
                 </div>
                 <div className="mt-auto flex items-center justify-between">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground"><Users className="size-3.5" />{room.member_count}명</span>
@@ -237,8 +240,10 @@ export function StudyRoomGrid({
                 </div>
               </CardContent>
             </Card>
+            </motion.div>
           )
         })}
+        </AnimatePresence>
       </div>
     </>
   )

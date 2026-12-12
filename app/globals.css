@@ -67,6 +67,11 @@
   --shadow-overlay: 0 16px 48px rgb(15 23 42 / 0.16);
 }
 
+/* 움직임 곡선은 하나만 쓴다: ease-app 유틸리티와 var(--ease-app). 길이는 :root의 --dur-* 셋. */
+@theme {
+  --ease-app: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
   color-scheme: light;
   /* Keep surfaces neutral; green is reserved for actions and meaningful states. */
@@ -118,6 +123,9 @@
   --sidebar-accent: oklch(0.94 0 0);
   --sidebar-accent-foreground: oklch(0.22 0 0);
   --sidebar-border: oklch(0.9 0 0);
+  --dur-fast: 150ms;
+  --dur-move: 200ms;
+  --dur-enter: 400ms;
   --sidebar-ring: oklch(0.58 0.145 156);
 }
 
@@ -224,10 +232,25 @@
   to { opacity: 1; }
 }
 
+/* 페이지 넘김: 넘긴 방향에서 24px 들어온다. 레이아웃 자리는 그대로. */
+@keyframes page-in-next {
+  from { opacity: 0; transform: translateX(24px); }
+}
+@keyframes page-in-prev {
+  from { opacity: 0; transform: translateX(-24px); }
+}
+/* 다시 받는 동안: 빠른 응답에는 번쩍이지 않게 200ms 뒤에 흐려진다. */
+@keyframes list-stale {
+  to { opacity: 0.6; }
+}
+.list-stale { animation: list-stale var(--dur-fast) var(--ease-app) var(--dur-move) forwards; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .app-page-enter { animation: app-fade-in 180ms ease-out; }
+  .app-page-enter { animation: app-fade-in var(--dur-move) var(--ease-app); }
   .app-fade-in,
-  [data-slot="tabs-content"] { animation: app-fade-in 150ms ease-out; }
+  [data-slot="tabs-content"] { animation: app-fade-in var(--dur-fast) var(--ease-app); }
+  .page-in-next { animation: page-in-next var(--dur-move) var(--ease-app); }
+  .page-in-prev { animation: page-in-prev var(--dur-move) var(--ease-app); }
 }
 
 @media (prefers-reduced-motion: reduce) {

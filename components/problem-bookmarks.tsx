@@ -1,5 +1,6 @@
 "use client"
 
+import { MetaList } from "@/components/meta-list"
 import { useMemo, useState } from "react"
 import { Bookmark, ExternalLink, NotebookPen, Search } from "lucide-react"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
@@ -44,7 +45,7 @@ export function ProblemBookmarks({ problems, pendingKeys, onToggle, onOpenMemo }
                     <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} />
                     <Badge variant="outline">{PLATFORM_LABELS[problem.platform]}</Badge>
                     <Badge variant="outline">{problem.problemType === "sql" ? "SQL" : "알고리즘"}</Badge>
-                    <span className="text-xs text-muted-foreground">{problem.language && `${problem.language} · `}{new Date(problem.acceptedAt).toLocaleDateString("ko-KR", { timeZone: APP_TIME_ZONE })}</span>
+                    <span className="text-xs text-muted-foreground"><MetaList items={[problem.language, new Date(problem.acceptedAt).toLocaleDateString("ko-KR", { timeZone: APP_TIME_ZONE })]} /></span>
                   </span>
                   <span className="sr-only">새 탭에서 문제 열기</span>
                 </a>

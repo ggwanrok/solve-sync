@@ -2,6 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover"
 import { LoaderCircle, RefreshCw, UserRound } from "lucide-react"
+import { MotionConfig } from "motion/react"
 import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
 import { Suspense, useState } from "react"
@@ -148,6 +149,8 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
   }
 
   return (
+    // 동작 줄이기 설정이면 motion/react의 자리 이동, 크기 움직임을 끈다 (CSS 쪽은 globals.css).
+    <MotionConfig reducedMotion="user">
     <ExtensionConnectionProvider accountId={user.id} devices={user.extensionDevices}>
       <div className="flex min-h-screen flex-col bg-background">
         <header className="sticky top-0 z-30 border-b border-border/55 bg-card">
@@ -191,7 +194,7 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
         </main>
         <footer className="px-4 pb-6 text-center text-xs text-muted-foreground md:px-6 lg:px-8">
           <Link href="/about" className="underline-offset-4 hover:text-foreground hover:underline">
-            서비스 소개 · 개인정보 처리방침
+            서비스 소개와 개인정보 처리방침
           </Link>
         </footer>
         <Suspense fallback={null}>
@@ -199,5 +202,6 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
         </Suspense>
       </div>
     </ExtensionConnectionProvider>
+    </MotionConfig>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState, type PointerEvent } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import { ArrowDown, ArrowUp, GripVertical, ListOrdered, LoaderCircle } from "lucide-react"
 import { toast } from "sonner"
 import { saveFriendOrder } from "@/app/friend-order-actions"
@@ -11,6 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { moveFriend, reconcileFriendOrder } from "@/lib/friend-order"
+import { layoutMove, listItemMotion } from "@/lib/motion"
 import { useActionTransition } from "@/lib/use-pending-action"
 import { cn } from "@/lib/utils"
 
@@ -118,7 +120,7 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
                 const { profile } = byId.get(id)!
                 const name = profile.nickname || profile.handle
                 return (
-                  <li key={id} data-friend-id={id} className={cn("flex items-center gap-2 rounded-xl border border-transparent bg-muted/45 p-2 transition-colors", draggedId === id && "opacity-50", dropTarget === id && draggedId !== id && "border-ring bg-muted")}>
+                  <motion.li {...layoutMove} key={id} data-friend-id={id} className={cn("flex items-center gap-2 rounded-xl border border-transparent bg-muted/45 p-2 transition-colors", draggedId === id && "opacity-50", dropTarget === id && draggedId !== id && "border-ring bg-muted")}>
                     <button
                       type="button"
                       disabled={pending}
@@ -147,14 +149,20 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
                       <Button type="button" variant="ghost" size="icon-sm" aria-label={`${name} 앞으로 이동`} disabled={pending || index === 0 || !!draggedId} onClick={() => move(id, order[index - 1])}><ArrowUp /></Button>
                       <Button type="button" variant="ghost" size="icon-sm" aria-label={`${name} 뒤로 이동`} disabled={pending || index === order.length - 1 || !!draggedId} onClick={() => move(id, order[index + 1])}><ArrowDown /></Button>
                     </div>
-                  </li>
+                  </motion.li>
                 )
               })}
             </ol>
           </>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {friends.map(({ profile, contributions }) => <FriendCard key={profile.id} friend={profile} contributions={contributions} />)}
+          <div className="relative grid gap-3 sm:grid-cols-2">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {friends.map(({ profile, contributions }) => (
+                <motion.div {...listItemMotion} key={profile.id}>
+                  <FriendCard friend={profile} contributions={contributions} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </CardContent>
