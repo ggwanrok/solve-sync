@@ -22,10 +22,10 @@ function showError(message) {
 function render(status) {
   const needsReconnect = status.connected && status.authRequired;
   statusDot.dataset.state = needsReconnect ? 'warning' : status.connected ? 'connected' : '';
-  connectionStatus.textContent = needsReconnect ? '다시 연결이 필요합니다' : status.connected ? '연결됨' : '연결되지 않음';
+  connectionStatus.textContent = needsReconnect ? '다시 연결이 필요해요' : status.connected ? '연결됨' : '연결되지 않음';
   detail.textContent = status.connected
     ? [status.connection?.deviceName, status.lastSuccessAt && `마지막 동기화 ${formatDate(status.lastSuccessAt)}`].filter(Boolean).join(' · ')
-    : '프로그래머스와 백준에서 맞은 문제를 자동으로 기록합니다.';
+    : '프로그래머스와 백준에서 맞은 문제를 자동으로 기록해요.';
 
   const queue = [status.pendingCount && `동기화 대기 ${status.pendingCount}건`, status.rejectedCount && `확인 필요 ${status.rejectedCount}건`].filter(Boolean);
   queueStatus.hidden = !queue.length;
@@ -60,7 +60,7 @@ connectAccount.addEventListener('click', () => run(connectAccount, '연결 화�
 syncNow.addEventListener('click', () => run(syncNow, '동기화 중', { type: 'FLUSH_PENDING_EVENTS' }));
 
 disconnectAccount.addEventListener('click', () => {
-  if (!confirm('이 기기의 연결을 해제할까요? 보관 중인 풀이 기록은 삭제되지 않습니다.')) return;
+  if (!confirm('이 기기의 연결을 해제할까요? 보관 중인 풀이 기록은 삭제되지 않아요.')) return;
   void run(disconnectAccount, '해제 중', { type: 'DISCONNECT_ACCOUNT' });
 });
 
@@ -73,6 +73,6 @@ chrome.runtime.sendMessage({ type: 'GET_SYNC_STATUS' })
     render(status);
   })
   .catch((error) => {
-    connectionStatus.textContent = '상태를 확인하지 못했습니다';
+    connectionStatus.textContent = '상태를 확인하지 못했어요';
     showError(error.message);
   });

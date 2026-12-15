@@ -73,30 +73,30 @@ async function openProblemMemoWindow(event, response) {
     type: 'OPEN_PROBLEM_MEMO_WINDOW',
     prompt: { problem: event, memo: response.memoPrompt.memo },
   });
-  if (!result?.ok) console.info('[SolveSync] 문제 메모 창을 열지 못했습니다:', result?.error);
+  if (!result?.ok) console.info('[SolveSync] 문제 메모 창을 열지 못했어요:', result?.error);
 }
 async function capture(requireSuccess = true) {
   const id = problemId(); const result = resultElement();
-  if (!id) return { ok: false, error: '프로그래머스 연습문제 페이지를 찾지 못했습니다.' };
-  if (requireSuccess && !result) return { ok: false, error: '현재 화면에서 “정답입니다.” 결과를 찾지 못했습니다. 제출 결과 모달을 연 상태에서 다시 시도해 주세요.' };
+  if (!id) return { ok: false, error: '프로그래머스 연습문제 페이지를 찾지 못했어요.' };
+  if (requireSuccess && !result) return { ok: false, error: '현재 화면에서 “정답입니다.” 결과를 찾지 못했어요. 제출 결과 창을 연 상태에서 다시 시도해 주세요.' };
   if (sentForProblem.has(id)) return { ok: true, duplicate: true };
   sentForProblem.add(id);
   const { startKey, event } = eventFor(id);
   try {
     const response = await chrome.runtime.sendMessage({ type: 'PROGRAMMERS_ACCEPTED', event });
     if (!response?.ok) {
-      console.info('[SolveSync] 풀이 기록을 보관하지 못했습니다:', response?.error);
+      console.info('[SolveSync] 풀이 기록을 보관하지 못했어요:', response?.error);
       sentForProblem.delete(id);
-      return response || { ok: false, error: '확장 프로그램 응답이 없습니다.' };
+      return response || { ok: false, error: '확장 프로그램이 응답하지 않아요.' };
     }
-    if (response.queued) console.info('[SolveSync] 풀이 기록을 로컬에 보관했으며 자동 재전송합니다.');
+    if (response.queued) console.info('[SolveSync] 풀이 기록을 이 기기에 보관했어요. 연결되면 다시 보내요.');
     await openProblemMemoWindow(event, response);
     sessionStorage.removeItem(startKey);
     return response;
   } catch (error) {
-    console.info('[SolveSync] 확장 프로그램 연결에 실패했습니다:', error?.message);
+    console.info('[SolveSync] 확장 프로그램에 연결하지 못했어요:', error?.message);
     sentForProblem.delete(id);
-    return { ok: false, error: error?.message || '확장 프로그램에 연결하지 못했습니다.' };
+    return { ok: false, error: error?.message || '확장 프로그램에 연결하지 못했어요.' };
   }
 }
 async function detect() {

@@ -32,16 +32,16 @@ async function openProblemMemoWindow(event, response) {
       memo: response.memoPrompt.memo,
     },
   });
-  if (!result?.ok) console.info('[SolveSync] 문제 메모 창을 열지 못했습니다:', result?.error);
+  if (!result?.ok) console.info('[SolveSync] 문제 메모 창을 열지 못했어요:', result?.error);
 }
 
 async function send(event) {
   try {
     const response = await chrome.runtime.sendMessage({ type: 'BOJ_ACCEPTED', event });
-    if (!response?.ok) return console.info('[SolveSync] 백준 풀이 기록을 보관하지 못했습니다:', response?.error);
+    if (!response?.ok) return console.info('[SolveSync] 백준 풀이 기록을 보관하지 못했어요:', response?.error);
     await openProblemMemoWindow(event, response);
   } catch (error) {
-    console.info('[SolveSync] 확장 프로그램 연결에 실패했습니다:', error?.message);
+    console.info('[SolveSync] 확장 프로그램에 연결하지 못했어요:', error?.message);
   }
 }
 

@@ -178,15 +178,15 @@ async function performConnectAccount() {
   connectUrl.searchParams.set('codeChallenge', codeChallenge);
 
   const finalUrl = await chrome.identity.launchWebAuthFlow({ url: connectUrl.toString(), interactive: true });
-  if (!finalUrl) throw new Error('연결 승인이 완료되지 않았습니다.');
+  if (!finalUrl) throw new Error('연결 승인이 끝나지 않았어요.');
 
   const callback = new URL(finalUrl);
   if (callback.origin !== new URL(redirectUri).origin || callback.searchParams.get('state') !== state) {
-    throw new Error('연결 응답을 확인하지 못했습니다. 다시 시도해 주세요.');
+    throw new Error('연결 응답을 확인하지 못했어요. 다시 시도해 주세요.');
   }
-  if (callback.searchParams.get('error') === 'access_denied') throw new Error('기기 연결을 취소했습니다.');
+  if (callback.searchParams.get('error') === 'access_denied') throw new Error('기기 연결을 취소했어요.');
   const code = callback.searchParams.get('code');
-  if (!code) throw new Error('연결 코드가 전달되지 않았습니다.');
+  if (!code) throw new Error('연결 코드가 전달되지 않았어요.');
 
   const response = await fetch(`${API_BASE.replace(/\/$/, '')}/api/extension/connect/exchange`, {
     method: 'POST',
@@ -194,7 +194,7 @@ async function performConnectAccount() {
     body: JSON.stringify({ code, codeVerifier, installationId }),
   });
   const result = await parseResponse(response);
-  if (!response.ok || !result.token) throw new Error(result.error || '기기 연결을 완료하지 못했습니다.');
+  if (!response.ok || !result.token) throw new Error(result.error || '기기 연결을 끝내지 못했어요.');
 
   const connection = {
     installationId: result.installationId || installationId,
@@ -234,7 +234,7 @@ async function disconnectAccount() {
       headers: { authorization: `Bearer ${data.token}` },
     });
     const result = await parseResponse(response);
-    if (!response.ok && response.status !== 401) throw new Error(result.error || '기기 연결을 해제하지 못했습니다.');
+    if (!response.ok && response.status !== 401) throw new Error(result.error || '기기 연결을 해제하지 못했어요.');
   }
 
   await chrome.storage.local.remove(['token', CONNECTION_KEY]);
@@ -258,7 +258,7 @@ async function getExternalConnectionStatus() {
       return { installed: true, connected: false, authRequired: true, connection: data[CONNECTION_KEY] || null };
     }
     if (!response.ok) {
-      return { installed: true, connected: false, unavailable: true, error: result.error || '연동 상태를 확인하지 못했습니다.' };
+      return { installed: true, connected: false, unavailable: true, error: result.error || '연동 상태를 확인하지 못했어요.' };
     }
 
     await updateSyncState({ authRequired: false });
@@ -302,10 +302,10 @@ async function sendEvent(token, event) {
       signal: controller.signal,
     });
     const result = await parseResponse(response);
-    if (!response.ok) throw new SyncRequestError(result.error || '이벤트 전송에 실패했습니다.', response.status);
+    if (!response.ok) throw new SyncRequestError(result.error || '풀이 기록을 보내지 못했어요.', response.status);
     return result;
   } catch (error) {
-    if (error?.name === 'AbortError') throw new SyncRequestError('서버 응답 시간이 초과되었습니다.');
+    if (error?.name === 'AbortError') throw new SyncRequestError('서버가 제때 응답하지 않았어요.');
     throw error;
   } finally {
     clearTimeout(timeout);
@@ -314,7 +314,7 @@ async function sendEvent(token, event) {
 
 async function saveProblemMemo(input) {
   const { token } = await settings();
-  if (!token) return { ok: false, authRequired: true, error: '연동 토큰이 필요합니다.' };
+  if (!token) return { ok: false, authRequired: true, error: '기기 연결이 필요해요.' };
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -333,7 +333,7 @@ async function saveProblemMemo(input) {
       return {
         ok: false,
         authRequired: response.status === 401,
-        error: result.error || '문제 메모를 저장하지 못했습니다.',
+        error: result.error || '문제 메모를 저장하지 못했어요.',
       };
     }
     return { ok: true, updatedAt: result.updatedAt };
@@ -341,7 +341,7 @@ async function saveProblemMemo(input) {
     return {
       ok: false,
       error: error?.name === 'AbortError'
-        ? '서버 응답 시간이 초과되었습니다.'
+        ? '서버가 제때 응답하지 않았어요.'
         : error instanceof Error ? error.message : String(error),
     };
   } finally {
@@ -350,7 +350,7 @@ async function saveProblemMemo(input) {
 }
 
 async function openProblemMemoWindow(input) {
-  if (!input?.problem?.problemId) return { ok: false, error: '문제 정보를 확인하지 못했습니다.' };
+  if (!input?.problem?.problemId) return { ok: false, error: '문제 정보를 확인하지 못했어요.' };
 
   const promptId = crypto.randomUUID();
   const promptKey = `${MEMO_PROMPT_PREFIX}${promptId}`;
@@ -370,7 +370,7 @@ async function openProblemMemoWindow(input) {
       height: 880,
       focused: true,
     });
-    if (popup?.id == null) throw new Error('문제 메모 창을 만들지 못했습니다.');
+    if (popup?.id == null) throw new Error('문제 메모 창을 열지 못했어요.');
     await chrome.storage.session.set({ [`${MEMO_WINDOW_PREFIX}${popup.id}`]: promptKey });
     return { ok: true, windowId: popup.id };
   } catch (error) {
@@ -425,7 +425,7 @@ async function performFlush({ force = false, onlyId = null } = {}) {
   const outcomes = {};
   if (!token) {
     for (const item of eligible) {
-      const error = new SyncRequestError('연동 토큰이 필요합니다.', 401);
+      const error = new SyncRequestError('기기 연결이 필요해요.', 401);
       await markFailure(item, error);
       outcomes[item.id] = { ok: false, queued: true, authRequired: true, error: error.message };
     }
@@ -492,7 +492,7 @@ async function record(event) {
     // Persist first. From this point, a worker/browser shutdown can only cause a duplicate retry.
     item = await enqueue(event);
   } catch (error) {
-    return { ok: false, queued: false, error: `풀이 기록을 로컬에 보관하지 못했습니다: ${error.message}` };
+    return { ok: false, queued: false, error: `풀이 기록을 이 기기에 보관하지 못했어요: ${error.message}` };
   }
 
   try {

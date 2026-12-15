@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SolveSync",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "프로그래머스와 백준에서 맞은 문제를 감지해 솔브싱크에 기록합니다.",
   "icons": {
     "16": "icons/icon-16.png",

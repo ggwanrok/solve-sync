@@ -49,14 +49,14 @@ function render(payload) {
 }
 
 async function load() {
-  if (!promptId) return setUnavailable('문제 메모 정보를 찾지 못했습니다. 창을 닫고 다시 시도해 주세요.');
+  if (!promptId) return setUnavailable('문제 메모 정보를 찾지 못했어요. 창을 닫고 다시 시도해 주세요.');
   try {
     const stored = await chrome.storage.session.get(storageKey);
     const payload = stored[storageKey];
-    if (!payload?.problem?.problemId) return setUnavailable('문제 메모 정보가 만료되었습니다. 창을 닫고 다시 시도해 주세요.');
+    if (!payload?.problem?.problemId) return setUnavailable('문제 메모 정보가 만료됐어요. 창을 닫고 다시 시도해 주세요.');
     render(payload);
   } catch {
-    setUnavailable('문제 메모 정보를 불러오지 못했습니다.');
+    setUnavailable('문제 메모 정보를 불러오지 못했어요.');
   }
 }
 
@@ -69,7 +69,7 @@ form.addEventListener('submit', async (event) => {
   cancelButton.disabled = true;
   saveButton.textContent = '저장 중...';
   status.classList.remove('error');
-  status.textContent = '문제 메모를 저장하고 있습니다.';
+  status.textContent = '문제 메모를 저장하고 있어요.';
 
   const draft = Object.fromEntries(fields.map((field) => [field.key, form.elements.namedItem(field.key).value]));
   try {
@@ -79,15 +79,15 @@ form.addEventListener('submit', async (event) => {
     });
     if (!result?.ok) {
       status.classList.add('error');
-      status.textContent = result?.error || '문제 메모를 저장하지 못했습니다.';
+      status.textContent = result?.error || '문제 메모를 저장하지 못했어요.';
       return;
     }
-    status.textContent = '문제 메모를 저장했습니다.';
+    status.textContent = '문제 메모를 저장했어요.';
     saveButton.textContent = '저장 완료';
     window.setTimeout(() => window.close(), 550);
   } catch (error) {
     status.classList.add('error');
-    status.textContent = error instanceof Error ? error.message : '문제 메모를 저장하지 못했습니다.';
+    status.textContent = error instanceof Error ? error.message : '문제 메모를 저장하지 못했어요.';
   } finally {
     if (saveButton.textContent !== '저장 완료') {
       saveButton.disabled = false;
