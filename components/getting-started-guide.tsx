@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { completeGettingStartedGuide } from "@/app/actions"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 
 const steps = [
   { icon: Chrome, title: "확장 프로그램 열기", description: "Chrome 도구 모음에서 SolveSync 확장 프로그램을 열고 ‘SolveSync 계정 연결’을 누르세요." },
@@ -50,11 +51,12 @@ export function GettingStartedGuide({ deviceConnected }: { deviceConnected: bool
   if (!open || deferred) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="getting-started-title">
-      <div className="w-full max-w-lg rounded-3xl bg-popover p-6 text-popover-foreground shadow-overlay ring-1 ring-foreground/[0.055]">
+    // 공용 대화상자를 써서 Tab 키가 뒤 페이지로 빠지지 않고, Esc나 바깥 누르기는 "나중에 하기"와 같게 동작한다.
+    <Dialog open onOpenChange={(next) => { if (!next && !pending) later() }}>
+      <DialogContent showCloseButton={false} className="gap-0 sm:max-w-lg">
         <div>
-          <h2 id="getting-started-title" className="text-lg font-semibold">SolveSync 시작하기</h2>
-          <p className="mt-1 text-sm text-muted-foreground">프로그래머스 풀이 기록을 가져오려면 이 브라우저의 확장 프로그램을 계정에 연결해 주세요.</p>
+          <DialogTitle className="text-lg font-semibold">SolveSync 시작하기</DialogTitle>
+          <DialogDescription className="mt-1 text-sm text-muted-foreground">프로그래머스 풀이 기록을 가져오려면 이 브라우저의 확장 프로그램을 계정에 연결해 주세요.</DialogDescription>
         </div>
         <div className="space-y-3 py-2">
           {steps.map((item, index) => {
@@ -69,7 +71,7 @@ export function GettingStartedGuide({ deviceConnected }: { deviceConnected: bool
           {step === 1 && <Button type="button" onClick={() => setStep(2)}>기기 연결을 완료했어요</Button>}
           {step === 2 && <Button type="button" onClick={finish} disabled={pending} aria-busy={pending}>안내 완료</Button>}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   )
 }
