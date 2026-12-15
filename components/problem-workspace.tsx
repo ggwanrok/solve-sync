@@ -283,7 +283,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                           <div key={field.key} className="space-y-2 border-t pt-6">
                             <div className="flex items-center justify-between gap-2">
                               <label id={`memo-${field.key}-label`} htmlFor={field.code ? undefined : `memo-${field.key}`} className="text-sm font-semibold">{field.label}</label>
-                              <span className="text-[10px] text-muted-foreground">{draft[field.key].length}/{field.maxLength}</span>
+                              <span className="text-[11px] text-muted-foreground">{draft[field.key].length}/{field.maxLength}</span>
                             </div>
                             {field.code ? (
                               <SolutionCodeEditor

@@ -27,7 +27,7 @@ export function StudyDailyChampionBanner({ champions, className }: { champions: 
           />
         ))}
         {champions.length > 2 && (
-          <span className="relative flex size-11 items-center justify-center rounded-full border-2 border-background bg-secondary text-[10px] font-semibold text-muted-foreground shadow-sm">
+          <span className="relative flex size-11 items-center justify-center rounded-full border-2 border-background bg-secondary text-[11px] font-semibold text-muted-foreground shadow-sm">
             +{champions.length - 2}
           </span>
         )}
@@ -38,7 +38,7 @@ export function StudyDailyChampionBanner({ champions, className }: { champions: 
       </div>
       <div className="shrink-0 rounded-xl bg-card/80 px-3 py-2 text-center shadow-sm">
         <p className="text-xl font-semibold leading-none tabular-nums text-foreground">{primaryChampion.solvedCount}</p>
-        <p className="mt-1 text-[9px] font-semibold text-muted-foreground">문제</p>
+        <p className="mt-1 text-[11px] font-semibold text-muted-foreground">문제</p>
       </div>
     </div>
   )

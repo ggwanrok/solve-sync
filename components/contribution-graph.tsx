@@ -64,13 +64,13 @@ export function ContributionGraph({ data, compact = false }: { data: Contributio
           {!compact && <div className="flex gap-[3px] text-xs text-muted-foreground">
             <span aria-hidden className="mr-1 w-5 shrink-0" />
             {weeks.map((week, weekIndex) => (
-              <span key={weekIndex} className="w-[13px] shrink-0 whitespace-nowrap text-[10px]">
+              <span key={weekIndex} className="w-[13px] shrink-0 whitespace-nowrap text-[11px]">
                 {monthLabel(week, weekIndex)}
               </span>
             ))}
           </div>}
           <div className={cn("flex", gapClass)}>
-            {!compact && <div className="mr-1 grid w-5 shrink-0 grid-rows-7 gap-[3px] text-[9px] text-muted-foreground">
+            {!compact && <div className="mr-1 grid w-5 shrink-0 grid-rows-7 gap-[3px] text-[11px] text-muted-foreground">
               {weekdayLabels.map((label, index) => (
                 <span key={index} className="h-[13px] leading-[13px]">{label}</span>
               ))}
@@ -122,7 +122,7 @@ export function ContributionGraph({ data, compact = false }: { data: Contributio
                             <li key={`${problem.title}-${index}`} className="rounded-md px-2 py-1.5 hover:bg-muted/50">
                               <p className="break-words font-medium leading-4">{problem.title}</p>
                               <div className="mt-1 flex min-w-0 items-center gap-1.5">
-                                <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} className="text-[10px]" />
+                                <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} className="text-[11px]" />
                                 {problem.language && (
                                   <span className="truncate text-[11px] text-muted-foreground">{problem.language}</span>
                                 )}

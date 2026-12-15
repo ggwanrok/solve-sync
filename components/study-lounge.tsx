@@ -522,7 +522,7 @@ export function StudyLounge({
                   <div className={cn("min-w-0 max-w-[calc(100%-2.5rem)]", isCurrentUser && "text-right")}>
                     <div className={cn("flex items-baseline gap-2", isCurrentUser && "flex-row-reverse")}>
                       <p className="truncate text-xs font-medium">{isCurrentUser ? "나" : name}</p>
-                      <time className="shrink-0 text-[10px] text-muted-foreground" dateTime={comment.created_at}>{formatMonthDayTime(comment.created_at)}</time>
+                      <time className="shrink-0 text-[11px] text-muted-foreground" dateTime={comment.created_at}>{formatMonthDayTime(comment.created_at)}</time>
                     </div>
                     <p
                       id={`study-comment-${comment.id}`}

@@ -210,9 +210,9 @@ export function MemberProfileDialog({
                   <div key={level} className="flex items-center justify-between gap-2">
                     <span className="flex flex-col items-start gap-0.5">
                       <DifficultyBadge level={`Lv.${level}` as `Lv.${0 | 1 | 2 | 3 | 4 | 5}`} />
-                      {rankingType === "algorithm" && <span className="font-mono text-[10px] text-muted-foreground">{bojTierRangeLabel(level)}</span>}
+                      {rankingType === "algorithm" && <span className="font-mono text-[11px] text-muted-foreground">{bojTierRangeLabel(level)}</span>}
                     </span>
-                    <p className="text-sm font-semibold tabular-nums">{formatNumber(count)}<span className="ml-0.5 text-[10px] font-normal text-muted-foreground">문제</span></p>
+                    <p className="text-sm font-semibold tabular-nums">{formatNumber(count)}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">문제</span></p>
                   </div>
                 ))}
               </div>

@@ -169,7 +169,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
                     <span className="flex items-center gap-2">
                       <span className="truncate text-xs font-semibold">{item.title}</span>
                       {!item.readAt && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-label="읽지 않음" />}
-                      <time dateTime={item.createdAt} suppressHydrationWarning className="ml-auto shrink-0 text-[10px] font-normal text-muted-foreground">{relativeDate(item.createdAt)}</time>
+                      <time dateTime={item.createdAt} suppressHydrationWarning className="ml-auto shrink-0 text-[11px] font-normal text-muted-foreground">{relativeDate(item.createdAt)}</time>
                     </span>
                     <span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{item.body}</span>
                   </span>

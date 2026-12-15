@@ -254,7 +254,7 @@ export function ChatWindow({
                   )}>
                     {message.body}
                   </p>
-                  <span className={cn("flex shrink-0 flex-col text-[10px] leading-tight text-muted-foreground", mine ? "items-end" : "items-start")}>
+                  <span className={cn("flex shrink-0 flex-col text-[11px] leading-tight text-muted-foreground", mine ? "items-end" : "items-start")}>
                     {unreadReaders > 0 && <span className="font-semibold text-primary">{unreadReaders}</span>}
                     {formatTime(message.created_at)}
                   </span>
@@ -271,7 +271,7 @@ export function ChatWindow({
                 <RotateCw className="size-3" />전송 실패, 다시 보내기
               </button>
             ) : (
-              <span className="text-[10px] text-muted-foreground">보내는 중</span>
+              <span className="text-[11px] text-muted-foreground">보내는 중</span>
             )}
           </div>
         ))}
