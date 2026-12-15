@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { redirect } from "next/navigation"
 import { addCalendarDays, dayKey } from "@/lib/calendar"
 import { getViewer } from "@/lib/server/viewer"
+import { CountBadge } from "@/components/count-badge"
 
 type Profile = FriendCardProfile
 type FriendContributionEvent = {
@@ -93,7 +94,7 @@ export default async function FriendsPage() {
           <section className="flex min-h-0 flex-col gap-5 py-5">
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle className="text-base">받은 요청</CardTitle>
-              {receivedRequests.length > 0 && <Badge>{receivedRequests.length}</Badge>}
+              {receivedRequests.length > 0 && <CountBadge count={receivedRequests.length} />}
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
               {receivedRequests.length ? receivedRequests.map(({ id, profile }) => <div key={id} className="flex items-center gap-3 rounded-xl bg-muted/50 p-3"><UserAvatar name={profile.nickname || profile.handle} imageUrl={profile.avatar_url} className="size-10" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{profile.nickname || profile.handle}</p><p className="text-xs text-muted-foreground">@{profile.handle}</p></div><RespondFriendRequestButtons requestId={id} /></div>) : <p className="my-auto py-6 text-center text-sm text-muted-foreground">받은 친구 요청이 없어요.</p>}

@@ -13,6 +13,7 @@ import { chatRoomTitle, mergeChatMessages, type ChatMember, type ChatMessage, ty
 import { onOpenChat } from "@/lib/open-chat"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/utils/supabase/client"
+import { CountBadge } from "@/components/count-badge"
 
 const PAGE_SIZE = 50
 const DEGRADED_SYNC_INTERVAL_MS = 15_000
@@ -50,10 +51,6 @@ async function fetchChatRooms() {
     return null
   }
   return (data || []) as ChatRoom[]
-}
-
-function badge(count: number) {
-  return count > 99 ? "99+" : String(count)
 }
 
 export function ChatDock({ viewerId }: { viewerId: string }) {
@@ -431,7 +428,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
                     <span className="block truncate text-xs text-muted-foreground">{room.last_message?.body || "첫 메시지를 보내보세요"}</span>
                   </span>
                   {room.unread_count > 0 && (
-                    <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[18px] text-primary-foreground">{badge(room.unread_count)}</span>
+                    <CountBadge count={room.unread_count} />
                   )}
                 </button>
               </li>
@@ -477,7 +474,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
                     </span>
                   </span>
                   {lounge.unread_count > 0 && (
-                    <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[18px] text-primary-foreground">{badge(lounge.unread_count)}</span>
+                    <CountBadge count={lounge.unread_count} />
                   )}
                 </button>
               </li>
@@ -617,7 +614,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
             <span className="relative">
               {label}
               {unread > 0 && (
-                <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[18px] text-primary-foreground">{badge(unread)}</span>
+                <CountBadge count={unread} className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2" />
               )}
             </span>
             <span className={cn("absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-foreground transition-opacity", tab === value ? "opacity-100" : "opacity-0")} />
@@ -657,12 +654,11 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       >
         {panelOpen ? <X className="size-5" /> : <MessageCircle className="size-5" />}
         {!panelOpen && totalUnread > 0 && (
-          <span
+          <CountBadge
             key={totalUnread}
-            className="absolute -right-0.5 -top-0.5 min-w-5 animate-in zoom-in-50 rounded-full bg-destructive px-1 text-[11px] font-semibold leading-5 text-white ring-2 ring-background duration-200 ease-app motion-reduce:animate-none"
-          >
-            {badge(totalUnread)}
-          </span>
+            count={totalUnread}
+            className="absolute -right-0.5 -top-0.5 animate-in zoom-in-50 ring-2 ring-background duration-200 ease-app motion-reduce:animate-none"
+          />
         )}
       </Button>
       {dialog}

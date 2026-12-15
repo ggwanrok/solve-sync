@@ -14,10 +14,10 @@ import { ChatDock } from "@/components/chat-dock"
 import { ExtensionConnectionMenu, ExtensionConnectionProvider } from "@/components/extension-browser-connection"
 import { NotificationCenter } from "@/components/notification-center"
 import { UserAvatar } from "@/components/user-avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { StudyNotificationInbox } from "@/lib/study-notification"
+import { CountBadge } from "@/components/count-badge"
 
 export type ShellUser = AccountUser & { pendingFriendRequestCount: number }
 
@@ -55,9 +55,7 @@ function NavLinks({ pendingFriendRequestCount }: { pendingFriendRequestCount: nu
           >
             <NavLabel active={active}>{item.label}</NavLabel>
             {item.href === "/friends" && pendingFriendRequestCount > 0 && (
-              <Badge className="h-5 min-w-5 justify-center rounded-full px-1.5 text-[10px]" aria-label={`받은 친구 요청 ${pendingFriendRequestCount}건`}>
-                {pendingFriendRequestCount > 99 ? "99+" : pendingFriendRequestCount}
-              </Badge>
+              <CountBadge count={pendingFriendRequestCount} aria-label={`받은 친구 요청 ${pendingFriendRequestCount}건`} />
             )}
           </Link>
         )

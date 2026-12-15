@@ -17,6 +17,7 @@ import { confirmLeave } from "@/lib/leave-guard"
 import type { StudyNotification, StudyNotificationInbox, StudyNotificationType } from "@/lib/study-notification"
 import { cn } from "@/lib/utils"
 import { formatMonthDay } from "@/lib/date-format"
+import { CountBadge } from "@/components/count-badge"
 
 const notificationIcon: Record<StudyNotificationType, typeof Bell> = {
   goal_reminder: BellRing,
@@ -117,9 +118,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
       >
         <Bell className="size-5" />
         {unreadCount > 0 && (
-          <span className="absolute right-0.5 top-0.5 flex min-w-4.5 -translate-y-1/4 translate-x-1/4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-semibold leading-4 text-primary-foreground ring-2 ring-background">
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </span>
+          <CountBadge count={unreadCount} className="absolute right-0.5 top-0.5 -translate-y-1/4 translate-x-1/4 ring-2 ring-background" />
         )}
       </DropdownMenuTrigger>
 
