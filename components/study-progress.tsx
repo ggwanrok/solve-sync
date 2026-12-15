@@ -523,6 +523,24 @@ export function StudyProgress({
     )
   }
 
+  // 비멤버에게는 풀이 없이 이름만 남아 옆의 "참가 인원"과 같은 목록이 되므로, 멤버 전용 안내 하나로 대신한다.
+  if (!canViewProgress) {
+    return (
+      <section aria-labelledby="study-progress-heading">
+        <div className="mb-3 flex items-center gap-2">
+          <Clock className="size-4 text-primary" />
+          <h2 id="study-progress-heading" className="font-semibold">멤버별 풀이현황</h2>
+        </div>
+        <Card>
+          <CardContent className="p-5 text-center">
+            <p className="text-sm font-medium">풀이현황은 멤버 전용입니다.</p>
+            <p className="mt-1 text-xs text-muted-foreground">참여하면 멤버별 풀이와 지난 기록을 볼 수 있어요.</p>
+          </CardContent>
+        </Card>
+      </section>
+    )
+  }
+
   return (
     <Tabs defaultValue="current" onValueChange={(value) => {
       if (value === "history" && !historyLoaded && !loadingHistory) void loadHistoryPage(1, historyOrder)
