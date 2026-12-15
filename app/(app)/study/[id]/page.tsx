@@ -1,4 +1,6 @@
-import { ArrowLeft, Crown, Users } from "lucide-react"
+import type { Metadata } from "next"
+import { cache } from "react"
+import { ArrowLeft, Crown } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { StudyLounge, type LoungeProfile } from "@/components/study-lounge"
@@ -10,17 +12,29 @@ import { StudyRoomSettingsDialog } from "@/components/study-room-settings-dialog
 import { StudyRoomMembers, type StudyMemberFriendStatus } from "@/components/study-room-members"
 import { StudyNotificationToggle } from "@/components/study-notification-toggle"
 import { StudyDailyChampionBanner } from "@/components/study-daily-champion"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { HeroPanel, HeroStat, HeroUnit } from "@/components/hero-panel"
 import { getViewer } from "@/lib/server/viewer"
 import type { StudyDailyChampion, StudyRoomDetailData } from "@/lib/study-room-data"
 import { studyDifficultyLabel } from "@/lib/problem-platform"
 
+// 탭 제목(방 이름)과 화면이 같은 방 정보를 한 번만 받는다.
+const getRoomDetail = cache(async (id: string) => {
+  const { supabase } = await getViewer()
+  return supabase.rpc("study_room_detail", { target_study: id })
+})
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { data } = await getRoomDetail((await params).id)
+  const name = (data as unknown as StudyRoomDetailData | null)?.room?.name
+  return { title: name ? `${name} | SolveSync` : "스터디룸 | SolveSync" }
+}
+
 export default async function StudyDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const { supabase, user } = await getViewer()
-  const { data, error } = await supabase.rpc("study_room_detail", { target_study: id })
+  const { data, error } = await getRoomDetail(id)
   if (error) throw new Error(`스터디룸 정보를 불러오지 못했어요: ${error.message}`)
   const detail = data as unknown as StudyRoomDetailData
   const room = detail?.room
@@ -109,6 +123,8 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
     solvedCount: progressByUser.get(member.userId) || 0,
   }))
   const currentUserNotificationsEnabled = user ? notificationSettings.get(user.id)?.enabled || false : false
+  const myProgress = user ? progressByUser.get(user.id) || 0 : 0
+  const achievedMembers = currentProgressMembers.filter((member) => member.solvedCount >= room.goalCount).length
 
   if (!canView) {
     return (
@@ -135,7 +151,25 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
           <StudyRoomMembershipActions studyId={id} isOwner={room.ownerId === user?.id} isMember={isMember} />
         </div>
       </div>
-      <Card className="py-0"><CardContent className="p-5 sm:p-6"><div className="flex flex-col gap-5 lg:flex-row lg:items-center"><div className="min-w-0 lg:max-w-[42%]"><div className="flex items-center gap-2"><h1 className="truncate text-2xl font-semibold tracking-[-0.035em]">{room.name}</h1>{room.ownerId === user?.id && <Badge variant="secondary" className="gap-1"><Crown className="size-3" />방장</Badge>}</div><p className="mt-2 text-sm leading-6 text-muted-foreground">{room.description}</p><div className="mt-4 flex flex-wrap gap-2 text-sm"><span className="rounded-xl bg-muted px-3 py-1.5 font-semibold text-foreground">{room.goalPeriod === "daily" ? "매일" : "매주"} {room.goalCount}문제</span><span className="rounded-xl bg-muted px-3 py-1.5 font-semibold">{studyDifficultyLabel(room.minDifficulty)}</span><span className="flex items-center gap-1.5 px-1 text-muted-foreground"><Users className="size-4" />{detail.members.length}명</span></div></div><StudyDailyChampionBanner champions={dailyChampions} className="w-full lg:ml-6 lg:w-80" /><div className="flex shrink-0 flex-col items-start gap-2 lg:ml-auto lg:items-end">{isMember && <StudyNotificationToggle studyId={id} initialEnabled={currentUserNotificationsEnabled} />}{!isMember && <JoinStudyRoomButton studyId={id} />}</div></div></CardContent></Card>
+      <HeroPanel
+        titleId="study-room-title"
+        title={room.name}
+        large
+        subtitle={<>{room.ownerId === user?.id && <span className="mr-2 inline-flex items-center gap-1 rounded-md bg-white/15 px-1.5 py-0.5 align-[1px] text-xs font-medium text-hero-foreground"><Crown className="size-3" />방장</span>}{room.description}</>}
+        action={isMember ? <StudyNotificationToggle studyId={id} initialEnabled={currentUserNotificationsEnabled} /> : <JoinStudyRoomButton studyId={id} />}
+        aside={dailyChampions.length > 0 && <StudyDailyChampionBanner champions={dailyChampions} className="w-full lg:w-80" />}
+      >
+        <HeroStat label={`${room.goalPeriod === "daily" ? "매일" : "매주"} 목표`}>{room.goalCount}<HeroUnit>문제</HeroUnit></HeroStat>
+        {isMember ? (
+          <>
+            <HeroStat label={`${room.goalPeriod === "daily" ? "오늘" : "이번 주"} 내 진행`}>{myProgress}<HeroUnit>/ {room.goalCount}문제</HeroUnit></HeroStat>
+            <HeroStat label="목표 채운 멤버">{achievedMembers}<HeroUnit>/ {detail.members.length}명</HeroUnit></HeroStat>
+          </>
+        ) : (
+          <HeroStat label="멤버">{detail.members.length}<HeroUnit>명</HeroUnit></HeroStat>
+        )}
+        <HeroStat label="난이도"><span className="text-xl font-semibold tracking-normal">{studyDifficultyLabel(room.minDifficulty)}</span></HeroStat>
+      </HeroPanel>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2"><StudyProgress studyId={id} goalPeriod={room.goalPeriod} goalCount={room.goalCount} currentMembers={currentProgressMembers} currentPeriod={detail.currentPeriod} canViewProgress={isMember} /></div>
         <div className="flex flex-col gap-6">

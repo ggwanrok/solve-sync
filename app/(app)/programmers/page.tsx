@@ -43,7 +43,7 @@ const installSteps = [
   {
     icon: Pin,
     title: "SolveSync 고정하기",
-    description: "설치가 끝나면 Chrome 오른쪽 위 퍼즐 아이콘을 누르고 SolveSync 옆 고정 아이콘을 선택하세요.",
+    description: "설치가 끝나면 Chrome 오른쪽 위 퍼즐 아이콘을 누르고 SolveSync 옆 고정 아이콘을 선택해 주세요.",
   },
 ]
 
@@ -123,7 +123,7 @@ export default function ProgrammersGuidePage() {
             </Button>
           </div>
           <div className="mt-5 rounded-xl bg-muted/45 p-3">
-            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">등록된 기기에는 다른 브라우저에서 연결한 기기도 포함돼요. 지금 사용하는 브라우저의 연결 상태는 아래에서 확인하세요.</p>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">등록된 기기에는 다른 브라우저에서 연결한 기기도 포함돼요. 지금 사용하는 브라우저의 연결 상태는 아래에서 확인해 주세요.</p>
             <ExtensionBrowserStatusPanel />
           </div>
         </div>
@@ -138,7 +138,7 @@ export default function ProgrammersGuidePage() {
           <StepList steps={installSteps} />
           <div className="flex items-start gap-3 rounded-xl bg-accent/45 p-4 text-xs leading-relaxed">
             <CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <p><strong className="font-medium">이미 설치되어 있다면 다시 설치할 필요가 없어요.</strong> Chrome 도구 모음에서 SolveSync를 열고 아래 계정 연결 단계부터 진행하세요.</p>
+            <p><strong className="font-medium">이미 설치되어 있다면 다시 설치할 필요가 없어요.</strong> Chrome 도구 모음에서 SolveSync를 열고 아래 계정 연결 단계부터 진행해 주세요.</p>
           </div>
         </CardContent>
       </Card>
@@ -152,7 +152,7 @@ export default function ProgrammersGuidePage() {
           <StepList steps={connectSteps} />
           <div className="flex items-start gap-3 rounded-xl bg-muted/60 p-4 text-xs leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <p>기기마다 별도의 연결 키가 발급되며 Google 비밀번호는 확장 프로그램에 전달되지 않아요. 여러 PC를 사용한다면 각 PC에서 이 과정을 한 번씩 진행하세요.</p>
+            <p>기기마다 별도의 연결 키가 발급되며 Google 비밀번호는 확장 프로그램에 전달되지 않아요. 여러 PC를 사용한다면 각 PC에서 이 과정을 한 번씩 진행해 주세요.</p>
           </div>
         </CardContent>
       </Card>
@@ -165,7 +165,7 @@ export default function ProgrammersGuidePage() {
         <CardContent>
           <ol className="space-y-3">
             <li className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">1</span><p className="text-sm leading-relaxed">Chrome에서 프로그래머스나 백준에 로그인하고 문제를 하나 제출해 <strong className="font-medium">정답</strong> 판정을 받으세요.</p></li>
-            <li className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">2</span><p className="text-sm leading-relaxed">SolveSync 확장 프로그램을 열어 <strong className="font-medium">동기화 대기 0건</strong>과 마지막 동기화 시각을 확인하세요.</p></li>
+            <li className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">2</span><p className="text-sm leading-relaxed">SolveSync 확장 프로그램을 열어 <strong className="font-medium">동기화 대기 0건</strong>과 마지막 동기화 시각을 확인해 주세요.</p></li>
             <li className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">3</span><p className="text-sm leading-relaxed">SolveSync 대시보드를 새로고침하면 최근 풀이와 잔디에 기록이 반영돼요.</p></li>
           </ol>
           <Button render={<Link href="/" />} nativeButton={false} variant="outline" className="mt-5">

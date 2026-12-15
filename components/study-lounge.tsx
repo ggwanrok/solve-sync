@@ -507,7 +507,6 @@ export function StudyLounge({
             </div>
           ) : comments.length === 0 ? (
             <div className="flex h-full shrink-0 flex-col items-center justify-center text-center">
-              <MessageSquare className="mb-2 size-7 text-muted-foreground/50" />
               <p className="text-sm font-medium">첫 메시지를 남겨보세요</p>
               <p className="mt-1 text-xs text-muted-foreground">스터디원들과 목표와 진행 상황을 나눌 수 있어요.</p>
             </div>

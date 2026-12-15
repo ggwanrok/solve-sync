@@ -1,9 +1,13 @@
+import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { DashboardRankings } from "@/components/dashboard-ranking"
 import { DashboardSolvesCard } from "@/components/dashboard-solves"
 import { GettingStartedGuide } from "@/components/getting-started-guide"
 import { getDashboardRanking, getDashboardSolves, getDashboardSummary } from "@/lib/server/dashboard"
 import { getViewer, getViewerContributions, getViewerExtensions, getViewerProfile } from "@/lib/server/viewer"
+
+// 브라우저 탭에서 화면을 구분할 수 있게 화면마다 제목을 단다.
+export const metadata: Metadata = { title: "대시보드 | SolveSync" }
 
 export default async function DashboardPage() {
   const { supabase, user } = await getViewer()

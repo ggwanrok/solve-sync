@@ -8,6 +8,7 @@ import { FriendRequestForm } from "@/components/friend-request-form"
 import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { addCalendarDays, dayKey } from "@/lib/calendar"
 import { getViewer } from "@/lib/server/viewer"
@@ -24,13 +25,29 @@ type FriendContributionEvent = {
   problem_id: string
 }
 
-// 첫 판: 친구 수, 오늘 푼 친구, 친구들 최근 7일 풀이, 받은 요청, 그리고 친구들 잔디를 합친 16주.
+export const metadata: Metadata = { title: "친구 | SolveSync" }
+
+// 연속 기록은 대시보드와 같이 어제까지 풀었으면 살아 있다.
+// ponytail: 잔디가 최근 16주(112일)라 그보다 긴 연속 기록은 112일로 보인다. 필요하면 DB에서 세기.
+function currentStreak(days: ContributionDay[]) {
+  let index = days.length - 1
+  if (!days[index]?.problems.length) index -= 1
+  let streak = 0
+  while (index >= 0 && days[index].problems.length) {
+    streak += 1
+    index -= 1
+  }
+  return streak
+}
+
+// 첫 판: 친구 수, 오늘 푼 친구, 최근 7일 친구 풀이, 친구 중 가장 긴 연속 기록, 그리고 친구들 잔디를 합친 16주.
+// 받은 요청 수는 위 메뉴와 아래 받은 요청 카드에 이미 있어 여기 두지 않는다.
 // 잔디를 받지 못했으면(groupContributions null) 풀이 숫자와 잔디는 비운다.
-function FriendsHero({ friendCount, solvedTodayCount, weekProblemCount, receivedCount, groupContributions }: {
+function FriendsHero({ friendCount, solvedTodayCount, weekProblemCount, longestStreak, groupContributions }: {
   friendCount: number
   solvedTodayCount: number
   weekProblemCount: number
-  receivedCount: number
+  longestStreak: number
   groupContributions: ContributionDay[] | null
 }) {
   const title = !friendCount
@@ -45,8 +62,8 @@ function FriendsHero({ friendCount, solvedTodayCount, weekProblemCount, received
     <HeroPanel titleId="friends-hero-title" title={title} aside={friendCount > 0 && groupContributions && <HeroGrass data={groupContributions} />}>
       <HeroStat label="친구">{friendCount}<HeroUnit>명</HeroUnit></HeroStat>
       <HeroStat label="오늘 푼 친구">{groupContributions ? <>{solvedTodayCount}<HeroUnit>명</HeroUnit></> : "—"}</HeroStat>
-      <HeroStat label="친구들 최근 7일">{groupContributions ? <>{weekProblemCount}<HeroUnit>문제</HeroUnit></> : "—"}</HeroStat>
-      <HeroStat label="받은 요청">{receivedCount}<HeroUnit>건</HeroUnit></HeroStat>
+      <HeroStat label="최근 7일 친구 풀이">{groupContributions ? <>{weekProblemCount}<HeroUnit>문제</HeroUnit></> : "—"}</HeroStat>
+      <HeroStat label="친구 최장 스트릭">{groupContributions ? <>{longestStreak}<HeroUnit>일</HeroUnit></> : "—"}</HeroStat>
     </HeroPanel>
   )
 }
@@ -131,7 +148,7 @@ export default async function FriendsPage() {
         friendCount={friends.length}
         solvedTodayCount={solvedTodayCount}
         weekProblemCount={weekProblemCount}
-        receivedCount={receivedRequests.length}
+        longestStreak={Math.max(0, ...friendDays.map(currentStreak))}
         groupContributions={groupContributions}
       />
       <FriendRequestForm />

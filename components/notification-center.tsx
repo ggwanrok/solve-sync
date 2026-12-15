@@ -140,8 +140,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
 
         {items.length === 0 ? (
           <div className="px-6 py-10 text-center">
-            <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground"><Bell className="size-5" /></span>
-            <p className="mt-3 text-sm font-medium">아직 쌓인 알림이 없어요</p>
+            <p className="text-sm font-medium">아직 쌓인 알림이 없어요</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">스터디 목표와 멤버 소식을 여기에 모아드릴게요.</p>
           </div>
         ) : (

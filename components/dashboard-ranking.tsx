@@ -3,7 +3,7 @@
 import { MetaList } from "@/components/meta-list"
 import { useState, type ReactNode } from "react"
 import { motion } from "motion/react"
-import { LoaderCircle, Trophy } from "lucide-react"
+import { LoaderCircle } from "lucide-react"
 import { loadDashboardRanking } from "@/app/dashboard-actions"
 import { DashboardPagination } from "@/components/dashboard-pagination"
 import { AnimatedNumber } from "@/components/animated-number"
@@ -16,10 +16,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { ContributionDay } from "@/components/contribution-graph"
 import { HeroGrass, HeroPanel, HeroStat, HeroUnit } from "@/components/hero-panel"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import { DURATION, EASE, usePageTurn } from "@/lib/motion"
-import { DASHBOARD_RANKING_LABELS, dashboardRankingType, isPodiumRank, type DashboardRankingType, type DashboardRankingPage, type DashboardResult, type ViewerRanking } from "@/lib/dashboard"
+import { DASHBOARD_RANKING_LABELS, isPodiumRank, type DashboardRankingType, type DashboardRankingPage, type DashboardResult, type ViewerRanking } from "@/lib/dashboard"
 import { useActionTransition } from "@/lib/use-pending-action"
 
 const levelColor = [
@@ -91,17 +90,44 @@ function DashboardHero({ name, contributions, ranking, summary, rankingType }: {
   )
 }
 
+const NO_LEVELS: ViewerRanking["levelSolved"] = [0, 0, 0, 0, 0, 0]
+
 // 단계별 풀이를 한 줄 막대로. 알고리즘은 백준 풀이도 환산 Lv 칸에 들어가므로 칸마다 백준 티어 범위를 함께 적는다.
-function LevelBreakdown({ ranking, rankingType }: { ranking: ViewerRanking; rankingType: DashboardRankingType }) {
-  const counts = ranking.levelSolved
+// 머리의 알고리즘/SQL 전환은 이 판만이 아니라 위 첫 판의 순위·점수와 아래 랭킹까지 함께 바꾼다.
+function LevelBreakdown({ ranking, rankingType, pending, onTypeChange }: {
+  ranking: ViewerRanking | null
+  rankingType: DashboardRankingType
+  pending: boolean
+  onTypeChange: (rankingType: DashboardRankingType) => void
+}) {
+  const counts = ranking?.levelSolved ?? NO_LEVELS
   const total = counts.reduce((sum, count) => sum + count, 0)
   const showTierRange = rankingType === "algorithm"
 
   return (
     <section aria-labelledby="level-breakdown-title" className="panel p-5">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="level-breakdown-title" className="text-sm font-semibold">{DASHBOARD_RANKING_LABELS[rankingType]} 단계별 풀이</h2>
-        <p className="text-xs text-muted-foreground"><MetaList items={[ranking.unknownSolved > 0 && `난이도 미확인 ${ranking.unknownSolved}문제`, `총 ${formatScore(total)}문제`]} /></p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id="level-breakdown-title" className="text-sm font-semibold">{DASHBOARD_RANKING_LABELS[rankingType]} 단계별 풀이</h2>
+          <p className="text-xs text-muted-foreground"><MetaList items={[!!ranking?.unknownSolved && `난이도 미확인 ${ranking.unknownSolved}문제`, `총 ${formatScore(total)}문제`]} /></p>
+        </div>
+        <div role="group" aria-label="랭킹 유형" className="flex gap-1">
+          {(["algorithm", "sql"] as const).map((type) => (
+            <button
+              key={type}
+              type="button"
+              aria-pressed={type === rankingType}
+              disabled={pending && type !== rankingType}
+              onClick={() => onTypeChange(type)}
+              className={cn(
+                "h-8 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                type === rankingType ? "bg-primary/10 text-primary dark:bg-primary/15" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {DASHBOARD_RANKING_LABELS[type]}
+            </button>
+          ))}
+        </div>
       </div>
       <div aria-hidden="true" className="mt-4 flex h-2.5 gap-[3px]">
         {total
@@ -159,7 +185,14 @@ export function DashboardRankings({ initialResult, viewerId, viewerName, contrib
   return (
     <>
       <DashboardHero name={viewerName} contributions={contributions} ranking={data?.viewer ?? null} summary={summary} rankingType={rankingType} />
-      {data?.viewer && <LevelBreakdown ranking={data.viewer} rankingType={rankingType} />}
+      {data && (
+        <LevelBreakdown
+          ranking={data.viewer}
+          rankingType={rankingType}
+          pending={pending}
+          onTypeChange={(nextType) => { if (!pending && nextType !== rankingType) loadPage(1, nextType) }}
+        />
+      )}
       <div className="grid gap-6 lg:grid-cols-2">
         <LeaderboardCard data={data} error={error} pending={pending} rankingType={rankingType} viewerId={viewerId} friendIds={friendIds} loadPage={loadPage} />
         {children}
@@ -184,19 +217,10 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, friendId
   return (
     <Card className="h-full min-w-0" aria-busy={pending}>
       <CardHeader>
-        <CardTitle>랭킹</CardTitle>
+        <CardTitle>{DASHBOARD_RANKING_LABELS[rankingType]} 랭킹</CardTitle>
         {pending && <CardAction><LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label="랭킹 불러오는 중" /></CardAction>}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
-        <Tabs value={rankingType} onValueChange={(value) => {
-          const nextType = dashboardRankingType(value)
-          if (!pending && nextType !== rankingType) loadPage(1, nextType)
-        }}>
-          <TabsList aria-label="랭킹 유형" className="mb-3 w-full">
-            <TabsTrigger value="algorithm" disabled={pending && rankingType !== "algorithm"}>알고리즘</TabsTrigger>
-            <TabsTrigger value="sql" disabled={pending && rankingType !== "sql"}>SQL</TabsTrigger>
-          </TabsList>
-          <TabsContent value={rankingType}>
             {/* 한 페이지 10명 높이를 항상 확보해 마지막 페이지에서도 카드 높이가 줄지 않게 한다. 행 3.5rem + 간격 0.25rem */}
             {/* 바깥은 다시 받는 동안 흐림, 안쪽은 페이지가 바뀔 때만 다시 그려 넘긴 방향에서 들어온다. */}
             <div className={cn(pending && "list-stale")}>
@@ -241,7 +265,6 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, friendId
                   )
                 }) : data ? (
                   <div className="flex min-h-64 flex-col items-center justify-center rounded-xl bg-muted/45 px-6 text-center">
-                    <Trophy className="mb-3 size-8 text-muted-foreground/55" />
                     <p className="text-sm font-medium">아직 집계된 랭킹이 없어요.</p>
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">첫 풀이가 기록되면 랭킹이 시작돼요.</p>
                   </div>
@@ -251,8 +274,6 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, friendId
             {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
             {!data && <Button type="button" variant="outline" className="mt-3 self-center" disabled={pending} aria-busy={pending} onClick={() => loadPage(1)}>다시 시도</Button>}
             {data && <DashboardPagination page={data.page} totalCount={data.totalCount} pending={pending} label={`${DASHBOARD_RANKING_LABELS[rankingType]} 랭킹`} onPageChange={loadPage} />}
-          </TabsContent>
-        </Tabs>
       </CardContent>
     </Card>
   )

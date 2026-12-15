@@ -12,7 +12,8 @@ export function JoinStudyRoomButton({ studyId }: { studyId: string }) {
   const router = useRouter()
 
   return (
-    <Button type="button" className="gap-2" disabled={pending} aria-busy={pending} onClick={() => runAction(async () => {
+    // 코발트 첫 판 위에 놓이므로 흰 바탕에 코발트 글자로 뒤집는다.
+    <Button type="button" className="gap-2 bg-white text-hero [--busy-ink:var(--hero)] hover:bg-white/90" disabled={pending} aria-busy={pending} onClick={() => runAction(async () => {
         try {
           const result = await joinStudyRoom(studyId)
           if (!result.ok) {

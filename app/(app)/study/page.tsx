@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Search, Users } from "lucide-react"
+import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 import Link from "next/link"
 import { CreateStudyDialog } from "@/components/create-study-dialog"
 import { StudyDifficultySelect } from "@/components/study-difficulty-select"
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { DIFFICULTY_LEVELS } from "@/lib/difficulty"
 import { parseStudyDirectoryView, parseStudyMinDifficulty, studyDirectoryHref } from "@/lib/study-directory-view"
+import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { HeroPanel, HeroStat, HeroUnit } from "@/components/hero-panel"
 import { StudyHeroRooms, type JoinedRoomProgress } from "@/components/study-hero-rooms"
@@ -31,6 +32,8 @@ type StudyRoomDirectory = {
 type MembershipOrderRow = { study_id: string; sort_order: number | null; joined_at: string }
 
 const PAGE_SIZE = 12
+
+export const metadata: Metadata = { title: "스터디룸 | SolveSync" }
 
 // 첫 판: 참여 중인 방마다 이번 주기(오늘 또는 이번 주)에 내가 채운 문제 수. 방 상세와 같은 함수로 센다.
 // 순서는 참여 중인 스터디룸 목록과 같다(내가 정한 순서). 진행도를 못 받은 방은 null로 둔다.
@@ -79,7 +82,7 @@ function StudyHero({ rooms, todaySolved }: { rooms: JoinedRoomProgress[]; todayS
     >
       <HeroStat label="참여 중">{rooms.length}<HeroUnit>곳</HeroUnit></HeroStat>
       <HeroStat label="목표 채운 곳">{achieved}<HeroUnit>곳</HeroUnit></HeroStat>
-      <HeroStat label="내가 방장">{rooms.filter((room) => room.isOwner).length}<HeroUnit>곳</HeroUnit></HeroStat>
+      <HeroStat label="방장인 곳">{rooms.filter((room) => room.isOwner).length}<HeroUnit>곳</HeroUnit></HeroStat>
       <HeroStat label="오늘 푼 문제">{todaySolved}<HeroUnit>문제</HeroUnit></HeroStat>
     </HeroPanel>
   )
@@ -194,7 +197,6 @@ export default async function StudyListPage({
 
       {studyRooms.length === 0 && (
         <div className="empty-state">
-          {hasSearchFilters ? <Search className="mx-auto mb-3 size-8 text-muted-foreground/50" /> : <Users className="mx-auto mb-3 size-8 text-muted-foreground/50" />}
           {/* 다음 행동(모두 둘러보기, 스터디룸 만들기, 필터 초기화)은 바로 위 도구 막대에 있으므로 버튼을 겹쳐 두지 않고 가리키기만 한다. */}
           <p className="text-sm font-medium">
             {hasSearchFilters

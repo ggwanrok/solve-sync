@@ -186,7 +186,6 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
           {!problems.length ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
-                <div className="flex size-14 items-center justify-center rounded-2xl bg-muted"><NotebookPen className="size-7 text-muted-foreground" /></div>
                 <div><p className="font-semibold">아직 기록된 풀이가 없어요</p><p className="mt-1 text-sm text-muted-foreground">확장 프로그램을 연결하고 프로그래머스나 백준에서 문제를 맞히면 여기서 바로 메모할 수 있어요.</p></div>
                 <Button render={<Link href="/programmers" />} nativeButton={false}>연동 방법 보기</Button>
               </CardContent>
@@ -196,7 +195,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
               <Card className={cn("min-w-0 md:sticky md:top-21", mobileEditorOpen && "hidden md:flex")}>
                 <CardHeader className="border-b">
                   <CardTitle>풀이한 문제</CardTitle>
-                  <CardDescription>메모할 문제를 선택하세요.</CardDescription>
+                  <CardDescription>메모할 문제를 골라 주세요.</CardDescription>
                   <div className="relative mt-2">
                     <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="문제명, 알고리즘 검색" placeholder="문제명, 알고리즘 검색" className="pl-8" />

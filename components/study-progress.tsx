@@ -592,7 +592,6 @@ export function StudyProgress({
           ) : historyPeriods.length === 0 ? (
             <Card>
               <CardContent className="flex min-h-48 flex-col items-center justify-center p-6 text-center">
-                <History className="mb-3 size-7 text-muted-foreground/50" />
                 <p className="text-sm font-medium">아직 지난 기록이 없어요</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {goalPeriod === "daily" ? "하루가 끝나면 일별 기록이 쌓여요." : "이번 주가 끝나면 주차별 기록이 쌓여요."}

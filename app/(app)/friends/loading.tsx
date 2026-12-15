@@ -4,7 +4,7 @@ import { PageSkeleton, SkeletonBlock, SkeletonCard } from "@/components/page-ske
 export default function FriendsLoading() {
   return (
     <PageSkeleton>
-      <SkeletonBlock className="h-56 lg:h-48" />
+      <SkeletonBlock className="h-[23rem] bg-hero lg:h-[12.5rem]" />
       <div className="flex gap-2">
         <SkeletonBlock className="h-11 flex-1" />
         <SkeletonBlock className="h-10 w-28" />
