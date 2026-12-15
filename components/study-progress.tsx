@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { UserAvatar } from "@/components/user-avatar"
+import { usePageTurn } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { problemTypeFromLanguage, type ProblemType } from "@/lib/problem-type"
 import type { StudyHistoryPageData, StudyPeriodProblemRow } from "@/lib/study-room-data"
@@ -371,6 +372,7 @@ export function StudyProgress({
   const [problemsByKey, setProblemsByKey] = useState<Record<string, StudyProgressProblem[]>>({})
   const [loadingProblemKeys, setLoadingProblemKeys] = useState<Record<string, boolean>>({})
   const [failedProblemKeys, setFailedProblemKeys] = useState<Record<string, boolean>>({})
+  const historyPageTurn = usePageTurn("study-history", historyPage)
   const currentProgressSignature = currentMembers.map((member) => `${member.userId}:${member.solvedCount}`).join("|")
 
   async function loadHistoryPage(page: number, order: HistoryOrder) {
@@ -589,7 +591,8 @@ export function StudyProgress({
               </SelectContent>
             </Select>
           </div>
-          {loadingHistory ? (
+          {/* 로딩 카드는 처음 한 번만. 이후 페이지를 넘기는 동안은 목록을 흐리게 두어 높이가 접혔다 펴지지 않게 한다. */}
+          {loadingHistory && !historyLoaded ? (
             <Card><CardContent className="flex min-h-48 items-center justify-center gap-2 p-6 text-sm text-muted-foreground"><LoaderCircle className="size-5 animate-spin" />지난 기록을 불러오는 중...</CardContent></Card>
           ) : !historyLoaded ? (
             <Card>
@@ -610,6 +613,8 @@ export function StudyProgress({
             </Card>
           ) : (
             <div className="flex flex-col gap-3">
+              <div className={cn(loadingHistory && "list-stale")}>
+              <div key={`${historyOrder}-${historyPage}`} className={cn("flex flex-col gap-3", historyPageTurn)}>
               {historyPeriods.map((period) => (
                 <HistoryCard
                   key={period.periodStart}
@@ -625,6 +630,8 @@ export function StudyProgress({
                   onToggleMember={toggleHistoryMember}
                 />
               ))}
+              </div>
+              </div>
               {historyTotalPages > 1 && (
                 <div className="flex items-center justify-center gap-3 pt-2">
                   <Button type="button" variant="outline" size="sm" disabled={historyPage <= 1 || loadingHistory} onClick={() => void loadHistoryPage(historyPage - 1, historyOrder)}><ChevronLeft className="size-4" />이전</Button>
