@@ -1,15 +1,16 @@
 "use client"
 
-import { Check } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { Suspense } from "react"
 import { usePendingAction } from "@/lib/use-pending-action"
 import { toast } from "sonner"
+import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import { Logo } from "@/components/logo"
+import { MetaList } from "@/components/meta-list"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { PLATFORM_LABELS, type ProblemPlatform } from "@/lib/problem-platform"
 import { createClient } from "@/utils/supabase/client"
 
 function GoogleIcon({ className }: { className?: string }) {
@@ -23,10 +24,11 @@ function GoogleIcon({ className }: { className?: string }) {
   )
 }
 
-const benefits = [
-  "크롬 익스텐션으로 풀이 데이터 자동 수집",
-  "잔디 그래프로 한눈에 보는 성장 기록",
-  "친구들과 스터디룸에서 함께 목표 달성",
+// 실제 풀이 기록 줄과 같은 모양의 예시. 처음 온 사람이 무엇이 쌓이는지 바로 보게 한다.
+const sampleSolves: { title: string; platform: ProblemPlatform; difficulty: number | null; tier: number | null; type: string; language: string }[] = [
+  { title: "두 큐 합 같게 만들기", platform: "programmers", difficulty: 2, tier: null, type: "알고리즘", language: "Python" },
+  { title: "정수 삼각형", platform: "boj", difficulty: null, tier: 10, type: "알고리즘", language: "C++" },
+  { title: "조건에 맞는 도서 리스트 출력하기", platform: "programmers", difficulty: 1, tier: null, type: "SQL", language: "MySQL" },
 ]
 
 // /auth/callback이 실패하면 ?error=로 돌려보낸다. 이유를 버튼 아래 잡아 둔 자리에 보인다.
@@ -59,50 +61,37 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      {/* Brand panel */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden border-r border-border bg-muted/60 p-12 lg:flex">
+      {/* 하는 일을 그대로 말하고, 실제 풀이 기록 모양의 예시를 보여 준다. 휴대폰에서는 숨긴다. */}
+      <div className="relative hidden w-1/2 flex-col gap-14 overflow-hidden border-r border-border bg-muted/60 p-12 lg:flex">
         <Logo />
-
-        <div className="max-w-md">
-          <h1 className="text-balance text-[2.75rem] font-semibold leading-[1.18] tracking-[-0.045em] xl:text-5xl">
-            꾸준함이 실력이 되는
-            <br />
-            알고리즘 스터디 플랫폼
-          </h1>
-          <p className="mt-4 text-pretty text-muted-foreground leading-relaxed">
-            프로그래머스와 백준 풀이 기록을 자동으로 모으고, 친구들과 함께 목표를 채워요.
-          </p>
-          <ul className="mt-8 flex flex-col gap-3">
-            {benefits.map((b) => (
-              <li key={b} className="flex items-center gap-3">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground">
-                  <Check className="size-3" />
-                </span>
-                <span className="text-sm text-muted-foreground">{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Mini contribution grid decoration */}
-        <div className="flex gap-1.5">
-          {Array.from({ length: 7 }).map((_, col) => (
-            <div key={col} className="flex flex-col gap-1.5">
-              {Array.from({ length: 5 }).map((_, row) => (
-                <div
-                  key={row}
-                  className={cn(
-                    "size-3 rounded-[3px]",
-                    (col * 5 + row) % 3 === 0
-                      ? "bg-grass-3"
-                      : (col + row) % 4 === 0
-                        ? "bg-grass-1"
-                        : "bg-grass-0",
-                  )}
-                />
-              ))}
+        <div className="my-auto flex max-w-md flex-col gap-10">
+          <div>
+            <h1 className="text-balance text-[2.5rem] font-semibold leading-[1.2] tracking-[-0.04em] xl:text-[2.75rem]">
+              프로그래머스와 백준에서
+              <br />
+              맞은 문제가 저절로 쌓여요
+            </h1>
+            <p className="mt-4 text-pretty break-keep leading-relaxed text-muted-foreground">
+              확장 프로그램이 정답 제출을 모으고, 친구와 스터디룸에서 매일 목표를 같이 채워요.
+            </p>
+          </div>
+          <section aria-label="풀이 기록 예시" className="rounded-2xl bg-card p-5 shadow-raised">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold">풀이 기록</p>
+              <span className="text-xs text-muted-foreground">예시 화면</span>
             </div>
-          ))}
+            <ul className="mt-3 flex flex-col gap-3">
+              {sampleSolves.map((solve) => (
+                <li key={solve.title}>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <p className="min-w-0 flex-1 truncate text-sm font-medium">{solve.title}</p>
+                    <ProblemDifficultyBadge difficulty={solve.difficulty} platform={solve.platform} tier={solve.tier} />
+                  </div>
+                  <p className="text-xs text-muted-foreground"><MetaList items={[PLATFORM_LABELS[solve.platform], solve.type, solve.language]} /></p>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
 
@@ -120,10 +109,8 @@ export default function LoginPage() {
         <div className="flex flex-1 items-center justify-center px-6 pb-12">
           <div className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-raised ring-1 ring-foreground/[0.05] sm:p-8 lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0">
             <div className="mb-8 text-center">
-              <h2 className="text-2xl font-semibold tracking-[-0.035em]">함께 성장할 준비가 되셨나요?</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Google로 시작하고, 스터디 멤버들과 목표를 달성해보세요.
-              </p>
+              <h2 className="text-2xl font-semibold tracking-[-0.035em]">Google 계정으로 시작해요</h2>
+              <p className="mt-2 text-sm text-muted-foreground">처음이면 아이디만 정하면 바로 쓸 수 있어요.</p>
             </div>
 
             <div className="flex flex-col gap-3">
