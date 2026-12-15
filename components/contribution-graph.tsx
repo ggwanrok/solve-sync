@@ -14,6 +14,8 @@ export type ContributionDay = {
   date: string
   problems: Array<{ title: string; language: string | null; difficulty: number | null; platform?: ProblemPlatform; tier?: number | null }>
   isFuture?: boolean
+  /** 칸 진하기(0~6)를 직접 정할 때. 없으면 푼 문제 난이도로 센다. */
+  level?: number
 }
 
 function calendarDate(date: string) {
@@ -90,7 +92,7 @@ export function ContributionGraph({ data, compact = false, labels = !compact }: 
                       />
                     )
                   }
-                  const level = contributionIntensity(day.problems.map((problem) => problem.difficulty))
+                  const level = day.level ?? contributionIntensity(day.problems.map((problem) => problem.difficulty))
                   return <Tooltip key={day.date}>
                     <TooltipTrigger
                       render={

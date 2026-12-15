@@ -1,9 +1,10 @@
 import { PageSkeleton, SkeletonBlock, SkeletonCard } from "@/components/page-skeleton"
 
-// 친구 배치: 검색 줄, 그 아래 내 친구(두 칸 폭)와 받은/보낸 요청.
+// 친구 배치: 코발트 첫 판, 검색 줄, 그 아래 내 친구(두 칸 폭)와 받은/보낸 요청.
 export default function FriendsLoading() {
   return (
     <PageSkeleton>
+      <SkeletonBlock className="h-56 lg:h-48" />
       <div className="flex gap-2">
         <SkeletonBlock className="h-11 flex-1" />
         <SkeletonBlock className="h-10 w-28" />

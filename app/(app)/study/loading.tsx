@@ -1,9 +1,10 @@
 import { PageSkeleton, SkeletonBlock, SkeletonCard } from "@/components/page-skeleton"
 
-// 스터디룸 목록 배치: 검색 카드, 보기 전환 줄, 방 카드 격자.
+// 스터디룸 목록 배치: 코발트 첫 판, 검색 카드, 보기 전환 줄, 방 카드 격자.
 export default function StudyDirectoryLoading() {
   return (
     <PageSkeleton>
+      <SkeletonBlock className="h-56 lg:h-48" />
       <SkeletonCard>
         <SkeletonBlock className="h-11 w-full" />
       </SkeletonCard>

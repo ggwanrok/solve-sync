@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input"
 import { DIFFICULTY_LEVELS } from "@/lib/difficulty"
 import { parseStudyDirectoryView, parseStudyMinDifficulty, studyDirectoryHref } from "@/lib/study-directory-view"
 import { redirect } from "next/navigation"
-import { getViewer } from "@/lib/server/viewer"
+import { HeroPanel, HeroStat, HeroUnit } from "@/components/hero-panel"
+import { getViewer, getViewerContributions } from "@/lib/server/viewer"
 
 type StudySearchParams = {
   field?: string
@@ -29,6 +30,81 @@ type StudyRoomDirectory = {
 type MembershipOrderRow = { study_id: string; sort_order: number | null; joined_at: string }
 
 const PAGE_SIZE = 12
+
+type JoinedRoomProgress = { id: string; name: string; period: "daily" | "weekly"; goal: number; solved: number | null; isOwner: boolean }
+
+// 첫 판: 참여 중인 방마다 이번 주기(오늘 또는 이번 주)에 내가 채운 문제 수. 방 상세와 같은 함수로 센다.
+// 순서는 참여 중인 스터디룸 목록과 같다(내가 정한 순서). 진행도를 못 받은 방은 null로 둔다.
+async function loadJoinedRoomProgress(supabase: Awaited<ReturnType<typeof getViewer>>["supabase"], userId: string): Promise<JoinedRoomProgress[] | null> {
+  const { data, error } = await supabase.rpc("study_room_directory", {
+    directory_field: "title",
+    directory_query: "",
+    page_number: 1,
+    page_size: 50,
+    difficulty_levels: [...DIFFICULTY_LEVELS],
+    joined_only: true,
+  })
+  if (error) {
+    console.error("joined study rooms lookup failed", error)
+    return null
+  }
+  const rooms = (data as unknown as StudyRoomDirectory | null)?.rooms || []
+  const progress = await Promise.all(rooms.map((room) => supabase.rpc("study_member_goal_progress", { target_study: room.id })))
+  return rooms.map((room, index) => {
+    const { data: rows, error: progressError } = progress[index]
+    const mine = (rows as Array<{ user_id: string; solved_count: number }> | null)?.find((row) => row.user_id === userId)
+    return {
+      id: room.id,
+      name: room.name,
+      period: room.goal_period,
+      goal: room.goal_count,
+      solved: progressError ? null : Number(mine?.solved_count ?? 0),
+      isOwner: room.owner_id === userId,
+    }
+  })
+}
+
+function StudyHero({ rooms, todaySolved }: { rooms: JoinedRoomProgress[]; todaySolved: number }) {
+  const achieved = rooms.filter((room) => room.solved !== null && room.solved >= room.goal).length
+  const visibleRooms = rooms.slice(0, 3)
+  const title = !rooms.length
+    ? "아직 참여 중인 스터디룸이 없어요"
+    : achieved === rooms.length
+      ? `참여 중인 ${rooms.length}곳의 목표를 모두 채웠어요`
+      : `참여 중인 ${rooms.length}곳 중 ${achieved}곳의 목표를 채웠어요`
+
+  return (
+    <HeroPanel
+      titleId="study-hero-title"
+      title={title}
+      aside={rooms.length > 0 && (
+        <div className="-mx-3 lg:w-80">
+          <ul className="space-y-0.5">
+            {visibleRooms.map((room) => (
+              <li key={room.id}>
+                <Link href={`/study/${room.id}`} className="block rounded-lg px-3 py-1.5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <span className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="truncate font-medium">{room.name}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-hero-foreground/80">{room.period === "daily" ? "오늘" : "이번 주"} {room.solved ?? "—"}/{room.goal}</span>
+                  </span>
+                  <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/15">
+                    <span className="block h-full rounded-full bg-white" style={{ width: `${Math.min((room.solved ?? 0) / room.goal, 1) * 100}%` }} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {rooms.length > visibleRooms.length && <Link href={studyDirectoryHref({ field: "title", query: "", minDifficulty: 0, view: "joined" })} className="mt-1 inline-block rounded-md px-3 py-1 text-xs text-hero-foreground/80 underline-offset-4 hover:text-hero-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">나머지 {rooms.length - visibleRooms.length}곳 보기</Link>}
+        </div>
+      )}
+    >
+      <HeroStat label="참여 중">{rooms.length}<HeroUnit>곳</HeroUnit></HeroStat>
+      <HeroStat label="목표 채운 곳">{achieved}<HeroUnit>곳</HeroUnit></HeroStat>
+      <HeroStat label="내가 방장">{rooms.filter((room) => room.isOwner).length}<HeroUnit>곳</HeroUnit></HeroStat>
+      <HeroStat label="오늘 푼 문제">{todaySolved}<HeroUnit>문제</HeroUnit></HeroStat>
+    </HeroPanel>
+  )
+}
 
 export default async function StudyListPage({
   searchParams,
@@ -54,6 +130,8 @@ export default async function StudyListPage({
   const [
     { data, error },
     { data: membershipOrderData, error: membershipOrderError },
+    joinedRoomProgress,
+    contributions,
   ] = await Promise.all([
     supabase.rpc("study_room_directory", {
       directory_field: field,
@@ -64,6 +142,8 @@ export default async function StudyListPage({
       joined_only: joinedOnly,
     }),
     membershipOrderPromise,
+    loadJoinedRoomProgress(supabase, user.id),
+    getViewerContributions(),
   ])
   if (error) throw new Error(`스터디룸 목록을 불러오지 못했어요: ${error.message}`)
 
@@ -102,6 +182,7 @@ export default async function StudyListPage({
 
   return (
     <div className="page-container">
+      {joinedRoomProgress && <StudyHero rooms={joinedRoomProgress} todaySolved={contributions.at(-1)?.problems.length ?? 0} />}
       <StudyDirectoryForm key={`${field}:${query}:${page}:${minDifficulty}:${view}`} className="panel p-4 sm:p-5">
         <input type="hidden" name="view" value={view} />
         <div className="grid grid-cols-2 items-center gap-3 md:grid-cols-[11rem_9rem_minmax(0,1fr)_auto]">

@@ -12,6 +12,7 @@ import { redirect } from "next/navigation"
 import { addCalendarDays, dayKey } from "@/lib/calendar"
 import { getViewer } from "@/lib/server/viewer"
 import { CountBadge } from "@/components/count-badge"
+import { HeroGrass, HeroPanel, HeroStat, HeroUnit } from "@/components/hero-panel"
 
 type Profile = FriendCardProfile
 type FriendContributionEvent = {
@@ -21,6 +22,33 @@ type FriendContributionEvent = {
   difficulty: number | null
   accepted_at: string
   problem_id: string
+}
+
+// 첫 판: 친구 수, 오늘 푼 친구, 친구들 최근 7일 풀이, 받은 요청, 그리고 친구들 잔디를 합친 16주.
+// 잔디를 받지 못했으면(groupContributions null) 풀이 숫자와 잔디는 비운다.
+function FriendsHero({ friendCount, solvedTodayCount, weekProblemCount, receivedCount, groupContributions }: {
+  friendCount: number
+  solvedTodayCount: number
+  weekProblemCount: number
+  receivedCount: number
+  groupContributions: ContributionDay[] | null
+}) {
+  const title = !friendCount
+    ? "아직 친구가 없어요"
+    : !groupContributions
+      ? `친구 ${friendCount}명과 함께하고 있어요`
+      : solvedTodayCount
+        ? `친구 ${friendCount}명 중 ${solvedTodayCount}명이 오늘 풀었어요`
+        : "오늘은 아직 푼 친구가 없어요"
+
+  return (
+    <HeroPanel titleId="friends-hero-title" title={title} aside={friendCount > 0 && groupContributions && <HeroGrass data={groupContributions} />}>
+      <HeroStat label="친구">{friendCount}<HeroUnit>명</HeroUnit></HeroStat>
+      <HeroStat label="오늘 푼 친구">{groupContributions ? <>{solvedTodayCount}<HeroUnit>명</HeroUnit></> : "—"}</HeroStat>
+      <HeroStat label="친구들 최근 7일">{groupContributions ? <>{weekProblemCount}<HeroUnit>문제</HeroUnit></> : "—"}</HeroStat>
+      <HeroStat label="받은 요청">{receivedCount}<HeroUnit>건</HeroUnit></HeroStat>
+    </HeroPanel>
+  )
 }
 
 export default async function FriendsPage() {
@@ -80,8 +108,32 @@ export default async function FriendsPage() {
     contributionsByFriend.set(friend.id, days)
   })
 
+  // 친구마다 같은 날짜 범위라 칸 순서대로 합친다. 툴팁에서 누가 풀었는지 보이게 제목 앞에 이름을 붙인다.
+  // 난이도로 세면 몇 명만 합쳐도 칸이 금방 가장 진해지므로, 그날 푼 친구 비율로 진하기(1~6)를 정한다.
+  const friendDays = friends.map((friend) => contributionsByFriend.get(friend.id) || [])
+  const groupContributions: ContributionDay[] | null = contributionError ? null : (friendDays[0] || []).map((day, index) => {
+    const solvers = friendDays.filter((days) => days[index].problems.length).length
+    return {
+      date: day.date,
+      level: solvers && Math.max(1, Math.round(solvers / friends.length * 6)),
+      problems: friends.flatMap((friend, friendIndex) => friendDays[friendIndex][index].problems.map((problem) => ({
+        ...problem,
+        title: `${friend.nickname || friend.handle} · ${problem.title}`,
+      }))),
+    }
+  })
+  const solvedTodayCount = friendDays.filter((days) => days.at(-1)?.problems.length).length
+  const weekProblemCount = friendDays.reduce((sum, days) => sum + days.slice(-7).reduce((daySum, day) => daySum + day.problems.length, 0), 0)
+
   return (
     <div className="page-container">
+      <FriendsHero
+        friendCount={friends.length}
+        solvedTodayCount={solvedTodayCount}
+        weekProblemCount={weekProblemCount}
+        receivedCount={receivedRequests.length}
+        groupContributions={groupContributions}
+      />
       <FriendRequestForm />
       <div className="grid gap-6 lg:grid-cols-3">
         <FriendList

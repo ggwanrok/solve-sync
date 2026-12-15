@@ -14,7 +14,8 @@ import { RankingFormulaHelp } from "@/components/ranking-formula-help"
 import { UserAvatar } from "@/components/user-avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
+import type { ContributionDay } from "@/components/contribution-graph"
+import { HeroGrass, HeroPanel, HeroStat, HeroUnit } from "@/components/hero-panel"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import { DURATION, EASE, usePageTurn } from "@/lib/motion"
@@ -45,20 +46,7 @@ function greeting(name: string, streak: number | null, todayCount: number) {
   return `${who}오늘은 아직 푼 문제가 없어요`
 }
 
-function HeroStat({ label, children }: { label: ReactNode; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-xs text-hero-foreground/80">{label}</p>
-      <p className="mt-1.5 flex h-10 items-baseline text-4xl leading-10 font-bold tracking-[-0.03em]">{children}</p>
-    </div>
-  )
-}
-
-function HeroUnit({ children }: { children: ReactNode }) {
-  return <span className="ml-1 text-sm font-medium tracking-normal text-hero-foreground/80">{children}</span>
-}
-
-// 대시보드 첫 판: 인사, 숫자 넷, 최근 16주 잔디. 화면에서 색이 가장 넓게 쓰이는 곳은 여기 하나다.
+// 대시보드 첫 판: 인사, 숫자 넷, 최근 16주 잔디.
 function DashboardHero({ name, contributions, ranking, summary, rankingType }: {
   name: string
   contributions: ContributionDay[]
@@ -71,44 +59,35 @@ function DashboardHero({ name, contributions, ranking, summary, rankingType }: {
   const todayCount = contributions.at(-1)?.problems.length ?? 0
 
   return (
-    <section aria-labelledby="dashboard-greeting" className="on-hero grid gap-8 rounded-xl bg-hero p-6 text-hero-foreground lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:p-8">
-      <div className="min-w-0">
-        <div className="flex items-start justify-between gap-3">
-          <h1 id="dashboard-greeting" className="text-[15px] font-medium text-hero-foreground/90">{greeting(name, summary?.currentStreak ?? null, todayCount)}</h1>
-          <RankingFormulaHelp className="text-hero-foreground/80 hover:bg-white/15 hover:text-hero-foreground data-popup-open:bg-white/15 data-popup-open:text-hero-foreground" />
-        </div>
-        <div className="mt-7 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
-          {/* 1~3위는 순위 칸만 홀로그램 카드로 바뀐다 */}
-          {podiumRank ? (
-            <PodiumHoloCard label={`${label} 순위`}>
-              <span className="text-4xl leading-none font-extrabold text-foreground">{podiumRank}</span>
-              <span className="text-sm text-muted-foreground">위</span>
-            </PodiumHoloCard>
-          ) : (
-            <HeroStat label={`${label} 순위`}>
-              {ranking?.rankingPosition
-                ? <><AnimatedNumber value={ranking.rankingPosition} /><HeroUnit>위</HeroUnit></>
-                : <span className="text-2xl font-semibold text-hero-foreground/80">집계 전</span>}
-            </HeroStat>
-          )}
-          <HeroStat label={`${label} 점수`}>
-            {ranking ? <><AnimatedNumber value={ranking.rankingScore} /><HeroUnit>점</HeroUnit></> : "—"}
-          </HeroStat>
-          <HeroStat label="총 푼 문제">
-            {summary ? <><AnimatedNumber value={summary.totalSolved} /><HeroUnit>문제</HeroUnit></> : "—"}
-          </HeroStat>
-          <HeroStat label="연속 스트릭">
-            {summary ? <><AnimatedNumber value={summary.currentStreak} /><HeroUnit>일</HeroUnit></> : "—"}
-          </HeroStat>
-        </div>
-      </div>
-      {contributions.length > 0 && (
-        <div className="w-fit max-w-full lg:justify-self-end">
-          <ContributionGraph data={contributions} labels={false} />
-          <p className="mt-2 flex justify-between text-[11px] text-hero-foreground/80"><span>16주 전</span><span>오늘</span></p>
-        </div>
+    <HeroPanel
+      titleId="dashboard-greeting"
+      title={greeting(name, summary?.currentStreak ?? null, todayCount)}
+      action={<RankingFormulaHelp className="text-hero-foreground/80 hover:bg-white/15 hover:text-hero-foreground data-popup-open:bg-white/15 data-popup-open:text-hero-foreground" />}
+      aside={contributions.length > 0 && <HeroGrass data={contributions} />}
+    >
+      {/* 1~3위는 순위 칸만 홀로그램 카드로 바뀐다 */}
+      {podiumRank ? (
+        <PodiumHoloCard label={`${label} 순위`}>
+          <span className="text-4xl leading-none font-extrabold text-foreground">{podiumRank}</span>
+          <span className="text-sm text-muted-foreground">위</span>
+        </PodiumHoloCard>
+      ) : (
+        <HeroStat label={`${label} 순위`}>
+          {ranking?.rankingPosition
+            ? <><AnimatedNumber value={ranking.rankingPosition} /><HeroUnit>위</HeroUnit></>
+            : <span className="text-2xl font-semibold text-hero-foreground/80">집계 전</span>}
+        </HeroStat>
       )}
-    </section>
+      <HeroStat label={`${label} 점수`}>
+        {ranking ? <><AnimatedNumber value={ranking.rankingScore} /><HeroUnit>점</HeroUnit></> : "—"}
+      </HeroStat>
+      <HeroStat label="총 푼 문제">
+        {summary ? <><AnimatedNumber value={summary.totalSolved} /><HeroUnit>문제</HeroUnit></> : "—"}
+      </HeroStat>
+      <HeroStat label="연속 스트릭">
+        {summary ? <><AnimatedNumber value={summary.currentStreak} /><HeroUnit>일</HeroUnit></> : "—"}
+      </HeroStat>
+    </HeroPanel>
   )
 }
 
