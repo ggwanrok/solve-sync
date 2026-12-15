@@ -4,16 +4,18 @@ import { MetaSeparator } from "@/components/meta-list"
 import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { sendFriendRequest } from "@/app/actions"
-import { DASHBOARD_RANKING_LABELS, type DashboardRankingType } from "@/lib/dashboard"
+import { DASHBOARD_RANKING_LABELS, isPodiumRank, type DashboardRankingType } from "@/lib/dashboard"
 import { BarChart3, Crown, MessageCircle, UserPlus } from "lucide-react"
 import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { DifficultyBadge } from "@/components/difficulty-badge"
+import { HoloSurface } from "@/components/podium-holo"
 import { bojTierRangeLabel } from "@/lib/problem-platform"
 import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { openChatWith } from "@/lib/open-chat"
 import { useActionTransition } from "@/lib/use-pending-action"
+import { cn } from "@/lib/utils"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
 export type MemberProfile = {
@@ -47,6 +49,14 @@ type MemberProfileDialogProps = {
   // 친구면 "대화하기", 친구가 아니면 "친구 신청"을 보여 준다. 나 자신이거나 모르면 비워 둔다.
   relation?: "friend" | "other"
   onTriggerClick?: () => void
+}
+
+// 프로필 머리 칸. 1~3위면 홀로 바탕(넓은 판이라 기우는 정도는 작게), 아니면 회색 바탕.
+function ProfileHeader({ podium, children }: { podium: boolean; children: ReactNode }) {
+  const layout = "relative flex flex-col items-center px-5 py-7 text-center sm:flex-row sm:text-left"
+  return podium
+    ? <HoloSurface tilt={0.35}><div className={layout}>{children}</div></HoloSurface>
+    : <div className={cn(layout, "rounded-2xl bg-muted/60")}>{children}</div>
 }
 
 function formatNumber(value: number) {
@@ -92,7 +102,8 @@ export function MemberProfileDialog({
           <DialogDescription>{profile.name}님의 프로필과 풀이 현황이에요.</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col items-center rounded-2xl bg-muted/60 px-5 py-7 text-center sm:flex-row sm:text-left">
+        {/* 1~3위는 나의 기록의 순위 칸처럼 머리를 홀로 카드로 보여 준다. */}
+        <ProfileHeader podium={isPodiumRank(ranking?.rankingPosition)}>
           <UserAvatar name={profile.name} imageUrl={profile.avatarUrl} className="size-24 ring-4 ring-background" />
           <div className="mt-4 min-w-0 sm:ml-5 sm:mt-0">
             <p className="truncate text-2xl font-semibold tracking-tight">{profile.name}</p>
@@ -140,7 +151,7 @@ export function MemberProfileDialog({
               </Button>
             )}
           </div>
-        </div>
+        </ProfileHeader>
 
         {ranking && (
           <div className="rounded-2xl bg-muted/45 p-4">
