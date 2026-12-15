@@ -267,7 +267,7 @@ export function ChatWindow({
         })}
         {pending.map((item) => (
           <div key={item.id} className="flex flex-col items-end gap-0.5">
-            <p className="max-w-[80%] whitespace-pre-wrap break-words rounded-2xl bg-primary/60 px-3 py-1.5 text-sm text-primary-foreground [overflow-wrap:anywhere]">{item.body}</p>
+            <p className="max-w-[80%] whitespace-pre-wrap break-words rounded-2xl bg-primary px-3 py-1.5 text-sm text-primary-foreground [overflow-wrap:anywhere]">{item.body}</p>
             {item.failed ? (
               <button type="button" onClick={() => retry(item)} className="flex items-center gap-1 text-[11px] text-destructive">
                 <RotateCw className="size-3" />전송 실패, 다시 보내기

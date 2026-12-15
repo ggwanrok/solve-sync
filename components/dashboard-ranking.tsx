@@ -87,7 +87,7 @@ function DifficultyDonutChart({ counts, showTierRange }: { counts: ViewerRanking
               <span className="leading-tight">
                 Lv.{level}
                 {/* SQL 탭에서도 자리는 남겨 두어, 탭을 바꿀 때 카드 높이가 바뀌어 누른 탭이 움직이지 않게 한다. */}
-                <span aria-hidden={!showTierRange || undefined} className={cn("block text-[10px] text-muted-foreground/75", !showTierRange && "invisible")}>{bojTierRangeLabel(level)}</span>
+                <span aria-hidden={!showTierRange || undefined} className={cn("block text-[10px] text-muted-foreground", !showTierRange && "invisible")}>{bojTierRangeLabel(level)}</span>
               </span>
             </span>
             <p className={cn("font-medium tabular-nums", !count && "text-muted-foreground")}>{formatScore(count)}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">문제</span></p>
