@@ -17,7 +17,8 @@ import { createClient } from "@/utils/supabase/client"
 const PAGE_SIZE = 50
 const DEGRADED_SYNC_INTERVAL_MS = 15_000
 const FRESH_HIGHLIGHT_MS = 2_000
-const WINDOW_SLIDE_MS = 220
+// --dur-move(200ms)와 같아야 닫히는 전환이 끝난 뒤에 다음 방을 꺼낸다.
+const WINDOW_SLIDE_MS = 200
 const MESSAGE_COLUMNS = "id,room_id,sender_id,body,created_at"
 
 type MemberRow = { room_id: string; user_id: string; joined_at?: string; last_read_at?: string; left_at?: string | null }
@@ -528,13 +529,13 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
         "bg-card motion-reduce:transition-none",
         desktop
           // 목록 카드와 폭이 같아야 뒤로 들어갔을 때 삐져나오지 않는다.
-          ? "relative z-0 h-[28rem] w-80 overflow-hidden rounded-2xl border shadow-xl"
+          ? "relative z-0 h-[28rem] w-80 overflow-hidden rounded-2xl border shadow-overlay"
           : "fixed inset-0 z-50",
         windowShown
-          ? "pointer-events-auto translate-x-0 opacity-100 [transition:translate_260ms_cubic-bezier(0.2,0.8,0.2,1)]"
+          ? "pointer-events-auto translate-x-0 opacity-100 [transition:translate_var(--dur-move)_var(--ease-app)]"
           // 닫힐 때는 불투명한 채로 목록 뒤로 빨려 들어간 다음에 사라진다.
           : cn(
-            "pointer-events-none opacity-0 [transition:translate_220ms_cubic-bezier(0.4,0,1,1),opacity_40ms_linear_180ms]",
+            "pointer-events-none opacity-0 [transition:translate_var(--dur-move)_var(--ease-app),opacity_0s_linear_var(--dur-move)]",
             desktop ? "translate-x-[calc(100%+0.75rem)]" : "translate-x-full",
           ),
       )}
@@ -573,7 +574,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       aria-label="채팅 목록"
       inert={!desktop && !panelOpen}
       className={cn(
-        "pointer-events-auto flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xl",
+        "pointer-events-auto flex flex-col overflow-hidden rounded-2xl border bg-card shadow-overlay",
         desktop
           ? "relative z-10 h-[28rem] w-80"
           : cn("fixed inset-x-4 bottom-20 z-40 h-[70dvh] origin-bottom-right transition duration-200 ease-app motion-reduce:transition-none", collapseMotion),
@@ -629,7 +630,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       <Button
         type="button"
         size="icon-lg"
-        className="fixed bottom-4 right-4 z-40 rounded-full shadow-lg"
+        className="fixed bottom-4 right-4 z-40 rounded-full shadow-overlay"
         onClick={togglePanel}
         aria-expanded={panelOpen}
         aria-label={panelOpen ? "채팅 닫기" : totalUnread > 0 ? `채팅 열기, 안 읽은 메시지 ${totalUnread}개` : "채팅 열기"}

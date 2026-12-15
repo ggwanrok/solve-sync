@@ -334,7 +334,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                     </CardContent>
                   </Card>
 
-                  <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
+                  <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
                     <Button type="button" onClick={save} disabled={!dirtyIds.has(selected.id) || saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="h-11 w-full">
                       {dirtyIds.has(selected.id) ? <><NotebookPen />저장</> : <><Check />저장</>}
                     </Button>

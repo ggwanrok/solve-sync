@@ -529,7 +529,7 @@ export function StudyLounge({
                       className={cn(
                         "mt-1 w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl bg-muted px-3 py-2 text-left text-sm transition-shadow duration-400 ease-app",
                         isCurrentUser ? "ml-auto rounded-tr-sm bg-secondary text-secondary-foreground" : "rounded-tl-sm",
-                        highlightedCommentId === comment.id && "bg-primary/10 ring-2 ring-primary/70 shadow-lg shadow-primary/10",
+                        highlightedCommentId === comment.id && "bg-primary/10 ring-2 ring-primary/70",
                       )}
                       aria-current={highlightedCommentId === comment.id ? "true" : undefined}
                     >{renderMessageText(comment.message)}</p>
@@ -543,7 +543,7 @@ export function StudyLounge({
         <form className={cn("flex gap-2", compact ? "mt-3" : "mt-4")} onSubmit={handleSubmit}>
           <div className="relative min-w-0 flex-1">
             {mentionSuggestions.length > 0 && (
-              <div className="absolute bottom-full left-0 right-0 z-10 mb-2 overflow-hidden rounded-xl border bg-popover p-1 shadow-lg" role="listbox" aria-label="멘션할 스터디원">
+              <div className="absolute bottom-full left-0 right-0 z-10 mb-2 overflow-hidden rounded-xl border bg-popover p-1 shadow-overlay" role="listbox" aria-label="멘션할 스터디원">
                 {mentionSuggestions.map(([userId, profile], index) => (
                   <button
                     key={userId}

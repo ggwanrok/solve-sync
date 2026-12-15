@@ -127,7 +127,7 @@ export function ProfileImageCropDialog({
             <div
               role="img"
               aria-label="프로필 사진 자르기 미리보기"
-              className="relative size-64 touch-none cursor-grab overflow-hidden rounded-full bg-muted ring-4 ring-background shadow-md outline outline-border active:cursor-grabbing"
+              className="relative size-64 touch-none cursor-grab overflow-hidden rounded-full bg-muted ring-4 ring-background shadow-raised outline outline-border active:cursor-grabbing"
               style={{
                 backgroundImage: `url(${JSON.stringify(image.url)})`,
                 backgroundPosition: `calc(50% ${offset.x < 0 ? "-" : "+"} ${Math.abs(offset.x)}px) calc(50% ${offset.y < 0 ? "-" : "+"} ${Math.abs(offset.y)}px)`,
