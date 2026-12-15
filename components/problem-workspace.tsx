@@ -208,8 +208,8 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
             <Card>
               <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
                 <div className="flex size-14 items-center justify-center rounded-2xl bg-muted"><NotebookPen className="size-7 text-muted-foreground" /></div>
-                <div><p className="font-semibold">아직 기록된 풀이가 없어요</p><p className="mt-1 text-sm text-muted-foreground">프로그래머스 연동 후 문제를 풀면 이곳에서 바로 메모할 수 있어요.</p></div>
-                <Button render={<Link href="/programmers" />} nativeButton={false}>프로그래머스 연동하기</Button>
+                <div><p className="font-semibold">아직 기록된 풀이가 없어요</p><p className="mt-1 text-sm text-muted-foreground">확장 프로그램을 연결하고 프로그래머스나 백준에서 문제를 맞히면 여기서 바로 메모할 수 있어요.</p></div>
+                <Button render={<Link href="/programmers" />} nativeButton={false}>연동 방법 보기</Button>
               </CardContent>
             </Card>
           ) : (

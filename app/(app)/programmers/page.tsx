@@ -18,8 +18,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ExtensionBrowserStatusPanel, RegisteredExtensionDevicesBadge } from "@/components/extension-browser-connection"
 
 export const metadata: Metadata = {
-  title: "프로그래머스 연동 방법 | SolveSync",
-  description: "SolveSync Chrome 확장 프로그램을 설치하고 프로그래머스 풀이를 자동으로 기록하는 방법이에요.",
+  title: "연동 방법 | SolveSync",
+  description: "SolveSync Chrome 확장 프로그램을 설치하고 프로그래머스와 백준 풀이를 자동으로 기록하는 방법이에요.",
 }
 
 const CHROME_WEB_STORE_URL = "https://chromewebstore.google.com/detail/solvesync/dgghaooaokpafdhjgieajelgbilacmkd?hl=ko&utm_source=ext_sidebar"
@@ -106,10 +106,10 @@ export default function ProgrammersGuidePage() {
                 <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
                   <Chrome className="size-6" aria-hidden="true" />
                 </div>
-                <h1 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">프로그래머스 풀이 자동 기록 연결하기</h1>
+                <h1 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">프로그래머스와 백준 풀이 자동 기록 연결하기</h1>
               </div>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                Chrome 확장 프로그램이 프로그래머스의 정답 제출을 감지해 SolveSync로 자동 전송해요.
+                Chrome 확장 프로그램이 프로그래머스와 백준의 정답 제출을 감지해 SolveSync로 자동 전송해요.
               </p>
             </div>
             <Button
@@ -164,7 +164,7 @@ export default function ProgrammersGuidePage() {
         </CardHeader>
         <CardContent>
           <ol className="space-y-3">
-            <li className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">1</span><p className="text-sm leading-relaxed">Chrome에서 프로그래머스에 로그인하고 문제를 하나 제출해 <strong className="font-medium">정답</strong> 판정을 받으세요.</p></li>
+            <li className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">1</span><p className="text-sm leading-relaxed">Chrome에서 프로그래머스나 백준에 로그인하고 문제를 하나 제출해 <strong className="font-medium">정답</strong> 판정을 받으세요.</p></li>
             <li className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">2</span><p className="text-sm leading-relaxed">SolveSync 확장 프로그램을 열어 <strong className="font-medium">동기화 대기 0건</strong>과 마지막 동기화 시각을 확인하세요.</p></li>
             <li className="flex gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">3</span><p className="text-sm leading-relaxed">SolveSync 대시보드를 새로고침하면 최근 풀이와 잔디에 기록이 반영돼요.</p></li>
           </ol>

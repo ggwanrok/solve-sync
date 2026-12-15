@@ -100,7 +100,7 @@ export default function AboutPage() {
                 개인정보는 투명하게.
               </h1>
               <p className="mt-6 max-w-2xl text-pretty text-base leading-8 text-muted-foreground md:text-lg">
-                SolveSync는 프로그래머스 풀이 기록을 자동으로 모으고 친구, 스터디 멤버와 목표를 이어가는
+                SolveSync는 프로그래머스와 백준 풀이 기록을 자동으로 모으고 친구, 스터디 멤버와 목표를 이어가는
                 알고리즘 학습 서비스입니다. 어떤 정보를 왜 처리하는지 아래에서 확인할 수 있습니다.
               </p>
             </div>

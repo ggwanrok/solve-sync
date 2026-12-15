@@ -78,7 +78,7 @@ export function ExtensionConnectCard({ request, signedIn, accountLabel }: { requ
       </div>
       <h1 className="mt-5 text-xl font-semibold">SolveSync 확장 프로그램 연결</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        이 기기에서 수집한 프로그래머스 풀이를 현재 SolveSync 계정에 동기화해요.
+        이 기기에서 수집한 프로그래머스와 백준 풀이를 현재 SolveSync 계정에 동기화해요.
       </p>
 
       <div className="mt-5 rounded-2xl bg-muted/55 p-4">

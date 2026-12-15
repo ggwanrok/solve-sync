@@ -164,7 +164,7 @@ export function ExtensionConnectionMenu() {
             <div className="my-2 h-px bg-border" aria-hidden="true" />
             <Link href="/programmers" onClick={() => setOpen(false)} className="flex min-h-9 items-center gap-2 rounded-lg px-2 text-xs font-medium text-foreground transition-colors hover:bg-muted">
               <CircleHelp className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="flex-1">프로그래머스 연동방법</span>
+              <span className="flex-1">연동 방법</span>
               <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
             </Link>
           </Popover.Popup>

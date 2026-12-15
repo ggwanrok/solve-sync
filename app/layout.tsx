@@ -7,7 +7,7 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'SolveSync',
   description:
-    '프로그래머스와 연동해 알고리즘 풀이 진행도를 추적하고, 친구들과 스터디룸을 만들어 함께 성장하는 알고리즘 스터디 플랫폼',
+    '프로그래머스와 백준 풀이를 자동으로 모아 진행도를 보고, 친구들과 스터디룸에서 함께 목표를 채우는 알고리즘 스터디',
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },

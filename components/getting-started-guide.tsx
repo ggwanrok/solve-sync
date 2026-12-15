@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 const steps = [
   { icon: Chrome, title: "확장 프로그램 열기", description: "Chrome 도구 모음에서 SolveSync 확장 프로그램을 열고 ‘SolveSync 계정 연결’을 누르세요." },
   { icon: LogIn, title: "로그인하고 기기 승인", description: "열린 화면에서 Google로 로그인한 뒤 이 기기 연결을 승인하세요. 토큰을 복사하거나 붙여 넣을 필요가 없어요." },
-  { icon: SearchCheck, title: "연동 확인", description: "프로그래머스에서 문제를 제출하면 대시보드에 풀이 기록이 쌓여요. 여러 PC는 각 PC에서 한 번씩 같은 방식으로 연결하세요." },
+  { icon: SearchCheck, title: "연동 확인", description: "프로그래머스나 백준에서 문제를 맞히면 대시보드에 풀이 기록이 쌓여요. 여러 PC는 각 PC에서 한 번씩 같은 방식으로 연결하세요." },
 ]
 
 // "나중에 하기"는 저장하지 않고 이 탭에서만 닫는다. 브라우저를 다시 열면 안내가 다시 뜬다.
@@ -56,7 +56,7 @@ export function GettingStartedGuide({ deviceConnected }: { deviceConnected: bool
       <DialogContent showCloseButton={false} className="gap-0 sm:max-w-lg">
         <div>
           <DialogTitle className="text-lg font-semibold">SolveSync 시작하기</DialogTitle>
-          <DialogDescription className="mt-1 text-sm text-muted-foreground">프로그래머스 풀이 기록을 가져오려면 이 브라우저의 확장 프로그램을 계정에 연결해 주세요.</DialogDescription>
+          <DialogDescription className="mt-1 text-sm text-muted-foreground">프로그래머스와 백준 풀이 기록을 가져오려면 이 브라우저의 확장 프로그램을 계정에 연결해 주세요.</DialogDescription>
         </div>
         <div className="space-y-3 py-2">
           {steps.map((item, index) => {

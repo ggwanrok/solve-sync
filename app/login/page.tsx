@@ -70,7 +70,7 @@ export default function LoginPage() {
             알고리즘 스터디 플랫폼
           </h1>
           <p className="mt-4 text-pretty text-muted-foreground leading-relaxed">
-            프로그래머스 풀이 기록을 자동으로 모으고, 친구들과 함께 목표를 향해 달려보세요.
+            프로그래머스와 백준 풀이 기록을 자동으로 모으고, 친구들과 함께 목표를 채워요.
           </p>
           <ul className="mt-8 flex flex-col gap-3">
             {benefits.map((b) => (
