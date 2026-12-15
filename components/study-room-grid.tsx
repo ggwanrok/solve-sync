@@ -182,7 +182,7 @@ export function StudyRoomGrid({
             <Card
               data-study-room-id={room.id}
               className={cn(
-                "group h-full py-0 transition-[border-color,opacity,transform] duration-150 ease-app",
+                "group relative h-full py-0 transition-[border-color,opacity,transform] duration-150 ease-app",
                 editing ? "border-dashed" : "hover:border-foreground/15",
                 draggedId === room.id && "scale-[0.98] opacity-50",
                 dropTarget === room.id && draggedId !== room.id && "border-ring bg-muted/30 ring-2 ring-ring/20",

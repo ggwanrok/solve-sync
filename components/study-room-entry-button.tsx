@@ -17,7 +17,8 @@ function EntryLabel({ joined }: { joined: boolean }) {
 
 export function StudyRoomEntryButton({ studyId, joined }: { studyId: string; joined: boolean }) {
   return (
-    <Link href={`/study/${studyId}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "h-9 min-w-24 text-xs" })}>
+    // after가 카드 전체를 덮어, 마우스를 올리면 바뀌는 카드 어디를 눌러도 입장한다. 카드에 relative가 있어야 한다.
+    <Link href={`/study/${studyId}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "h-9 min-w-24 text-xs after:absolute after:inset-0" })}>
       <EntryLabel joined={joined} />
     </Link>
   )
