@@ -1,7 +1,7 @@
 "use client"
 
 import { MetaList } from "@/components/meta-list"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
@@ -13,7 +13,7 @@ import {
   Search,
 } from "lucide-react"
 import { toast } from "sonner"
-import { confirmLeave, setLeaveWarning } from "@/lib/leave-guard"
+import { useLeaveGuard } from "@/lib/leave-guard"
 import { usePendingActions } from "@/lib/use-pending-action"
 import { saveProblemMemo } from "@/app/actions"
 import { Badge } from "@/components/ui/badge"
@@ -102,33 +102,8 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
     ])))
   }
 
-  // 저장하지 않은 메모가 있으면 새로고침, 창 닫기(beforeunload), 앱 안 링크와 알림 이동을 한 번 확인한다.
-  const hasUnsaved = dirtyIds.size > 0
-  useEffect(() => {
-    if (!hasUnsaved) return
-    function warnUnload(event: BeforeUnloadEvent) {
-      event.preventDefault()
-      event.returnValue = ""
-    }
-    function confirmLinkLeave(event: MouseEvent) {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null
-      if (!link || link.target === "_blank") return
-      const url = new URL(link.href, window.location.href)
-      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return
-      if (confirmLeave()) return
-      event.preventDefault()
-      event.stopPropagation()
-    }
-    setLeaveWarning("저장하지 않은 메모가 있어요. 이동하면 사라져요. 이동할까요?")
-    window.addEventListener("beforeunload", warnUnload)
-    document.addEventListener("click", confirmLinkLeave, true)
-    return () => {
-      setLeaveWarning(null)
-      window.removeEventListener("beforeunload", warnUnload)
-      document.removeEventListener("click", confirmLinkLeave, true)
-    }
-  }, [hasUnsaved])
+  // 저장하지 않은 메모가 있으면 새로고침, 창 닫기, 앱 안 링크와 알림 이동, 브라우저 뒤로 가기 전에 한 번 확인한다.
+  useLeaveGuard(dirtyIds.size > 0 ? "저장하지 않은 메모가 있어요. 이동하면 사라져요. 이동할까요?" : null)
 
   const selected = problems.find((problem) => problem.id === selectedId) || problems[0] || null
   const draft = selected ? drafts[selected.id] || initialDraft(selected) : null

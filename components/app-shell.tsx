@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { StudyNotificationInbox } from "@/lib/study-notification"
 import { CountBadge } from "@/components/count-badge"
+import { allowLeave, confirmLeave } from "@/lib/leave-guard"
 
 export type ShellUser = AccountUser & { pendingFriendRequestCount: number }
 
@@ -140,13 +141,13 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
         : null
 
   function refreshCurrentPage() {
+    // 저장하지 않은 메모가 있으면 먼저 묻고, 확인했으면 브라우저 경고는 다시 띄우지 않는다.
+    // 그래서 새로고침이 취소될 일이 없어 진행 표시는 페이지가 바뀔 때까지 그대로 둔다.
+    if (!confirmLeave()) return
+    allowLeave()
     setRefreshPending(true)
     window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        window.location.reload()
-        // 저장하지 않은 메모 확인 창에서 취소하면 페이지가 그대로 남으므로 표시를 되돌린다.
-        window.setTimeout(() => setRefreshPending(false), 1000)
-      })
+      window.requestAnimationFrame(() => window.location.reload())
     })
   }
 
