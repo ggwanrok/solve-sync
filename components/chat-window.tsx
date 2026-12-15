@@ -4,6 +4,7 @@ import { EllipsisVertical, LoaderCircle, RotateCw, Send, X } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { sendChatMessage } from "@/app/chat-actions"
+import { ConfirmPopover } from "@/components/confirm-popover"
 import { NewChatDialog } from "@/components/new-chat-dialog"
 import { UserAvatar } from "@/components/user-avatar"
 import { Button } from "@/components/ui/button"
@@ -19,6 +20,7 @@ import {
   type ChatMessage,
   type ChatRoom,
 } from "@/lib/chat"
+import { useActionTransition } from "@/lib/use-pending-action"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/utils/supabase/client"
 
@@ -61,6 +63,8 @@ export function ChatWindow({
   const [nameDraft, setNameDraft] = useState("")
   const [inviteOpen, setInviteOpen] = useState(false)
   const [confirmLeave, setConfirmLeave] = useState(false)
+  const [leaving, runLeave] = useActionTransition()
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const lastIdRef = useRef<string | null>(null)
   const heightBeforeOlderRef = useRef<number | null>(null)
@@ -147,13 +151,16 @@ export function ChatWindow({
     }
   }
 
-  async function leave() {
-    try {
-      await runRpc("leave_chat_room", { target_room_id: room.id })
-      onLeft()
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "채팅방을 나가지 못했습니다.")
-    }
+  function leave() {
+    runLeave(async () => {
+      try {
+        await runRpc("leave_chat_room", { target_room_id: room.id })
+        setConfirmLeave(false)
+        onLeft()
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "채팅방을 나가지 못했습니다.")
+      }
+    })
   }
 
   return (
@@ -180,7 +187,7 @@ export function ChatWindow({
           </h2>
         )}
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="icon-xs" aria-label="채팅방 메뉴" />}>
+          <DropdownMenuTrigger render={<Button ref={menuButtonRef} type="button" variant="ghost" size="icon-xs" aria-label="채팅방 메뉴" />}>
             <EllipsisVertical />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -196,13 +203,17 @@ export function ChatWindow({
         <Button type="button" variant="ghost" size="icon-xs" onClick={onClose} aria-label="대화창 닫기"><X /></Button>
       </header>
 
-      {confirmLeave && (
-        <div className="flex items-center gap-2 border-b bg-muted/50 px-3 py-2 text-xs" aria-live="polite">
-          <span className="flex-1">{room.is_group ? "채팅방을 나갈까요?" : "대화 목록에서 숨길까요?"}</span>
-          <Button type="button" variant="outline" size="xs" onClick={() => setConfirmLeave(false)}>취소</Button>
-          <Button type="button" variant="destructive" size="xs" onClick={() => void leave()}>나가기</Button>
-        </div>
-      )}
+      {/* 메뉴는 누르면 닫히므로 확인은 메뉴 버튼 아래에 띄운다. */}
+      <ConfirmPopover
+        open={confirmLeave}
+        onOpenChange={setConfirmLeave}
+        anchor={menuButtonRef}
+        title={room.is_group ? "채팅방을 나갈까요?" : "대화 목록에서 숨길까요?"}
+        description={room.is_group ? "나가면 다시 초대받기 전까지 이 방의 대화를 볼 수 없어요." : "상대가 새 메시지를 보내면 다시 목록에 나타나요."}
+        confirmLabel={room.is_group ? "나가기" : "숨기기"}
+        pending={leaving}
+        onConfirm={leave}
+      />
 
       <div ref={scrollRef} onScroll={(event) => {
         const element = event.currentTarget

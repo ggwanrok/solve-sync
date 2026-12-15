@@ -7,6 +7,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { removeFriend } from "@/app/actions"
 import type { ContributionDay } from "@/components/contribution-graph"
+import { ConfirmPopover } from "@/components/confirm-popover"
 import { MemberProfileDialog } from "@/components/member-profile-dialog"
 import { UserAvatar } from "@/components/user-avatar"
 import { Button } from "@/components/ui/button"
@@ -58,18 +59,20 @@ export function FriendCard({ friend, contributions }: { friend: FriendCardProfil
         </span>
       </MemberProfileDialog>
 
-      {confirming ? (
-        <div className="flex shrink-0 items-center gap-1.5" aria-live="polite">
-          <Button type="button" variant="outline" size="xs" onClick={() => setConfirming(false)} disabled={pending}>취소</Button>
-          <Button type="button" variant="destructive" size="xs" onClick={handleRemove} disabled={pending} aria-busy={pending}>
-            삭제
+      <ConfirmPopover
+        open={confirming}
+        onOpenChange={setConfirming}
+        trigger={
+          <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground hover:text-destructive" aria-label={`${name} 친구 삭제`}>
+            <Trash2 />
           </Button>
-        </div>
-      ) : (
-        <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground hover:text-destructive" onClick={() => setConfirming(true)} aria-label={`${name} 친구 삭제`}>
-          <Trash2 />
-        </Button>
-      )}
+        }
+        title={`${name}님을 친구에서 삭제할까요?`}
+        description="서로의 친구 목록에서 사라지고, 다시 친구가 되려면 친구 신청을 새로 보내야 해요."
+        confirmLabel="삭제"
+        pending={pending}
+        onConfirm={handleRemove}
+      />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { useCallback, useRef, useState } from "react"
 import { toast } from "sonner"
 import { usePendingActions } from "@/lib/use-pending-action"
 import { authenticatedFetch } from "@/lib/authenticated-fetch"
+import { ConfirmPopover } from "@/components/confirm-popover"
 import { ExtensionBrowserStatusPanel, useExtensionConnection } from "@/components/extension-browser-connection"
 import { ProfileImageCropDialog } from "@/components/profile-image-crop-dialog"
 import { UserAvatar } from "@/components/user-avatar"
@@ -50,6 +51,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
   const uploadingAvatar = actions.keys.has("avatar")
   const [revokedDevices, setRevokedDevices] = useState<Record<string, string>>({})
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmDevice, setConfirmDevice] = useState<string | null>(null)
   const deleting = actions.keys.has("delete")
 
   const saveProfile = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -148,6 +150,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
       if (!response.ok) return toast.error(result.error || "기기 연결을 해제하지 못했습니다.")
       const device = devices?.find((device) => device.installationId === installationId)
       if (device) setRevokedDevices((current) => ({ ...current, [installationId]: device.connectedAt }))
+      setConfirmDevice(null)
       toast.success("선택한 기기의 연결을 해제했습니다.")
       recheck()
     } catch {
@@ -319,17 +322,20 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
                       {device.lastSeenAt ? `마지막 동기화 ${formatDate(device.lastSeenAt)}` : `연결 ${formatDate(device.connectedAt)}`}
                     </p>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="shrink-0 text-destructive hover:text-destructive"
-                    aria-label={`${device.deviceName} 연결 해제`}
-                    onClick={() => revokeDevice(device.installationId)}
-                    disabled={actions.keys.has(`device:${device.installationId}`)} aria-busy={actions.keys.has(`device:${device.installationId}`)}
-                  >
-                    <Unplug className="size-4" />
-                  </Button>
+                  <ConfirmPopover
+                    open={confirmDevice === device.installationId}
+                    onOpenChange={(open) => setConfirmDevice(open ? device.installationId : null)}
+                    trigger={
+                      <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 text-destructive hover:text-destructive" aria-label={`${device.deviceName} 연결 해제`}>
+                        <Unplug className="size-4" />
+                      </Button>
+                    }
+                    title={`${device.deviceName} 연결을 해제할까요?`}
+                    description="이 기기의 확장 프로그램은 더 이상 풀이를 보내지 않아요. 다시 쓰려면 확장 프로그램에서 계정을 다시 연결해야 해요."
+                    confirmLabel="연결 해제"
+                    pending={actions.keys.has(`device:${device.installationId}`)}
+                    onConfirm={() => void revokeDevice(device.installationId)}
+                  />
                 </div>
               ))}
             </div>
@@ -340,9 +346,16 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
 
         </fieldset>
         <Button type="button" variant="outline" className="w-full" onClick={logout} disabled={actions.keys.size > 0} aria-busy={loggingOut}><LogOut className="size-4" />로그아웃</Button>
-        <div className="rounded-2xl bg-destructive/5 p-4 ring-1 ring-destructive/20">
-          {!confirmDelete ? <Button type="button" variant="destructive" className="w-full" onClick={() => setConfirmDelete(true)} disabled={actions.keys.size > 0}><Trash2 className="size-4" />회원 탈퇴</Button> : <div className="space-y-3"><p className="text-sm text-destructive">계정과 모든 풀이, 친구, 스터디 데이터가 삭제되며 복구할 수 없습니다.</p><div className="flex gap-2"><Button type="button" variant="outline" className="flex-1" onClick={() => setConfirmDelete(false)} disabled={deleting}>취소</Button><Button type="button" variant="destructive" className="flex-1" onClick={deleteAccount} disabled={actions.keys.size > 0} aria-busy={deleting}>영구 삭제</Button></div></div>}
-        </div>
+        <ConfirmPopover
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+          trigger={<Button type="button" variant="destructive" className="w-full" disabled={actions.keys.size > 0}><Trash2 className="size-4" />회원 탈퇴</Button>}
+          title="정말 탈퇴할까요?"
+          description="계정과 모든 풀이, 친구, 스터디 데이터가 삭제되며 복구할 수 없어요."
+          confirmLabel="영구 삭제"
+          pending={deleting}
+          onConfirm={() => void deleteAccount()}
+        />
         {avatarCropFile && <ProfileImageCropDialog file={avatarCropFile} onCancel={closeAvatarCrop} onApply={uploadAvatar} />}
       </DialogContent>
     </Dialog>
