@@ -1,17 +1,16 @@
 "use client"
 
 import Link, { useLinkStatus } from "next/link"
-import { ArrowRight, LoaderCircle } from "lucide-react"
+import { ArrowRight } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
 function EntryLabel({ joined }: { joined: boolean }) {
   const { pending } = useLinkStatus()
   return (
-    <span className="inline-flex items-center gap-1.5" aria-busy={pending}>
+    <span className={cn("inline-flex items-center gap-1.5 transition-opacity", pending && "opacity-50")} aria-busy={pending}>
       {joined ? "입장" : "둘러보기"}
-      {pending
-        ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
-        : <ArrowRight className="size-3.5" aria-hidden="true" />}
+      <ArrowRight className="size-3.5" aria-hidden="true" />
     </span>
   )
 }

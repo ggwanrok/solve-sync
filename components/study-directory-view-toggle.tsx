@@ -1,16 +1,13 @@
 "use client"
 
-import { LoaderCircle } from "lucide-react"
 import Link, { useLinkStatus } from "next/link"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 function ViewLabel({ children }: { children: React.ReactNode }) {
   const { pending } = useLinkStatus()
   return (
-    <span className="inline-flex items-center gap-1.5" aria-busy={pending}>
-      {pending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-      {children}
-    </span>
+    <span aria-busy={pending} className={cn("transition-opacity", pending && "opacity-50")}>{children}</span>
   )
 }
 

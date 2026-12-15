@@ -1,7 +1,7 @@
 "use client"
 
 import { Popover } from "@base-ui/react/popover"
-import { LoaderCircle, RefreshCw, UserRound } from "lucide-react"
+import { RefreshCw, UserRound } from "lucide-react"
 import { MotionConfig } from "motion/react"
 import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
@@ -28,9 +28,10 @@ const nav = [
   { href: "/notes", label: "문제" },
 ]
 
-function NavigationProgress() {
+// 이동 중인 링크는 글자만 흐리게 해서, 옆에 스피너를 끼워 메뉴가 밀리지 않게 한다.
+function NavLabel({ active, children }: { active: boolean; children: React.ReactNode }) {
   const { pending } = useLinkStatus()
-  return pending ? <LoaderCircle className="size-3.5 animate-spin" role="status" aria-label="페이지 이동 중" /> : null
+  return <span aria-busy={pending} className={cn("transition-opacity", pending && "opacity-50", active && "underline decoration-primary decoration-2 underline-offset-[7px]")}>{children}</span>
 }
 
 function NavLinks({ pendingFriendRequestCount }: { pendingFriendRequestCount: number }) {
@@ -52,8 +53,7 @@ function NavLinks({ pendingFriendRequestCount }: { pendingFriendRequestCount: nu
                 : "text-muted-foreground hover:bg-muted/65 hover:text-foreground",
             )}
           >
-            <span className={cn(active && "underline decoration-primary decoration-2 underline-offset-[7px]")}>{item.label}</span>
-            <NavigationProgress />
+            <NavLabel active={active}>{item.label}</NavLabel>
             {item.href === "/friends" && pendingFriendRequestCount > 0 && (
               <Badge className="h-5 min-w-5 justify-center rounded-full px-1.5 text-[10px]" aria-label={`받은 친구 요청 ${pendingFriendRequestCount}건`}>
                 {pendingFriendRequestCount > 99 ? "99+" : pendingFriendRequestCount}
