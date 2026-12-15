@@ -1,6 +1,6 @@
 "use client"
 
-import { usePendingAction } from "@/lib/use-pending-action"
+import { useActionTransition, usePendingAction } from "@/lib/use-pending-action"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { RealtimeChannel } from "@supabase/supabase-js"
 import { LoaderCircle, MessageSquare, RefreshCw, Send, WifiOff } from "lucide-react"
@@ -51,7 +51,7 @@ const DEGRADED_SYNC_INTERVAL_MS = 5_000
 const COMMENT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 type RealtimeStatus = "connecting" | "connected" | "degraded"
-type RecentSyncTrigger = "polling" | "realtime-subscribed" | "visibility"
+type RecentSyncTrigger = "polling" | "realtime-subscribed" | "visibility" | "manual"
 
 function describeSyncError(error: unknown) {
   if (!error || typeof error !== "object") return { message: String(error) }
@@ -97,6 +97,9 @@ export function StudyLounge({
   const [activeMentionIndex, setActiveMentionIndex] = useState(0)
   const { pending, start: startPending, finish: finishPending } = usePendingAction()
   const [loadingInitial, setLoadingInitial] = useState(true)
+  // 처음 불러오기에 실패하면 "첫 메시지를 남겨보세요" 대신 실패와 다시 시도를 보여 준다. 이후 동기화가 성공하면 풀린다.
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [retrying, runRetry] = useActionTransition()
   const loadingOlderRef = useRef(false)
   const reconnectPendingRef = useRef(false)
   const [loadingOlder, setLoadingOlder] = useState(false)
@@ -178,6 +181,7 @@ export function StudyLounge({
     try {
       const page = await fetchCommentPage()
       setComments((current) => mergeComments(current, page.comments))
+      setLoadFailed(false)
       console.info("study lounge recent sync completed", {
         studyId,
         trigger,
@@ -266,7 +270,7 @@ export function StudyLounge({
         })
         .catch((error) => {
           console.error("study lounge initial sync failed", { studyId, error: describeSyncError(error) })
-          toast.error(error instanceof Error ? error.message : "라운지 메시지를 불러오지 못했습니다.")
+          setLoadFailed(true)
         })
         .finally(() => setLoadingInitial(false))
     }
@@ -494,6 +498,11 @@ export function StudyLounge({
         <div ref={scrollAreaRef} className={cn("flex flex-col gap-4 overflow-y-auto overscroll-contain pr-2", compact ? "min-h-0 flex-1" : "h-72 sm:h-80")} aria-live="polite">
           {loadingInitial ? (
             <div className="flex h-full shrink-0 items-center justify-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />메시지를 불러오는 중...</div>
+          ) : loadFailed && comments.length === 0 ? (
+            <div role="alert" className="flex h-full shrink-0 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+              메시지를 불러오지 못했어요
+              <Button type="button" variant="outline" size="sm" disabled={retrying} aria-busy={retrying} onClick={() => runRetry(() => loadRecentComments("manual"))}>다시 시도</Button>
+            </div>
           ) : comments.length === 0 ? (
             <div className="flex h-full shrink-0 flex-col items-center justify-center text-center">
               <MessageSquare className="mb-2 size-7 text-muted-foreground/50" />

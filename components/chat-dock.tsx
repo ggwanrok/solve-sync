@@ -4,7 +4,6 @@ import { ExternalLink, MessageCircle, Plus, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { toast } from "sonner"
 import { ChatWindow } from "@/components/chat-window"
 import { NewChatDialog, type ChatFriend } from "@/components/new-chat-dialog"
 import { StudyLounge, type LoungeProfile } from "@/components/study-lounge"
@@ -63,6 +62,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   // 1:1 방은 첫 메시지 전까지 목록에 없으므로 열려 있는 동안만 여기 보관한다.
   const [draftRooms, setDraftRooms] = useState<Record<string, ChatRoom>>({})
   const [messagesByRoom, setMessagesByRoom] = useState<Record<string, ChatMessage[]>>({})
+  const [messageLoadFailed, setMessageLoadFailed] = useState<Record<string, boolean>>({})
   const [hasOlderByRoom, setHasOlderByRoom] = useState<Record<string, boolean>>({})
   // 대화창은 하나만 띄운다. windowShown이 false면 목록 뒤로 들어가는 중이거나 닫힌 상태다.
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -142,8 +142,12 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     let query = createClient().from("chat_messages").select(MESSAGE_COLUMNS).eq("room_id", roomId)
     if (before) query = query.lt("created_at", before)
     const { data, error } = await query.order("created_at", { ascending: false }).limit(PAGE_SIZE)
-    if (error) throw new Error("메시지를 불러오지 못했습니다.")
+    if (error) {
+      if (!before) setMessageLoadFailed((current) => ({ ...current, [roomId]: true }))
+      throw new Error("메시지를 불러오지 못했습니다.")
+    }
     const page = ((data || []) as ChatMessage[]).reverse()
+    setMessageLoadFailed((current) => current[roomId] ? { ...current, [roomId]: false } : current)
     setMessagesByRoom((current) => ({ ...current, [roomId]: mergeChatMessages(current[roomId] || [], page) }))
     if (!before || page.length < PAGE_SIZE) setHasOlderByRoom((current) => ({ ...current, [roomId]: before ? false : page.length === PAGE_SIZE }))
   }, [])
@@ -208,13 +212,17 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     setLounges((current) => current?.map((lounge) => lounge.id === studyId ? { ...lounge, unread_count: 0 } : lounge) ?? current)
   }, [showWindow])
 
+  // 실패는 대화창 안에 "다시 시도"로 보여 주므로 토스트를 따로 띄우지 않는다.
+  const loadRoomMessages = useCallback((roomId: string) => {
+    setMessageLoadFailed((current) => current[roomId] ? { ...current, [roomId]: false } : current)
+    void fetchMessages(roomId).catch(() => undefined)
+  }, [fetchMessages])
+
   const openRoom = useCallback((roomId: string) => {
     showWindow("chat", roomId)
     patchRoom(roomId, (room) => ({ ...room, unread_count: 0 }))
-    if (!loadedMessagesRef.current[roomId]) {
-      void fetchMessages(roomId).catch((error) => toast.error(error instanceof Error ? error.message : "메시지를 불러오지 못했습니다."))
-    }
-  }, [fetchMessages, patchRoom, showWindow])
+    if (!loadedMessagesRef.current[roomId]) loadRoomMessages(roomId)
+  }, [loadRoomMessages, patchRoom, showWindow])
 
 
   useEffect(() => {
@@ -469,6 +477,8 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       room={activeRoom}
       viewerId={viewerId}
       messages={messagesByRoom[activeRoom.id] || []}
+      status={messagesByRoom[activeRoom.id] ? "ready" : messageLoadFailed[activeRoom.id] ? "failed" : "loading"}
+      onRetry={() => loadRoomMessages(activeRoom.id)}
       hasOlder={hasOlderByRoom[activeRoom.id] ?? false}
       visible={windowShown && panelOpen && pageVisible}
       onClose={closeWindow}

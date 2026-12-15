@@ -88,7 +88,8 @@ function periodDateLabel(period: HistoryPeriod, goalPeriod: "daily" | "weekly") 
   return `${dateFormatter.format(start)} – ${dateFormatter.format(inclusiveEnd)}`
 }
 
-function ProblemList({ id, problems, open, loading }: { id: string; problems: StudyProgressProblem[]; open: boolean; loading: boolean }) {
+// problems가 null이면 불러오기에 실패한 것이다. 빈 배열("카운트된 문제가 없습니다")과 구분한다.
+function ProblemList({ id, problems, open, loading }: { id: string; problems: StudyProgressProblem[] | null; open: boolean; loading: boolean }) {
   return (
     <div
       id={id}
@@ -104,6 +105,8 @@ function ProblemList({ id, problems, open, loading }: { id: string; problems: St
           <p className="mb-2 text-xs font-medium text-muted-foreground">카운트된 문제</p>
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />문제 목록을 불러오는 중...</div>
+          ) : problems === null ? (
+            <p role="alert" className="py-2 text-xs text-muted-foreground">문제 목록을 불러오지 못했어요. 접었다 다시 펼치면 다시 불러와요.</p>
           ) : problems.length ? (
             <ul className="space-y-1.5">
               {problems.map((problem) => (
@@ -153,7 +156,7 @@ function MemberProgressCard({
   progressLabel: string
   showProgress: boolean
   open: boolean
-  problems: StudyProgressProblem[]
+  problems: StudyProgressProblem[] | null
   loadingProblems: boolean
   onToggle: () => void
 }) {
@@ -222,7 +225,7 @@ function HistoryMemberRow({
   member: StudyProgressHistoryEntry
   goalCount: number
   open: boolean
-  problems: StudyProgressProblem[]
+  problems: StudyProgressProblem[] | null
   loadingProblems: boolean
   onToggle: () => void
 }) {
@@ -269,6 +272,7 @@ function HistoryCard({
   openMemberKeys,
   problemsByKey,
   loadingProblemKeys,
+  failedProblemKeys,
   onToggle,
   onToggleMember,
 }: {
@@ -279,6 +283,7 @@ function HistoryCard({
   openMemberKeys: ReadonlySet<string>
   problemsByKey: Record<string, StudyProgressProblem[]>
   loadingProblemKeys: Record<string, boolean>
+  failedProblemKeys: Record<string, boolean>
   onToggle: () => void
   onToggleMember: (member: StudyProgressHistoryEntry) => void
 }) {
@@ -322,7 +327,7 @@ function HistoryCard({
                     member={member}
                     goalCount={goalCount}
                     open={openMemberKeys.has(memberKey)}
-                    problems={problemsByKey[memberKey] || []}
+                    problems={problemsByKey[memberKey] ?? (failedProblemKeys[memberKey] ? null : [])}
                     loadingProblems={Boolean(loadingProblemKeys[memberKey])}
                     onToggle={() => onToggleMember(member)}
                   />
@@ -365,6 +370,7 @@ export function StudyProgress({
   const [openHistoryMembers, setOpenHistoryMembers] = useState<Set<string>>(() => new Set())
   const [problemsByKey, setProblemsByKey] = useState<Record<string, StudyProgressProblem[]>>({})
   const [loadingProblemKeys, setLoadingProblemKeys] = useState<Record<string, boolean>>({})
+  const [failedProblemKeys, setFailedProblemKeys] = useState<Record<string, boolean>>({})
   const currentProgressSignature = currentMembers.map((member) => `${member.userId}:${member.solvedCount}`).join("|")
 
   async function loadHistoryPage(page: number, order: HistoryOrder) {
@@ -396,7 +402,8 @@ export function StudyProgress({
       setOpenHistoryPeriod(null)
       setOpenHistoryMembers(new Set())
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "지난 기록을 불러오지 못했습니다.")
+      // 첫 페이지 실패는 아래 "다시 시도" 카드로 보여 준다. 이미 목록이 있으면 그대로 두고 토스트만 띄운다.
+      if (historyLoaded) toast.error(error instanceof Error ? error.message : "지난 기록을 불러오지 못했습니다.")
     } finally {
       historyRequestRef.current = false
       setLoadingHistory(false)
@@ -407,6 +414,7 @@ export function StudyProgress({
     if (Object.prototype.hasOwnProperty.call(problemsByKey, key) || problemRequestsRef.current.has(key)) return
     problemRequestsRef.current.add(key)
     setLoadingProblemKeys((current) => ({ ...current, [key]: true }))
+    setFailedProblemKeys((current) => current[key] ? { ...current, [key]: false } : current)
     try {
       const { data, error } = await supabaseRef.current.rpc("study_member_period_solve_events", {
         target_study: studyId,
@@ -427,8 +435,8 @@ export function StudyProgress({
         acceptedAt: problem.accepted_at,
       }))
       setProblemsByKey((current) => ({ ...current, [key]: problems }))
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "문제 목록을 불러오지 못했습니다.")
+    } catch {
+      setFailedProblemKeys((current) => ({ ...current, [key]: true }))
     } finally {
       problemRequestsRef.current.delete(key)
       setLoadingProblemKeys((current) => ({ ...current, [key]: false }))
@@ -508,7 +516,7 @@ export function StudyProgress({
         progressLabel={`${currentLabel} 풀이`}
         showProgress={canViewProgress}
         open={openCurrentMembers.has(member.userId)}
-        problems={problemsByKey[problemKey] || []}
+        problems={problemsByKey[problemKey] ?? (failedProblemKeys[problemKey] ? null : [])}
         loadingProblems={Boolean(loadingProblemKeys[problemKey])}
         onToggle={() => toggleCurrentMember(member)}
       />
@@ -565,7 +573,14 @@ export function StudyProgress({
           </div>
           {loadingHistory ? (
             <Card><CardContent className="flex min-h-48 items-center justify-center gap-2 p-6 text-sm text-muted-foreground"><LoaderCircle className="size-5 animate-spin" />지난 기록을 불러오는 중...</CardContent></Card>
-          ) : historyLoaded && historyPeriods.length === 0 ? (
+          ) : !historyLoaded ? (
+            <Card>
+              <CardContent role="alert" className="flex min-h-48 flex-col items-center justify-center gap-3 p-6 text-sm text-muted-foreground">
+                지난 기록을 불러오지 못했어요
+                <Button type="button" variant="outline" size="sm" onClick={() => void loadHistoryPage(1, historyOrder)}>다시 시도</Button>
+              </CardContent>
+            </Card>
+          ) : historyPeriods.length === 0 ? (
             <Card>
               <CardContent className="flex min-h-48 flex-col items-center justify-center p-6 text-center">
                 <History className="mb-3 size-7 text-muted-foreground/50" />
@@ -587,6 +602,7 @@ export function StudyProgress({
                   openMemberKeys={openHistoryMembers}
                   problemsByKey={problemsByKey}
                   loadingProblemKeys={loadingProblemKeys}
+                  failedProblemKeys={failedProblemKeys}
                   onToggle={() => toggleHistoryPeriod(period.periodStart)}
                   onToggleMember={toggleHistoryMember}
                 />

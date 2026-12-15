@@ -32,9 +32,11 @@ export function ChatWindow({
   room,
   viewerId,
   messages,
+  status,
   hasOlder,
   visible,
   onClose,
+  onRetry,
   onLoadOlder,
   onSent,
   onLeft,
@@ -42,9 +44,12 @@ export function ChatWindow({
   room: ChatRoom
   viewerId: string
   messages: ChatMessage[]
+  // 처음 불러오는 중이거나 실패했을 때 빈 대화("첫 메시지를 보내보세요")로 보이지 않게 구분한다.
+  status: "loading" | "failed" | "ready"
   hasOlder: boolean
   visible: boolean
   onClose(): void
+  onRetry(): void
   onLoadOlder(): Promise<void>
   onSent(message: ChatMessage): void
   onLeft(): void
@@ -206,7 +211,16 @@ export function ChatWindow({
       }} className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-3">
         {loadingOlder && <LoaderCircle className="mx-auto size-4 animate-spin text-muted-foreground" />}
         {messages.length === 0 && pending.length === 0 && (
-          <p className="m-auto text-center text-xs text-muted-foreground">첫 메시지를 보내보세요.</p>
+          status === "loading" ? (
+            <p className="loading-delayed m-auto text-xs text-muted-foreground">불러오는 중</p>
+          ) : status === "failed" ? (
+            <div role="alert" className="m-auto flex flex-col items-center gap-2 text-xs text-muted-foreground">
+              메시지를 불러오지 못했어요
+              <Button type="button" variant="outline" size="xs" onClick={onRetry}>다시 시도</Button>
+            </div>
+          ) : (
+            <p className="m-auto text-center text-xs text-muted-foreground">첫 메시지를 보내보세요.</p>
+          )
         )}
         {messages.map((message, index) => {
           if (!message.sender_id) {

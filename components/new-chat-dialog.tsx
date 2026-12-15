@@ -31,6 +31,9 @@ export function NewChatDialog({
   onSubmit(friends: ChatFriend[], name: string | null): Promise<void>
 }) {
   const [friends, setFriends] = useState<ChatFriend[] | null>(null)
+  // 친구 목록 조회 실패를 "친구가 없음"과 구분한다. attempt를 올리면 다시 불러온다.
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState("")
   const [selected, setSelected] = useState<string[]>([])
   const [name, setName] = useState("")
@@ -42,6 +45,7 @@ export function NewChatDialog({
     setSelected([])
     setName("")
     setError(null)
+    setLoadFailed(false)
     onOpenChange(false)
   }
 
@@ -54,14 +58,14 @@ export function NewChatDialog({
       .then(({ data, error: loadError }) => {
         if (!active) return
         if (loadError) {
-          setError("친구 목록을 불러오지 못했습니다.")
-          setFriends([])
+          setLoadFailed(true)
           return
         }
+        setLoadFailed(false)
         setFriends((data || []).map((row) => row.friend as unknown as ChatFriend | null).filter((friend): friend is ChatFriend => Boolean(friend)))
       })
     return () => { active = false }
-  }, [open])
+  }, [open, attempt])
 
   const visible = useMemo(() => {
     const keyword = query.trim().toLowerCase()
@@ -111,7 +115,12 @@ export function NewChatDialog({
           )}
           <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="친구 검색" aria-label="친구 검색" />
           <div className="max-h-72 overflow-y-auto rounded-xl border">
-            {friends === null ? (
+            {friends === null && loadFailed ? (
+              <div role="alert" className="flex flex-col items-center gap-2 py-8 text-sm text-muted-foreground">
+                친구 목록을 불러오지 못했어요
+                <Button type="button" variant="outline" size="sm" onClick={() => { setLoadFailed(false); setAttempt((value) => value + 1) }}>다시 시도</Button>
+              </div>
+            ) : friends === null ? (
               <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />불러오는 중</p>
             ) : friends.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
