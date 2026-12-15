@@ -106,6 +106,24 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   }, [])
 
   const draftRoomsRef = useRef(draftRooms)
+  const windowRef = useRef<HTMLDivElement>(null)
+  const returnFocusRef = useRef<HTMLElement | null>(null)
+
+  // 대화창이 열리면 키보드 포커스를 대화창으로(데스크톱은 바로 입력칸, 휴대폰은 키보드가 튀어나오지 않게 창 자체로) 옮기고,
+  // 닫히면 열기 전에 있던 곳(목록의 방 등)으로 돌려준다. 닫힌 창은 inert라 포커스가 body로 빠진 상태다.
+  useEffect(() => {
+    const node = windowRef.current
+    if (!node) return
+    if (windowShown) {
+      if (!node.contains(document.activeElement)) returnFocusRef.current = document.activeElement as HTMLElement | null
+      const input = desktop ? node.querySelector<HTMLElement>("input:not([type=hidden]):not(:disabled), textarea:not(:disabled)") : null
+      ;(input ?? node).focus({ preventScroll: true })
+    } else if (document.activeElement === document.body || node.contains(document.activeElement)) {
+      const target = returnFocusRef.current
+      returnFocusRef.current = null
+      if (target?.isConnected) target.focus({ preventScroll: true })
+    }
+  }, [windowShown, activeId, desktop])
 
   const closeWindow = useCallback(() => {
     window.clearTimeout(slideTimerRef.current)
@@ -524,9 +542,11 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
 
   const chatWindow = windowContent && (
     <div
+      ref={windowRef}
+      tabIndex={-1}
       inert={!windowShown}
       className={cn(
-        "bg-card motion-reduce:transition-none",
+        "bg-card outline-none motion-reduce:transition-none",
         desktop
           // 목록 카드와 폭이 같아야 뒤로 들어갔을 때 삐져나오지 않는다.
           ? "relative z-0 h-[28rem] w-80 overflow-hidden rounded-2xl border shadow-overlay"
