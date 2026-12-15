@@ -15,11 +15,13 @@ export const getViewer = cache(async () => {
 export const getViewerProfile = cache(async () => {
   const { supabase, user } = await getViewer()
   if (!user) return null
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .select("handle,nickname,bio,avatar_url,guide_completed_at,problem_memo_prompt_enabled")
     .eq("id", user.id)
     .maybeSingle()
+  // 조회 실패를 "프로필 없음"으로 바꾸면 가입한 사람이 온보딩으로 보내진다. 실패는 오류 화면(error.tsx)으로 넘긴다.
+  if (error) throw new Error("프로필을 불러오지 못했습니다.")
   return data
 })
 
