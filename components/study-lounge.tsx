@@ -412,7 +412,9 @@ export function StudyLounge({
     setSelectedMentionIds([])
     messageInputRef.current?.focus()
     try {
-      const inserted = await addStudyComment(studyId, nextMessage, nextMentionIds)
+      const result = await addStudyComment(studyId, nextMessage, nextMentionIds)
+      if (!result.ok) throw new Error(result.message)
+      const inserted = result.comment
       setComments((current) => {
         const withoutOptimistic = current.filter((comment) => comment.id !== optimisticId)
         return appendComment(withoutOptimistic, {
@@ -424,7 +426,7 @@ export function StudyLounge({
       setComments((current) => current.filter((comment) => comment.id !== optimisticId))
       setMessage((current) => current || nextMessage)
       setSelectedMentionIds((current) => current.length > 0 ? current : nextMentionIds)
-      toast.error(error instanceof Error ? error.message : "메시지를 보내지 못했어요.")
+      toast.error(error instanceof Error && /[가-힣]/.test(error.message) ? error.message : "메시지를 보내지 못했어요.")
     } finally {
       finishPending()
     }

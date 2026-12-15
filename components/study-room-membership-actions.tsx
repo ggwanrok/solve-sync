@@ -23,13 +23,16 @@ export function StudyRoomMembershipActions({ studyId, isOwner, isMember }: { stu
   function execute() {
     runAction(async () => {
       try {
-        if (isOwner) await deleteStudyRoom(studyId)
-        else await leaveStudyRoom(studyId)
+        const result = isOwner ? await deleteStudyRoom(studyId) : await leaveStudyRoom(studyId)
+        if (!result.ok) {
+          toast.error(result.message)
+          return
+        }
         toast.success(isOwner ? "스터디룸을 삭제했습니다." : "스터디룸에서 나왔습니다.")
         router.push("/study")
         router.refresh()
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : `${label} 처리에 실패했습니다.`)
+      } catch {
+        toast.error(`${label}에 실패했습니다. 잠시 후 다시 시도해 주세요.`)
       }
     })
   }

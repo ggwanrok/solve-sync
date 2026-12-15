@@ -116,12 +116,16 @@ export function StudyRoomMembers({
       formData.set("requestId", member.friendRequestId)
       formData.set("decision", "accept")
       formData.set("studyId", studyId)
-      await respondFriendRequest(formData)
+      const result = await respondFriendRequest(formData)
+      if (!result.ok) {
+        toast.error(result.message)
+        return
+      }
       setStatuses((current) => ({ ...current, [member.userId]: "friend" }))
       toast.success(`${memberName(member.profile)}님과 친구가 되었습니다.`)
       router.refresh()
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "친구 요청을 수락하지 못했습니다.")
+    } catch {
+      toast.error("친구 요청을 수락하지 못했습니다. 잠시 후 다시 시도해 주세요.")
     } finally {
       actions.finish(`friend:${member.userId}`)
     }

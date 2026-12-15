@@ -38,11 +38,15 @@ export function StudyRoomPasswordForm({ studyId, roomName }: { studyId: string; 
           if (!password || pending) return
           runAction(async () => {
             try {
-              await verifyStudyRoomPassword(studyId, password)
+              const result = await verifyStudyRoomPassword(studyId, password)
+              if (!result.ok) {
+                toast.error(result.message)
+                return
+              }
               toast.success("비밀번호가 확인되었습니다.")
               router.refresh()
-            } catch (error) {
-              toast.error(error instanceof Error ? error.message : "비밀번호를 확인하지 못했습니다.")
+            } catch {
+              toast.error("비밀번호를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.")
             }
           })
         }}>

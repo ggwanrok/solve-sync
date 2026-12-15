@@ -48,7 +48,7 @@ export function CreateStudyDialog() {
     }
     if (!startPending()) return
     try {
-      await createStudyRoom({
+      const result = await createStudyRoom({
         name: name.trim(),
         description: description.trim(),
         goalPeriod: unit === "일" ? "daily" : "weekly",
@@ -56,10 +56,14 @@ export function CreateStudyDialog() {
         minDifficulty,
         password: isPrivate ? password : null,
       })
+      if (!result.ok) {
+        toast.error(result.message)
+        return
+      }
       toast.success(`'${name.trim()}' 스터디룸을 만들었어요!`)
       setOpen(false); setName(""); setDescription(""); setCount(5); setMinDifficulty(0); setUnit("주"); setIsPrivate(false); setPassword(""); setPasswordTouched(false)
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "스터디룸을 만들지 못했어요.")
+    } catch {
+      toast.error("스터디룸을 만들지 못했어요. 잠시 후 다시 시도해 주세요.")
     } finally { finishPending() }
   }
 

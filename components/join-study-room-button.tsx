@@ -26,11 +26,15 @@ export function JoinStudyRoomButton({ studyId }: { studyId: string }) {
       )}
       <Button type="button" className="gap-2" disabled={pending} aria-busy={pending} onClick={() => runAction(async () => {
         try {
-          await joinStudyRoom(studyId)
+          const result = await joinStudyRoom(studyId)
+          if (!result.ok) {
+            toast.error(result.message)
+            return
+          }
           toast.success("스터디룸에 참여했습니다.")
           router.refresh()
-        } catch (error) {
-          toast.error(error instanceof Error ? error.message : "스터디룸에 참여하지 못했습니다.")
+        } catch {
+          toast.error("스터디룸에 참여하지 못했습니다. 잠시 후 다시 시도해 주세요.")
         }
       })}><UserPlus className="size-4" />참여하기</Button>
     </>

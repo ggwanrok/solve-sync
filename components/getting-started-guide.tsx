@@ -1,7 +1,7 @@
 "use client"
 
 import { usePendingAction } from "@/lib/use-pending-action"
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import { Check, Chrome, LogIn, SearchCheck } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -14,29 +14,40 @@ const steps = [
   { icon: SearchCheck, title: "연동 확인", description: "프로그래머스에서 문제를 제출하면 대시보드에 풀이 기록이 쌓입니다. 여러 PC는 각 PC에서 한 번씩 같은 방식으로 연결하세요." },
 ]
 
+// "나중에 하기"는 저장하지 않고 이 탭에서만 닫는다. 브라우저를 다시 열면 안내가 다시 뜬다.
+const DEFERRED_KEY = "solvesync:getting-started-deferred"
+const noSubscribe = () => () => {}
+
 export function GettingStartedGuide({ deviceConnected }: { deviceConnected: boolean }) {
   const [open, setOpen] = useState(true)
+  const deferred = useSyncExternalStore(noSubscribe, () => window.sessionStorage.getItem(DEFERRED_KEY) === "1", () => false)
   const [step, setStep] = useState(deviceConnected ? 2 : 0)
-  const [finishIntent, setFinishIntent] = useState<"later" | "done" | null>(null)
   const { pending, start: startPending, finish: finishPending } = usePendingAction()
   const router = useRouter()
 
-  async function finish(intent: "later" | "done") {
+  function later() {
+    window.sessionStorage.setItem(DEFERRED_KEY, "1")
+    setOpen(false)
+  }
+
+  async function finish() {
     if (!startPending()) return
-    setFinishIntent(intent)
     try {
-      await completeGettingStartedGuide()
+      const result = await completeGettingStartedGuide()
+      if (!result.ok) {
+        toast.error(result.message)
+        return
+      }
       setOpen(false)
       router.refresh()
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "안내 완료 상태를 저장하지 못했습니다.")
+    } catch {
+      toast.error("안내 완료 상태를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.")
     } finally {
       finishPending()
-      setFinishIntent(null)
     }
   }
 
-  if (!open) return null
+  if (!open || deferred) return null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="getting-started-title">
@@ -53,10 +64,10 @@ export function GettingStartedGuide({ deviceConnected }: { deviceConnected: bool
           })}
         </div>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-          <Button type="button" variant="ghost" onClick={() => finish("later")} disabled={pending} aria-busy={pending && finishIntent === "later"}>나중에 하기</Button>
+          <Button type="button" variant="ghost" onClick={later} disabled={pending}>나중에 하기</Button>
           {step === 0 && <Button type="button" onClick={() => setStep(1)}>확장 프로그램을 열었어요</Button>}
           {step === 1 && <Button type="button" onClick={() => setStep(2)}>기기 연결을 완료했어요</Button>}
-          {step === 2 && <Button type="button" onClick={() => finish("done")} disabled={pending} aria-busy={pending && finishIntent === "done"}>안내 완료</Button>}
+          {step === 2 && <Button type="button" onClick={finish} disabled={pending} aria-busy={pending}>안내 완료</Button>}
         </div>
       </div>
     </div>

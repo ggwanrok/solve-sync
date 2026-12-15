@@ -22,12 +22,16 @@ export function RespondFriendRequestButtons({ requestId }: { requestId: string }
         const data = new FormData()
         data.set("requestId", requestId)
         data.set("decision", nextDecision)
-        await respondFriendRequest(data)
+        const result = await respondFriendRequest(data)
+        if (!result.ok) {
+          toast.error(result.message)
+          return
+        }
         setCompleted(true)
         toast.success(nextDecision === "accept" ? "친구 요청을 수락했습니다." : "친구 요청을 거절했습니다.")
         router.refresh()
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "친구 요청을 처리하지 못했습니다.")
+      } catch {
+        toast.error("친구 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.")
       }
     })
   }

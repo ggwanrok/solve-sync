@@ -9,6 +9,12 @@ import { findStudyMentionMatches, normalizeStudyMentionNickname, type StudyMenti
 import { createAdminClient } from "@/utils/supabase/admin"
 import { normalizeProblemMemoInput, type ProblemMemoInput } from "@/lib/problem-memo"
 
+// 서버 액션에서 던진 오류는 운영 빌드에서 메시지가 지워져 화면에 영어 일반 문구가 뜬다.
+// 그래서 실패는 던지지 않고 { ok: false, message }로 돌려준다. SQL이 올린 한글 메시지는 그대로, 그 밖에는 화면 문구를 쓴다.
+function failure(error: { message: string }, fallback: string) {
+  return { ok: false as const, message: /[가-힣]/.test(error.message) ? error.message : fallback }
+}
+
 async function userClient() {
   const { supabase, user } = await getViewer()
   if (!user) redirect("/login")
@@ -59,10 +65,11 @@ export async function respondFriendRequest(formData: FormData) {
     request_id: String(formData.get("requestId")),
     accept: formData.get("decision") === "accept",
   })
-  if (error) throw new Error(error.message)
+  if (error) return failure(error, "친구 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/friends")
   revalidatePath("/", "layout")
   revalidateStudyFrom(formData)
+  return { ok: true as const }
 }
 
 export async function cancelFriendRequest(requestId: string) {
@@ -125,8 +132,9 @@ export async function createStudyRoom(input: { name: string; description: string
     room_min_difficulty: input.minDifficulty,
     room_password: input.password,
   })
-  if (error) throw new Error(error.message)
+  if (error) return failure(error, "스터디룸을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/study")
+  return { ok: true as const }
 }
 
 export async function addStudyComment(studyId: string, message: string, mentionedUserIds: string[] = []) {
@@ -137,7 +145,7 @@ export async function addStudyComment(studyId: string, message: string, mentione
     .insert({ study_id: studyId, author_id: user.id, message: normalizedMessage })
     .select("id,study_id,author_id,message,created_at")
     .single()
-  if (error) throw new Error(error.message)
+  if (error) return failure(error, "메시지를 보내지 못했습니다. 잠시 후 다시 시도해 주세요.")
 
   await notifyStudyCommentMentions({
     studyId,
@@ -147,7 +155,7 @@ export async function addStudyComment(studyId: string, message: string, mentione
     mentionedUserIds,
   })
 
-  return data
+  return { ok: true as const, comment: data }
 }
 
 type StudyCommentMentionInput = {
@@ -294,24 +302,27 @@ export async function verifyStudyRoomPassword(studyId: string, password: string)
     target_study: studyId,
     provided_password: password,
   })
-  if (error) throw new Error(error.message)
-  if (!data) throw new Error("비밀번호가 올바르지 않습니다.")
+  if (error) return failure(error, "비밀번호를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+  if (!data) return { ok: false as const, message: "비밀번호가 올바르지 않습니다." }
   revalidatePath(`/study/${studyId}`)
+  return { ok: true as const }
 }
 
 export async function joinStudyRoom(studyId: string) {
   const { supabase } = await userClient()
   const { error } = await supabase.rpc("join_study_room", { target_study: studyId })
-  if (error) throw new Error(error.message)
+  if (error) return failure(error, "스터디룸에 참여하지 못했습니다. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/study")
   revalidatePath(`/study/${studyId}`)
+  return { ok: true as const }
 }
 
 export async function completeGettingStartedGuide() {
   const { supabase, user } = await userClient()
   const { error } = await supabase.from("profiles").update({ guide_completed_at: new Date().toISOString() }).eq("id", user.id)
-  if (error) throw new Error(error.message)
+  if (error) return failure(error, "안내 완료 상태를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/")
+  return { ok: true as const }
 }
 
 export async function saveProblemMemo(input: ProblemMemoInput) {
@@ -352,14 +363,16 @@ export async function saveProblemMemo(input: ProblemMemoInput) {
 export async function deleteStudyRoom(studyId: string) {
   const { supabase } = await userClient()
   const { error } = await supabase.rpc("delete_study_room", { target_study: studyId })
-  if (error) throw new Error(error.message)
+  if (error) return failure(error, "스터디룸을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/study")
+  return { ok: true as const }
 }
 
 export async function leaveStudyRoom(studyId: string) {
   const { supabase } = await userClient()
   const { error } = await supabase.rpc("leave_study_room", { target_study: studyId })
-  if (error) throw new Error(error.message)
+  if (error) return failure(error, "스터디룸에서 나가지 못했습니다. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/study")
   revalidatePath(`/study/${studyId}`)
+  return { ok: true as const }
 }
