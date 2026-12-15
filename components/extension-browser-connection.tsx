@@ -177,7 +177,7 @@ export function ExtensionConnectionMenu() {
 export function ExtensionBrowserStatusPanel({ className }: { className?: string }) {
   const { status, recheck } = useExtensionConnection()
   return (
-    <div className={cn("rounded-xl bg-card p-3 shadow-sm", className)}>
+    <div className={cn("rounded-xl bg-card p-3", className)}>
       <div role="status" className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-medium">현재 브라우저</p>

@@ -23,11 +23,11 @@ export function StudyDailyChampionBanner({ champions, className }: { champions: 
             key={champion.userId}
             name={championName(champion)}
             imageUrl={champion.avatarUrl}
-            className="size-11 border-2 border-background shadow-sm"
+            className="size-11 border-2 border-background"
           />
         ))}
         {champions.length > 2 && (
-          <span className="relative flex size-11 items-center justify-center rounded-full border-2 border-background bg-secondary text-[11px] font-semibold text-muted-foreground shadow-sm">
+          <span className="relative flex size-11 items-center justify-center rounded-full border-2 border-background bg-secondary text-[11px] font-semibold text-muted-foreground">
             +{champions.length - 2}
           </span>
         )}
@@ -36,7 +36,7 @@ export function StudyDailyChampionBanner({ champions, className }: { champions: 
         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground"><Crown className="size-3 text-warning" />오늘의 풀이왕</span>
         <p className="mt-1 truncate text-base font-semibold leading-tight tracking-tight">{nameLabel}</p>
       </div>
-      <div className="shrink-0 rounded-xl bg-card/80 px-3 py-2 text-center shadow-sm">
+      <div className="shrink-0 rounded-xl bg-card/80 px-3 py-2 text-center">
         <p className="text-xl font-semibold leading-none tabular-nums text-foreground">{primaryChampion.solvedCount}</p>
         <p className="mt-1 text-[11px] font-semibold text-muted-foreground">문제</p>
       </div>

@@ -171,27 +171,27 @@ export function MemberProfileDialog({
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-card p-4 shadow-sm">
+              <div className="rounded-xl bg-card p-4">
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Crown className="size-3.5" />{DASHBOARD_RANKING_LABELS[rankingType]} 순위</p>
                 <p className="mt-1 text-2xl font-semibold tracking-tight">
                   {ranking.rankingPosition ? `${formatNumber(ranking.rankingPosition)}위` : "집계 전"}
                 </p>
               </div>
-              <div className="rounded-xl bg-card p-4 shadow-sm">
+              <div className="rounded-xl bg-card p-4">
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><BarChart3 className="size-3.5" />랭킹 점수</p>
                 <p className="mt-1 text-2xl font-semibold tracking-tight">{formatNumber(ranking.rankingScore)}점</p>
               </div>
             </div>
 
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl bg-card px-4 py-3 shadow-sm">
+              <div className="rounded-xl bg-card px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-medium">알고리즘</p>
                   <p className="text-sm font-semibold tabular-nums">{formatNumber(ranking.algorithmScore)}점</p>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{formatNumber(ranking.algorithmSolved)}문제 해결</p>
               </div>
-              <div className="rounded-xl bg-card px-4 py-3 shadow-sm">
+              <div className="rounded-xl bg-card px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-medium">SQL</p>
                   <p className="text-sm font-semibold tabular-nums">{formatNumber(ranking.sqlScore)}점</p>

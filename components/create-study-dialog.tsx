@@ -110,7 +110,7 @@ export function CreateStudyDialog() {
                 </SelectContent>
               </Select>
               <span className="text-sm text-muted-foreground">당</span>
-              <div className="flex items-center rounded-xl bg-card shadow-sm ring-1 ring-foreground/10">
+              <div className="flex items-center rounded-xl bg-card ring-1 ring-foreground/10">
                 <Button
                   type="button"
                   variant="ghost"

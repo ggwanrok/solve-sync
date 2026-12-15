@@ -201,9 +201,9 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                     <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="문제명, 알고리즘 검색" placeholder="문제명, 알고리즘 검색" className="pl-8" />
                   </div>
-                  <div role="group" aria-label="문제 메모 필터" className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-muted/70 p-1">
+                  <div role="group" aria-label="문제 메모 필터" className="mt-2 grid grid-cols-3 gap-1">
                     {([['all', '전체'], ['written', '작성'], ['empty', '미작성']] as const).map(([value, label]) => (
-                      <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={cn("rounded-lg px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", filter === value ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>{label}</button>
+                      <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={cn("rounded-lg px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", filter === value ? "bg-primary/10 text-primary dark:bg-primary/15" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>{label}</button>
                     ))}
                   </div>
                 </CardHeader>

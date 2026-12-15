@@ -17,12 +17,12 @@ export function StudyDirectoryViewToggle({ joinedHref, allHref, joinedOnly }: {
   joinedOnly: boolean
 }) {
   return (
-    <nav className="flex w-fit rounded-xl bg-muted/70 p-1" aria-label="스터디룸 보기 방식">
+    <nav className="flex w-fit gap-1" aria-label="스터디룸 보기 방식">
       <Button
         render={<Link href={joinedHref} />}
         nativeButton={false}
         variant="ghost"
-        className={`h-9 min-w-36 rounded-lg px-4 ${joinedOnly ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+        className={`h-9 min-w-36 rounded-lg px-4 ${joinedOnly ? "bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary dark:bg-primary/15" : "text-muted-foreground"}`}
         aria-current={joinedOnly ? "page" : undefined}
       >
         <ViewLabel>참여 중인 스터디룸</ViewLabel>
@@ -31,7 +31,7 @@ export function StudyDirectoryViewToggle({ joinedHref, allHref, joinedOnly }: {
         render={<Link href={allHref} />}
         nativeButton={false}
         variant="ghost"
-        className={`h-9 min-w-32 rounded-lg px-4 ${!joinedOnly ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+        className={`h-9 min-w-32 rounded-lg px-4 ${!joinedOnly ? "bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary dark:bg-primary/15" : "text-muted-foreground"}`}
         aria-current={!joinedOnly ? "page" : undefined}
       >
         <ViewLabel>모두 둘러보기</ViewLabel>

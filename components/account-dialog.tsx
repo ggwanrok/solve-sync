@@ -313,7 +313,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
           ) : visibleDevices?.length ? (
             <div className="mt-3 space-y-2">
               {visibleDevices.map((device) => (
-                <div key={device.installationId} className="flex items-center gap-3 rounded-xl bg-card p-3 shadow-sm">
+                <div key={device.installationId} className="flex items-center gap-3 rounded-xl bg-card p-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{device.deviceName}</p>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">

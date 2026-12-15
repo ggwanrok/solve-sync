@@ -150,7 +150,7 @@ export function StudyRoomSettingsDialog({
               className="flex items-center justify-between gap-4 rounded-2xl bg-muted/55 p-4 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex min-w-0 items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-card text-muted-foreground shadow-sm">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-card text-muted-foreground">
                   {isPrivate ? <LockKeyhole className="size-4" /> : <Globe2 className="size-4" />}
                 </span>
                 <span>
