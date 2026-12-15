@@ -137,8 +137,17 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
   function updateDraft<K extends keyof ProblemMemoFields>(key: K, value: ProblemMemoFields[K]) {
     if (!selected) return
     draftVersions.current[selected.id] = (draftVersions.current[selected.id] || 0) + 1
-    setDrafts((current) => ({ ...current, [selected.id]: { ...current[selected.id], [key]: value } }))
-    setDirtyIds((current) => new Set(current).add(selected.id))
+    const next = { ...(drafts[selected.id] || initialDraft(selected)), [key]: value }
+    // 저장된 내용으로 되돌리면 "저장하지 않은 메모"에서 뺀다. 저장 버튼도 다시 꺼진다.
+    const saved = initialDraft(selected)
+    const unchanged = (Object.keys(saved) as (keyof ProblemMemoFields)[]).every((field) => next[field] === saved[field])
+    setDrafts((current) => ({ ...current, [selected.id]: next }))
+    setDirtyIds((current) => {
+      const ids = new Set(current)
+      if (unchanged) ids.delete(selected.id)
+      else ids.add(selected.id)
+      return ids
+    })
   }
 
   function scrollToWorkspaceTop() {
@@ -176,7 +185,9 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
       const hasNewEdits = (draftVersions.current[selected.id] || 0) !== savedVersion
       setDirtyIds((current) => {
         const next = new Set(current)
-        if (!hasNewEdits) next.delete(selected.id)
+        // 저장하는 동안 더 고쳤다면 그 내용은 아직 저장되지 않은 것이다.
+        if (hasNewEdits) next.add(selected.id)
+        else next.delete(selected.id)
         return next
       })
       toast.success("문제 메모를 저장했어요.")
