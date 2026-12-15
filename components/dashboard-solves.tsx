@@ -71,7 +71,12 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
               </div>
               )
             })}
-            {data && !data.entries.length && <p className="py-8 text-center text-sm text-muted-foreground">아직 수집된 풀이가 없습니다.</p>}
+            {data && !data.entries.length && (
+              <div className="flex flex-col items-center gap-3 py-8 text-center text-sm text-muted-foreground">
+                <p>아직 수집된 풀이가 없습니다. 확장 프로그램을 연결하고 문제를 풀면 여기에 쌓여요.</p>
+                <Button render={<Link href="/programmers" />} nativeButton={false} variant="outline" size="sm">연동 방법 보기</Button>
+              </div>
+            )}
         </div>
         </div>
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}

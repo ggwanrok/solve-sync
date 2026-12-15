@@ -134,16 +134,21 @@ export default async function StudyListPage({
 
       {studyRooms.length === 0 && (
         <div className="empty-state">
-          {joinedOnly && !hasSearchFilters ? <Users className="mx-auto mb-3 size-8 text-muted-foreground/50" /> : <Search className="mx-auto mb-3 size-8 text-muted-foreground/50" />}
+          {hasSearchFilters ? <Search className="mx-auto mb-3 size-8 text-muted-foreground/50" /> : <Users className="mx-auto mb-3 size-8 text-muted-foreground/50" />}
+          {/* 다음 행동(모두 둘러보기, 스터디룸 만들기, 필터 초기화)은 바로 위 도구 막대에 있으므로 버튼을 겹쳐 두지 않고 가리키기만 한다. */}
           <p className="text-sm font-medium">
-            {joinedOnly && !hasSearchFilters
-              ? "참여 중인 스터디룸이 없습니다."
-              : "검색 결과가 없습니다."}
+            {hasSearchFilters
+              ? "검색 결과가 없습니다."
+              : joinedOnly
+                ? "참여 중인 스터디룸이 없습니다."
+                : "아직 열린 스터디룸이 없습니다."}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {joinedOnly && !hasSearchFilters
-              ? "모두 둘러보기에서 함께할 스터디룸을 찾아보세요."
-              : "다른 검색어나 검색 조건을 사용해보세요."}
+            {hasSearchFilters
+              ? "다른 검색어나 검색 조건을 사용해보세요."
+              : joinedOnly
+                ? "모두 둘러보기에서 함께할 스터디룸을 찾아보세요."
+                : "스터디룸 만들기로 첫 스터디룸을 열어 보세요."}
           </p>
         </div>
       )}
