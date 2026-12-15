@@ -2,6 +2,8 @@
 
 import { Check } from "lucide-react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import { Suspense } from "react"
 import { usePendingAction } from "@/lib/use-pending-action"
 import { toast } from "sonner"
 import { Logo } from "@/components/logo"
@@ -26,6 +28,17 @@ const benefits = [
   "잔디 그래프로 한눈에 보는 성장 기록",
   "친구들과 스터디룸에서 함께 목표 달성",
 ]
+
+// /auth/callback이 실패하면 ?error=로 돌려보낸다. 이유를 버튼 아래 잡아 둔 자리에 보인다.
+const CALLBACK_ERRORS: Record<string, string> = {
+  missing_code: "Google 로그인이 끝나지 않았어요. 다시 시도해 주세요.",
+  callback_failed: "로그인을 마치지 못했어요. 잠시 후 다시 시도해 주세요.",
+}
+
+function CallbackError() {
+  const code = useSearchParams().get("error")
+  return <p role="alert" className="min-h-5 text-center text-sm text-destructive">{code ? CALLBACK_ERRORS[code] ?? CALLBACK_ERRORS.callback_failed : ""}</p>
+}
 
 export default function LoginPage() {
   const { pending, start, finish } = usePendingAction()
@@ -118,6 +131,7 @@ export default function LoginPage() {
                 <GoogleIcon className="size-5 rounded-full bg-white p-0.5" />
                 Google로 계속하기
               </Button>
+              <Suspense fallback={<p className="min-h-5" />}><CallbackError /></Suspense>
             </div>
             <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
               로그인하기 전에 개인정보 처리 내용을 확인해 주세요.

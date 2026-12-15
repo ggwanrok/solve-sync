@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowRight, Check, LoaderCircle, Search } from "lucide-react"
+import { ArrowRight, Check, Search } from "lucide-react"
 import { toast } from "sonner"
 import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
@@ -47,7 +47,12 @@ export default function OnboardingPage() {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
-    if (!isAvailable || checking) return
+    if (checking) return
+    // 아직 확인하지 않은 아이디에서 Enter를 누르면 중복 확인부터 한다.
+    if (!isAvailable) {
+      void checkAvailability()
+      return
+    }
     runSubmit(async () => {
       try {
         const { error } = await createClient().rpc("claim_handle", { desired_handle: normalizedHandle })
@@ -61,17 +66,6 @@ export default function OnboardingPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-6">
-      {pending && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-          <div className="flex flex-col items-center gap-3 rounded-3xl bg-card px-8 py-6 shadow-xl ring-1 ring-foreground/[0.055]">
-            <LoaderCircle className="size-7 animate-spin text-primary" />
-            <div className="text-center">
-              <p className="font-medium">아이디를 설정하고 있어요</p>
-              <p className="mt-1 text-xs text-muted-foreground">잠시만 기다려주세요.</p>
-            </div>
-          </div>
-        </div>
-      )}
       <div className="w-full max-w-md rounded-3xl bg-card p-7 shadow-raised ring-1 ring-foreground/[0.055] sm:p-9">
         <Logo />
         <div className="mt-8">
@@ -87,7 +81,7 @@ export default function OnboardingPage() {
               <div className="relative flex-1">
                 <Input
                   id="handle"
-                  disabled={checking || pending}
+                  readOnly={checking || pending}
                   value={handle}
                   onChange={(event) => {
                     setHandle(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))
@@ -105,19 +99,19 @@ export default function OnboardingPage() {
                 <Search className="size-4" />
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">영문 소문자, 숫자, 밑줄 3~20자</p>
-            {availabilityMessage && (
-              <p className={`flex items-center gap-1 text-xs ${isAvailable ? "text-primary" : "text-destructive"}`}>
-                {isAvailable && <Check className="size-3.5" />}
-                {availabilityMessage}
-              </p>
-            )}
+            {/* 도움말 자리 한 칸에 확인 결과를 바꿔 끼워 아래 버튼이 밀리지 않게 한다. */}
+            <p role="status" className={`flex min-h-4 items-center gap-1 text-xs ${!availabilityMessage ? "text-muted-foreground" : isAvailable ? "text-primary" : "text-destructive"}`}>
+              {availabilityMessage && isAvailable && <Check className="size-3.5" />}
+              {availabilityMessage || "영문 소문자, 숫자, 밑줄 3~20자"}
+            </p>
           </div>
           <Button type="submit" disabled={pending || !isAvailable} aria-busy={pending} className="gap-2">
             아이디 확정
             <ArrowRight className="size-4" />
           </Button>
         </form>
+        {/* 로그아웃은 GET 라우트라 미리 불러오지 않게 next/link 대신 a를 쓴다. */}
+        <a href="/auth/signout" className="mt-5 block text-center text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">다른 계정으로 로그인</a>
       </div>
     </main>
   )
