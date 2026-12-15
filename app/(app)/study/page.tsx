@@ -12,6 +12,7 @@ import { DIFFICULTY_LEVELS } from "@/lib/difficulty"
 import { parseStudyDirectoryView, parseStudyMinDifficulty, studyDirectoryHref } from "@/lib/study-directory-view"
 import { redirect } from "next/navigation"
 import { HeroPanel, HeroStat, HeroUnit } from "@/components/hero-panel"
+import { StudyHeroRooms, type JoinedRoomProgress } from "@/components/study-hero-rooms"
 import { getViewer, getViewerContributions } from "@/lib/server/viewer"
 
 type StudySearchParams = {
@@ -30,8 +31,6 @@ type StudyRoomDirectory = {
 type MembershipOrderRow = { study_id: string; sort_order: number | null; joined_at: string }
 
 const PAGE_SIZE = 12
-
-type JoinedRoomProgress = { id: string; name: string; period: "daily" | "weekly"; goal: number; solved: number | null; isOwner: boolean }
 
 // 첫 판: 참여 중인 방마다 이번 주기(오늘 또는 이번 주)에 내가 채운 문제 수. 방 상세와 같은 함수로 센다.
 // 순서는 참여 중인 스터디룸 목록과 같다(내가 정한 순서). 진행도를 못 받은 방은 null로 둔다.
@@ -66,7 +65,6 @@ async function loadJoinedRoomProgress(supabase: Awaited<ReturnType<typeof getVie
 
 function StudyHero({ rooms, todaySolved }: { rooms: JoinedRoomProgress[]; todaySolved: number }) {
   const achieved = rooms.filter((room) => room.solved !== null && room.solved >= room.goal).length
-  const visibleRooms = rooms.slice(0, 3)
   const title = !rooms.length
     ? "아직 참여 중인 스터디룸이 없어요"
     : achieved === rooms.length
@@ -77,26 +75,7 @@ function StudyHero({ rooms, todaySolved }: { rooms: JoinedRoomProgress[]; todayS
     <HeroPanel
       titleId="study-hero-title"
       title={title}
-      aside={rooms.length > 0 && (
-        <div className="-mx-3 lg:w-80">
-          <ul className="space-y-0.5">
-            {visibleRooms.map((room) => (
-              <li key={room.id}>
-                <Link href={`/study/${room.id}`} className="block rounded-lg px-3 py-1.5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <span className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="truncate font-medium">{room.name}</span>
-                    <span className="shrink-0 text-xs tabular-nums text-hero-foreground/80">{room.period === "daily" ? "오늘" : "이번 주"} {room.solved ?? "—"}/{room.goal}</span>
-                  </span>
-                  <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/15">
-                    <span className="block h-full rounded-full bg-white" style={{ width: `${Math.min((room.solved ?? 0) / room.goal, 1) * 100}%` }} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {rooms.length > visibleRooms.length && <Link href={studyDirectoryHref({ field: "title", query: "", minDifficulty: 0, view: "joined" })} className="mt-1 inline-block rounded-md px-3 py-1 text-xs text-hero-foreground/80 underline-offset-4 hover:text-hero-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">나머지 {rooms.length - visibleRooms.length}곳 보기</Link>}
-        </div>
-      )}
+      aside={rooms.length > 0 && <StudyHeroRooms rooms={rooms} />}
     >
       <HeroStat label="참여 중">{rooms.length}<HeroUnit>곳</HeroUnit></HeroStat>
       <HeroStat label="목표 채운 곳">{achieved}<HeroUnit>곳</HeroUnit></HeroStat>
