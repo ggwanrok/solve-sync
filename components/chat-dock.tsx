@@ -592,10 +592,13 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
               tab === value ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {label}
-            {unread > 0 && (
-              <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[18px] text-primary-foreground">{badge(unread)}</span>
-            )}
+            {/* 배지는 글자 오른쪽에 띄워, 생기고 사라질 때 가운데 놓인 탭 이름이 옆으로 밀리지 않게 한다. */}
+            <span className="relative">
+              {label}
+              {unread > 0 && (
+                <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[18px] text-primary-foreground">{badge(unread)}</span>
+              )}
+            </span>
             <span className={cn("absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-foreground transition-opacity", tab === value ? "opacity-100" : "opacity-0")} />
           </button>
         ))}
