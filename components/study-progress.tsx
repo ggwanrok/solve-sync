@@ -530,7 +530,7 @@ export function StudyProgress({
     return (
       <section aria-labelledby="study-progress-heading">
         <div className="mb-3 flex items-center gap-2">
-          <Clock className="size-4 text-primary" />
+          <Clock className="size-4 text-muted-foreground" />
           <h2 id="study-progress-heading" className="font-semibold">멤버별 풀이현황</h2>
         </div>
         <Card>
@@ -549,7 +549,7 @@ export function StudyProgress({
     }}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Clock className="size-4 text-primary" />
+          <Clock className="size-4 text-muted-foreground" />
           <h2 className="font-semibold">멤버별 풀이현황</h2>
           <Badge variant="secondary">{currentMembers.length}</Badge>
         </div>

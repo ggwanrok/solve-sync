@@ -141,7 +141,7 @@ export function ExtensionConnectionMenu() {
       ? "현재 브라우저 연결됨"
       : "현재 브라우저 연결 안 됨"
   const shortLabel = status === "checking" ? "연결 중" : status === "connected" ? "연결됨" : "연결 안 됨"
-  const dotClass = status === "checking" ? "bg-amber-500" : status === "connected" ? "bg-primary" : "bg-destructive/80"
+  const dotClass = status === "checking" ? "bg-warning" : status === "connected" ? "bg-primary" : "bg-destructive/80"
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>

@@ -131,7 +131,7 @@ export default function ProgrammersGuidePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Chrome className="size-5 text-muted-foreground" />1. Chrome 웹 스토어에서 설치</CardTitle>
+          <CardTitle>1. Chrome 웹 스토어에서 설치</CardTitle>
           <CardDescription>개발자 모드나 별도 파일 다운로드 없이 웹 스토어에서 바로 설치해요.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -145,7 +145,7 @@ export default function ProgrammersGuidePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><KeyRound className="size-5 text-muted-foreground" />2. SolveSync 계정 연결</CardTitle>
+          <CardTitle>2. SolveSync 계정 연결</CardTitle>
           <CardDescription>이 Chrome에서 수집한 풀이를 현재 계정으로 보낼 수 있도록 승인해요.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -159,7 +159,7 @@ export default function ProgrammersGuidePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><CheckCircle2 className="size-5 text-muted-foreground" />3. 첫 풀이로 동작 확인</CardTitle>
+          <CardTitle>3. 첫 풀이로 동작 확인</CardTitle>
           <CardDescription>설치와 연결이 끝났다면 실제 정답 기록이 들어오는지 확인해요.</CardDescription>
         </CardHeader>
         <CardContent>

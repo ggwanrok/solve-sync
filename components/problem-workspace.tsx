@@ -8,11 +8,9 @@ import {
   Bookmark,
   Check,
   ExternalLink,
-  Lightbulb,
   Loader2,
   NotebookPen,
   Search,
-  Sparkles,
 } from "lucide-react"
 import { toast } from "sonner"
 import { confirmLeave, setLeaveWarning } from "@/lib/leave-guard"
@@ -287,7 +285,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                     <CardHeader className="border-b">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div>
-                          <CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-muted-foreground" />풀이 기록</CardTitle>
+                          <CardTitle>풀이 기록</CardTitle>
                         </div>
                         {selected.memo && <Badge variant="outline">최근 수정 {dateLabel(selected.memo.updatedAt)}</Badge>}
                       </div>
@@ -326,7 +324,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                       </div>
 
                       <div className="flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-start gap-2 text-xs text-muted-foreground"><Lightbulb className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" /><span>한 문제당 하나의 메모가 유지되며, 다시 저장하면 기존 메모가 수정돼요.</span></div>
+                        <div className="text-xs text-muted-foreground"><span>한 문제당 하나의 메모가 유지되며, 다시 저장하면 기존 메모가 수정돼요.</span></div>
                         <Button type="button" onClick={save} disabled={!dirtyIds.has(selected.id) || saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="hidden sm:min-w-28 md:inline-flex">
                           {dirtyIds.has(selected.id) ? <><NotebookPen />저장</> : <><Check />저장</>}
                         </Button>

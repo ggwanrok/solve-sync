@@ -296,14 +296,14 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
             <>
               <div className="space-y-3 rounded-2xl bg-muted/55 p-4">
                 <div className="flex gap-3">
-                  <Settings className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <Settings className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <div>
                     <p className="font-medium">1. 시스템 알림을 확인해 주세요</p>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{systemNotificationGuide()}</p>
                   </div>
                 </div>
                 <div className="flex gap-3">
-                  <Bell className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <Bell className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <div>
                     <p className="font-medium">2. 테스트 알림을 보내요</p>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">사이트 알림 권한을 묻는 창이 나오면 허용을 눌러 주세요.</p>
@@ -337,8 +337,8 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
 
           {setupStage === "help" && (
             <>
-              <div className="space-y-2 rounded-2xl bg-amber-500/10 p-4 ring-1 ring-amber-500/20">
-                <p className="font-medium text-amber-800 dark:text-amber-300">시스템 알림 설정을 확인해 주세요</p>
+              <div className="space-y-2 rounded-2xl bg-warning/12 p-4 ring-1 ring-warning/25">
+                <p className="font-medium text-foreground">시스템 알림 설정을 확인해 주세요</p>
                 <p className="text-xs leading-relaxed text-muted-foreground">{systemNotificationGuide()}</p>
                 <p className="text-xs leading-relaxed text-muted-foreground">방해 금지 모드나 집중 모드도 알림을 숨길 수 있어요.</p>
               </div>

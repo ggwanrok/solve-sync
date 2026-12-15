@@ -161,7 +161,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
                 >
                   <span className={cn(
                     "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
-                    item.type === "goal_missed" ? "bg-amber-500/12 text-amber-700 dark:text-amber-300" : "bg-muted text-primary",
+                    item.type === "goal_missed" ? "bg-warning/15 text-foreground" : "bg-muted text-muted-foreground",
                   )}>
                     {pendingItemId === item.id ? <LoaderCircle className="size-4 animate-spin" /> : <Icon className="size-4" />}
                   </span>
