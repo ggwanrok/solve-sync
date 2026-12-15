@@ -758,84 +758,6 @@ begin
 end;
 $$;
 
-create or replace function public.claim_study_goal_reminders()
-returns table(notification_id uuid, recipient_id uuid, title text, body text, url text)
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  insert into public.study_notifications(
-    study_id, recipient_id, type, title, body, url, deduplication_key
-  )
-  select
-    candidate.study_id,
-    candidate.user_id,
-    'goal_reminder',
-    candidate.room_name,
-    '목표 마감까지 6시간 남았어요. 달성까지 ' || (candidate.goal_count - candidate.solved_count)::text || '문제 남았어요.',
-    '/study/' || candidate.study_id::text,
-    'goal-reminder:' || candidate.study_id::text || ':' || candidate.user_id::text || ':' || extract(epoch from candidate.period_start)::bigint::text
-  from (
-    select
-      room.id as study_id,
-      room.name as room_name,
-      room.goal_count,
-      member.user_id,
-      period.period_start,
-      coalesce(progress.solved_count, 0)::bigint as solved_count
-    from public.study_rooms room
-    join public.study_members member
-      on member.study_id = room.id and member.notifications_enabled
-    cross join lateral (
-      select
-        date_trunc(
-          case when room.goal_period = 'daily' then 'day' else 'week' end,
-          now() at time zone 'Asia/Seoul'
-        ) at time zone 'Asia/Seoul' as period_start,
-        (
-          date_trunc(
-            case when room.goal_period = 'daily' then 'day' else 'week' end,
-            now() at time zone 'Asia/Seoul'
-          ) + case when room.goal_period = 'daily' then interval '1 day' else interval '1 week' end
-        ) at time zone 'Asia/Seoul' as period_end
-    ) period
-    left join lateral (
-      select count(distinct event.problem_id)::bigint as solved_count
-      from public.solve_events event
-      where event.user_id = member.user_id
-        and coalesce(event.difficulty, 0) >= room.min_difficulty
-        and event.accepted_at >= period.period_start
-        and event.accepted_at < period.period_end
-    ) progress on true
-    where now() >= period.period_end - interval '6 hours'
-      and now() < period.period_end
-      and coalesce(progress.solved_count, 0) < room.goal_count
-      and exists(
-        select 1 from public.push_subscriptions subscription
-        where subscription.user_id = member.user_id
-      )
-  ) candidate
-  on conflict(deduplication_key) do nothing;
-
-  return query
-  update public.study_notifications notification
-  set push_attempted_at = now()
-  where notification.type = 'goal_reminder'
-    and notification.pushed_at is null
-    and notification.created_at >= now() - interval '6 hours'
-    and (
-      notification.push_attempted_at is null
-      or notification.push_attempted_at < now() - interval '30 minutes'
-    )
-    and exists(
-      select 1 from public.push_subscriptions subscription
-      where subscription.user_id = notification.recipient_id
-    )
-  returning notification.id, notification.recipient_id, notification.title, notification.body, notification.url;
-end;
-$$;
-
 drop function if exists public.my_study_notifications(integer);
 create function public.my_study_notifications(result_limit integer default 30)
 returns table(id uuid, study_id uuid, type text, title text, body text, url text, created_at timestamptz, read_at timestamptz)
@@ -984,6 +906,9 @@ end;
 $$;
 
 drop function if exists public.study_room_directory(text, text, integer, integer);
+-- 앱이 부르지 않는 옛 함수(cleanup-legacy-functions.sql과 같음).
+drop function if exists public.record_programmers_event(text, text, text, text, text, timestamptz, integer, timestamptz);
+drop function if exists public.claim_study_goal_reminders();
 
 create or replace function public.study_room_directory(
   directory_field text default 'title',
@@ -1476,42 +1401,6 @@ begin
 end;
 $$;
 
-create or replace function public.record_programmers_event(
-  auth_token_hash text,
-  event_problem_id text,
-  event_title text,
-  event_url text,
-  event_language text,
-  event_started_at timestamptz,
-  event_duration_seconds integer,
-  event_accepted_at timestamptz
-)
-returns jsonb language plpgsql security definer set search_path = public as $$
-declare target_user uuid; inserted_id uuid;
-begin
-  select user_id into target_user from extension_connections where token_hash = auth_token_hash;
-  if target_user is null then raise exception '유효하지 않은 확장 프로그램 토큰이에요.' using errcode = '28000'; end if;
-  update extension_connections set last_seen_at = now() where token_hash = auth_token_hash;
-  insert into solve_events(user_id, problem_id, title, url, language, problem_type, started_at, duration_seconds, accepted_at)
-  values(
-    target_user,
-    event_problem_id,
-    left(event_title, 200),
-    event_url,
-    event_language,
-    case
-      when lower(btrim(coalesce(event_language, ''))) in ('mariadb', 'microsoft sql server', 'mssql', 'mysql', 'oracle', 'postgres', 'postgresql', 'sql', 'sql server', 'sqlite') then 'sql'
-      else 'algorithm'
-    end,
-    event_started_at,
-    event_duration_seconds,
-    event_accepted_at
-  )
-  on conflict(user_id, platform, problem_id) do nothing returning id into inserted_id;
-  return jsonb_build_object('id', inserted_id, 'duplicate', inserted_id is null);
-end;
-$$;
-
 create or replace function public.exchange_extension_connection_code(
   presented_code_hash text,
   presented_code_challenge text,
@@ -1687,7 +1576,6 @@ grant execute on function public.claim_handle(text), public.is_handle_available(
 revoke execute on function public.cancel_friend_request(uuid) from public, anon;
 grant execute on function public.cancel_friend_request(uuid) to authenticated;
 grant usage on schema public to anon;
-revoke execute on function public.record_programmers_event(text, text, text, text, text, timestamptz, integer, timestamptz) from public, anon, authenticated;
 revoke execute on function public.exchange_extension_connection_code(text, text, uuid, text) from public, anon, authenticated;
 grant execute on function public.exchange_extension_connection_code(text, text, uuid, text) to service_role;
 revoke execute on function public.delete_own_account() from public, anon;
@@ -1722,8 +1610,6 @@ revoke execute on function public.study_room_notification_settings(uuid) from pu
 grant execute on function public.study_room_notification_settings(uuid) to authenticated;
 revoke execute on function public.create_study_poke(uuid, uuid) from public, anon;
 grant execute on function public.create_study_poke(uuid, uuid) to authenticated;
-revoke execute on function public.claim_study_goal_reminders() from public, anon, authenticated;
-grant execute on function public.claim_study_goal_reminders() to service_role;
 revoke execute on function public.my_study_notifications(integer) from public, anon;
 grant execute on function public.my_study_notifications(integer) to authenticated;
 revoke execute on function public.unread_study_notification_count() from public, anon;

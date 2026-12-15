@@ -50,11 +50,10 @@ revoke execute on function public.study_room_directory(text, text, integer, inte
 revoke execute on function public.set_study_notifications(uuid, boolean) from public, anon;
 revoke execute on function public.study_room_notification_settings(uuid) from public, anon;
 revoke execute on function public.create_study_poke(uuid, uuid) from public, anon;
-revoke execute on function public.claim_study_goal_reminders() from public, anon, authenticated;
 
--- 풀이 기록은 Vercel 서버의 Secret Key 경로만 사용한다.
-revoke execute on function public.record_programmers_event(text, text, text, text, text, timestamptz, integer, timestamptz)
-  from public, anon, authenticated;
+-- 풀이 기록은 Vercel 서버의 Secret Key 경로만 사용한다. 옛 기록 함수와 옛 목표 알림 함수는 지운다(cleanup-legacy-functions.sql).
+drop function if exists public.record_programmers_event(text, text, text, text, text, timestamptz, integer, timestamptz);
+drop function if exists public.claim_study_goal_reminders();
 revoke execute on function public.exchange_extension_connection_code(text, text, uuid, text)
   from public, anon, authenticated;
 grant execute on function public.exchange_extension_connection_code(text, text, uuid, text) to service_role;

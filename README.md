@@ -127,6 +127,8 @@ npm install
 
 DB 함수가 보내는 오류, 알림, 채팅 시스템 메시지 문구를 앱 화면과 같은 "~요"로 맞추려면 기존 데이터베이스에 `supabase/db-message-tone.sql`을 실행합니다. 실행하는 순간 DB에 있는 함수 정의에서 문구만 바꿔 다시 만들기 때문에 다른 내용을 덮어쓰지 않고, 여러 번 실행해도 안전합니다. 이미 저장된 알림과 채팅 시스템 메시지는 예전 문구로 남습니다. 새 설치용 `schema.sql`에는 바뀐 문구와 함께 채팅(`chat.sql`)과 라운지 안 읽음 표시(`study-lounge-read.sql`)도 들어 있습니다.
 
+가입할 때 Google 프로필 사진 주소를 저장하지 않게 하고 앱이 쓰지 않는 옛 함수(`record_programmers_event`, `claim_study_goal_reminders`, 4인자 `study_room_directory`)를 지우려면 기존 데이터베이스에 `supabase/cleanup-legacy-functions.sql`을 실행합니다. 이미 저장된 사진 주소는 그대로 남습니다. 새 설치용 `schema.sql`에는 반영되어 있습니다.
+
 ### 3. Google 로그인 구성
 
 1. Supabase Dashboard의 **Authentication → Providers → Google**에서 Google 공급자를 활성화합니다.
