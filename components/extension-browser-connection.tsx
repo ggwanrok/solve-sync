@@ -27,12 +27,13 @@ function useExtensionBrowserStatus(accountId: string, connectionVersion: string,
     let controller: AbortController | null = null
     let scheduled: ReturnType<typeof setTimeout> | undefined
 
-    const check = (refreshAccount = false) => {
+    // quiet이면 지난 상태를 그대로 두고 조용히 다시 확인한다. 탭으로 돌아올 때마다 "확인 중"으로 깜빡이지 않게 한다.
+    const check = (refreshAccount = false, quiet = false) => {
       if (refreshAccount) refreshDevices()
       controller?.abort()
       const requestController = new AbortController()
       controller = requestController
-      setStatus("checking")
+      if (!quiet) setStatus("checking")
       const runtime = (window as Window & { chrome?: { runtime?: ChromeRuntime } }).chrome?.runtime
       return requestExtensionBrowserStatus(runtime, accountId, requestController.signal)
         .then((nextStatus) => {
@@ -40,18 +41,18 @@ function useExtensionBrowserStatus(accountId: string, connectionVersion: string,
         })
     }
 
-    const recheckNow = () => {
+    const recheckNow = (quiet = false) => {
       clearTimeout(scheduled)
-      void check(true)
+      void check(true, quiet)
     }
     const onReturn = () => {
       if (document.visibilityState !== "visible") return
       // Tab visibility and window focus often change together; refresh once for both.
       clearTimeout(scheduled)
-      scheduled = setTimeout(recheckNow, 150)
+      scheduled = setTimeout(() => recheckNow(true), 150)
     }
 
-    recheckRef.current = recheckNow
+    recheckRef.current = () => recheckNow()
     void check()
     window.addEventListener("focus", onReturn)
     window.addEventListener("online", onReturn)
@@ -144,7 +145,8 @@ export function ExtensionConnectionMenu() {
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger aria-label={label} className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35">
+      {/* 확장 프로그램을 쓸 수 없는 터치 기기(휴대폰)에서는 감지되지 않는 게 정상이라 빨간 경고를 띄우지 않는다. */}
+      <Popover.Trigger aria-label={label} className={cn(status === "not-detected" && "pointer-coarse:hidden", "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35")}>
         <span aria-hidden="true" className={cn("grass-dot", dotClass)} />
         <span role="status" aria-live="polite">{shortLabel}</span>
       </Popover.Trigger>
