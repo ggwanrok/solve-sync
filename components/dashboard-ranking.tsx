@@ -165,9 +165,10 @@ function RankingSummaryCard({ ranking, summary, rankingType }: { ranking: Viewer
   )
 }
 
-export function DashboardRankings({ initialResult, viewerId, summary, children }: {
+export function DashboardRankings({ initialResult, viewerId, friendIds, summary, children }: {
   initialResult: DashboardResult<DashboardRankingPage>
   viewerId: string
+  friendIds: string[] | null
   summary: DashboardSummaryFigures | null
   children: ReactNode
 }) {
@@ -197,19 +198,20 @@ export function DashboardRankings({ initialResult, viewerId, summary, children }
     <>
       <RankingSummaryCard ranking={data?.viewer ?? null} summary={summary} rankingType={rankingType} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <LeaderboardCard data={data} error={error} pending={pending} rankingType={rankingType} viewerId={viewerId} loadPage={loadPage} />
+        <LeaderboardCard data={data} error={error} pending={pending} rankingType={rankingType} viewerId={viewerId} friendIds={friendIds} loadPage={loadPage} />
         {children}
       </div>
     </>
   )
 }
 
-function LeaderboardCard({ data, error, pending, rankingType, viewerId, loadPage }: {
+function LeaderboardCard({ data, error, pending, rankingType, viewerId, friendIds, loadPage }: {
   data: DashboardRankingPage | null
   error: string | null
   pending: boolean
   rankingType: DashboardRankingType
   viewerId: string
+  friendIds: string[] | null
   loadPage: (page: number, rankingType?: DashboardRankingType) => void
 }) {
   const entries = data?.entries || []
@@ -251,6 +253,7 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, loadPage
                         badgeLabel={<MetaList items={[isViewer && "나", `${DASHBOARD_RANKING_LABELS[rankingType]} ${formatScore(entry.rankingPosition)}위`]} />}
                         ranking={entry}
                         rankingType={rankingType}
+                        relation={isViewer || !friendIds ? undefined : friendIds.includes(entry.userId) ? "friend" : "other"}
                         triggerClassName={cn(
                           "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-ring",
                           isViewer && "bg-muted/75",

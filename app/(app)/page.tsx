@@ -6,15 +6,18 @@ import { getDashboardRanking, getDashboardSolves, getDashboardSummary } from "@/
 import { getViewer, getViewerExtensions, getViewerProfile } from "@/lib/server/viewer"
 
 export default async function DashboardPage() {
-  const { user } = await getViewer()
+  const { supabase, user } = await getViewer()
   if (!user) redirect("/login")
-  const [extensions, profile, solvesResult, rankingResult, summary] = await Promise.all([
+  const [extensions, profile, solvesResult, rankingResult, summary, friendsResult] = await Promise.all([
     getViewerExtensions(),
     getViewerProfile(),
     getDashboardSolves(),
     getDashboardRanking(),
     getDashboardSummary(),
+    // 랭킹에서 연 프로필에 "대화하기"와 "친구 신청" 중 무엇을 보여 줄지 정한다. 실패하면 버튼 없이 보여 준다.
+    supabase.from("friendships").select("friend_id").eq("user_id", user.id),
   ])
+  const friendIds = friendsResult.error ? null : friendsResult.data.map((row) => row.friend_id as string)
 
   return (
     <div className="page-container">
@@ -23,6 +26,7 @@ export default async function DashboardPage() {
       <DashboardRankings
         initialResult={rankingResult}
         viewerId={user.id}
+        friendIds={friendIds}
         summary={summary ? { totalSolved: summary.totalSolved, currentStreak: summary.currentStreak } : null}
       >
         <DashboardSolvesCard initialResult={solvesResult} />

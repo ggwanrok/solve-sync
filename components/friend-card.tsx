@@ -46,6 +46,7 @@ export function FriendCard({ friend, contributions }: { friend: FriendCardProfil
       <MemberProfileDialog
         profile={{ id: friend.id, name, handle: friend.handle, bio: friend.bio, avatarUrl: friend.avatar_url }}
         badgeLabel="친구"
+        relation="friend"
         contributions={contributions}
         triggerClassName="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
         onTriggerClick={() => { if (!pending) setConfirming(false) }}

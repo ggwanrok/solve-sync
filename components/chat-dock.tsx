@@ -4,11 +4,13 @@ import { ExternalLink, MessageCircle, Plus, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { toast } from "sonner"
 import { ChatWindow } from "@/components/chat-window"
 import { NewChatDialog, type ChatFriend } from "@/components/new-chat-dialog"
 import { StudyLounge, type LoungeProfile } from "@/components/study-lounge"
 import { Button } from "@/components/ui/button"
 import { chatRoomTitle, mergeChatMessages, type ChatMember, type ChatMessage, type ChatRoom } from "@/lib/chat"
+import { onOpenChat } from "@/lib/open-chat"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/utils/supabase/client"
 
@@ -342,7 +344,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     })
   }, [applyRooms, deepLinkRoomId, openRoom, pathname, router, searchParams])
 
-  async function createRoom(friends: ChatFriend[], name: string | null) {
+  const createRoom = useCallback(async (friends: ChatFriend[], name: string | null) => {
     const { data, error } = await createClient().rpc("create_chat_room", { member_ids: friends.map((friend) => friend.id), room_name: name })
     if (error) throw new Error(error.message)
     const roomId = data as string
@@ -358,7 +360,11 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       markFresh([roomId])
     }
     openRoom(roomId)
-  }
+  }, [markFresh, openRoom, reloadRooms, viewerId])
+
+  useEffect(() => onOpenChat((friend) => {
+    void createRoom([friend], null).catch((error) => toast.error(error instanceof Error ? error.message : "대화를 열지 못했습니다."))
+  }), [createRoom])
 
   // 내가 보낸 메시지는 실시간 이벤트를 기다리지 않고 바로 목록에 반영한다.
   function recordSentMessage(message: ChatMessage) {

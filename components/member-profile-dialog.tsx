@@ -1,14 +1,19 @@
 "use client"
 
 import { MetaSeparator } from "@/components/meta-list"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
+import { toast } from "sonner"
+import { sendFriendRequest } from "@/app/actions"
 import { DASHBOARD_RANKING_LABELS, type DashboardRankingType } from "@/lib/dashboard"
-import { BarChart3, Crown, Sprout, Trophy } from "lucide-react"
+import { BarChart3, Crown, MessageCircle, Sprout, Trophy, UserPlus } from "lucide-react"
 import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { DifficultyBadge } from "@/components/difficulty-badge"
 import { bojTierRangeLabel } from "@/lib/problem-platform"
 import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { openChatWith } from "@/lib/open-chat"
+import { useActionTransition } from "@/lib/use-pending-action"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
 export type MemberProfile = {
@@ -39,6 +44,8 @@ type MemberProfileDialogProps = {
   contributions?: ContributionDay[]
   ranking?: MemberRankingSummary
   rankingType?: DashboardRankingType
+  // 친구면 "대화하기", 친구가 아니면 "친구 신청"을 보여 준다. 나 자신이거나 모르면 비워 둔다.
+  relation?: "friend" | "other"
   onTriggerClick?: () => void
 }
 
@@ -54,13 +61,17 @@ export function MemberProfileDialog({
   contributions,
   ranking,
   rankingType = "algorithm",
+  relation,
   onTriggerClick,
 }: MemberProfileDialogProps) {
+  const [open, setOpen] = useState(false)
+  const [requested, setRequested] = useState(false)
+  const [requesting, runRequest] = useActionTransition()
   const activeDays = contributions?.filter((day) => day.problems.length > 0).length || 0
   const solvedCount = contributions?.reduce((total, day) => total + day.problems.length, 0) || 0
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <button
@@ -89,6 +100,44 @@ export function MemberProfileDialog({
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               {profile.bio || "아직 한 줄 소개가 없어요."}
             </p>
+            {relation === "friend" && (
+              <Button
+                type="button"
+                size="sm"
+                className="mt-4 gap-1.5"
+                onClick={() => {
+                  // 대화창이 대화상자 뒤에 깔리지 않게 먼저 닫는다.
+                  setOpen(false)
+                  openChatWith({ id: profile.id, handle: profile.handle, nickname: profile.name, avatar_url: profile.avatarUrl })
+                }}
+              >
+                <MessageCircle />대화하기
+              </Button>
+            )}
+            {relation === "other" && (
+              <Button
+                type="button"
+                size="sm"
+                className="mt-4 gap-1.5"
+                disabled={requested || requesting}
+                aria-busy={requesting}
+                onClick={() => runRequest(async () => {
+                  const formData = new FormData()
+                  formData.set("handle", profile.handle)
+                  try {
+                    const result = await sendFriendRequest(formData)
+                    if (result.status === "sent") toast.success(result.message)
+                    else if (result.status === "error" || result.status === "not_found" || result.status === "invalid") toast.error(result.message)
+                    else toast.info(result.message)
+                    if (result.status === "sent" || result.status === "already_sent") setRequested(true)
+                  } catch {
+                    toast.error("친구 요청을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.")
+                  }
+                })}
+              >
+                <UserPlus />{requested ? "요청 보냄" : "친구 신청"}
+              </Button>
+            )}
           </div>
         </div>
 
