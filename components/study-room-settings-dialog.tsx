@@ -42,10 +42,13 @@ export function StudyRoomSettingsDialog({
   const trimmedName = name.trim()
   const trimmedDescription = description.trim()
   const requiresPassword = !initialIsPrivate && isPrivate
+  // 비공개를 유지할 때 비밀번호 칸은 선택이다. 입력하면 새 비밀번호로 바꾼다.
+  const changingPassword = initialIsPrivate && isPrivate && password.length > 0
+  const sendsPassword = requiresPassword || changingPassword
   const passwordLength = Array.from(password).length
-  const passwordInvalid = requiresPassword && (passwordLength < 8 || passwordLength > 50)
+  const passwordInvalid = sendsPassword && (passwordLength < 8 || passwordLength > 50)
   const showPasswordError = passwordTouched && passwordInvalid
-  const changed = trimmedName !== initialName || trimmedDescription !== initialDescription || isPrivate !== initialIsPrivate
+  const changed = trimmedName !== initialName || trimmedDescription !== initialDescription || isPrivate !== initialIsPrivate || changingPassword
 
   function resetForm() {
     setName(initialName)
@@ -56,7 +59,7 @@ export function StudyRoomSettingsDialog({
   }
 
   function save() {
-    if (requiresPassword) setPasswordTouched(true)
+    if (sendsPassword) setPasswordTouched(true)
     if (!trimmedName) {
       toast.error("스터디룸 이름을 입력해 주세요.")
       return
@@ -81,7 +84,7 @@ export function StudyRoomSettingsDialog({
           name: trimmedName,
           description: trimmedDescription,
           isPrivate,
-          password: requiresPassword ? password : null,
+          password: sendsPassword ? password : null,
         })
         if (!result.ok) {
           toast.error(result.message)
@@ -113,7 +116,7 @@ export function StudyRoomSettingsDialog({
       <DialogContent showCloseButton={!pending} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>스터디룸 설정</DialogTitle>
-          <DialogDescription>방 이름과 소개, 공개 여부만 변경할 수 있습니다. 목표와 난이도는 기존 기록을 위해 유지됩니다.</DialogDescription>
+          <DialogDescription>방 이름과 소개, 공개 여부, 입장 비밀번호만 변경할 수 있습니다. 목표와 난이도는 기존 기록을 위해 유지됩니다.</DialogDescription>
         </DialogHeader>
 
         <fieldset disabled={pending} className="flex min-w-0 flex-col gap-5 py-1">
@@ -160,9 +163,9 @@ export function StudyRoomSettingsDialog({
               </span>
             </button>
 
-            {requiresPassword && (
+            {isPrivate && (
               <div className="mt-1 flex flex-col gap-2">
-                <Label htmlFor="study-room-settings-password">입장 비밀번호</Label>
+                <Label htmlFor="study-room-settings-password">{requiresPassword ? "입장 비밀번호" : "새 입장 비밀번호"}</Label>
                 <Input
                   ref={passwordInputRef}
                   id="study-room-settings-password"
@@ -176,12 +179,12 @@ export function StudyRoomSettingsDialog({
                   minLength={8}
                   maxLength={50}
                   autoComplete="new-password"
-                  placeholder="8~50자"
+                  placeholder={requiresPassword ? "8~50자" : "바꿀 때만 입력, 8~50자"}
                 />
                 {showPasswordError && <p id="study-room-settings-password-error" role="alert" className="text-xs text-destructive">비밀번호는 8~50자로 입력해 주세요.</p>}
               </div>
             )}
-            {initialIsPrivate && isPrivate && <p className="text-xs text-muted-foreground">기존 입장 비밀번호는 그대로 유지됩니다.</p>}
+            {initialIsPrivate && isPrivate && <p className="text-xs text-muted-foreground">비워 두면 기존 비밀번호를 그대로 씁니다. 바꾸면 기존 비밀번호로 둘러보던 사람은 새 비밀번호를 다시 입력해야 합니다.</p>}
             {initialIsPrivate && !isPrivate && <p className="text-xs text-muted-foreground">공개로 저장하면 기존 입장 비밀번호가 폐기됩니다.</p>}
           </div>
         </fieldset>

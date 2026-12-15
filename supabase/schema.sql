@@ -1139,7 +1139,9 @@ begin
   if target_room.id is null then
     raise exception '방장만 스터디룸 설정을 변경할 수 있습니다.' using errcode = '42501';
   end if;
-  if not target_room.is_private and room_is_private
+  -- 공개에서 비공개로 바꿀 때는 비밀번호가 반드시 필요하고, 비공개를 유지할 때는 주면 새 비밀번호로 바꾼다.
+  if room_is_private
+    and (room_password is not null or not target_room.is_private)
     and (room_password is null or char_length(room_password) not between 8 and 50) then
     raise exception '비공개방 비밀번호는 8~50자로 입력해 주세요.' using errcode = '22023';
   end if;
@@ -1150,12 +1152,13 @@ begin
     is_private = room_is_private,
     password_hash = case
       when not room_is_private then null
-      when not target_room.is_private then extensions.crypt(room_password, extensions.gen_salt('bf'))
+      when room_password is not null then extensions.crypt(room_password, extensions.gen_salt('bf'))
       else target_room.password_hash
     end
   where id = target_study and owner_id = current_user_id;
 
-  if target_room.is_private <> room_is_private then
+  -- 공개 여부가 바뀌거나 비밀번호를 바꾸면 기존 비밀번호로 받은 열람 권한을 지운다.
+  if target_room.is_private <> room_is_private or (room_is_private and room_password is not null) then
     delete from public.study_room_access where study_id = target_study;
   end if;
 end;
