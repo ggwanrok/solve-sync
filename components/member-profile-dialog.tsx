@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { sendFriendRequest } from "@/app/actions"
 import { DASHBOARD_RANKING_LABELS, isPodiumRank, type DashboardRankingType } from "@/lib/dashboard"
-import { BarChart3, Crown, MessageCircle, UserPlus } from "lucide-react"
+import { BarChart3, Crown, MessageCircle, UserPlus, X } from "lucide-react"
 import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { DifficultyBadge } from "@/components/difficulty-badge"
 import { HoloSurface } from "@/components/podium-holo"
@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { openChatWith } from "@/lib/open-chat"
 import { useActionTransition } from "@/lib/use-pending-action"
 import { cn } from "@/lib/utils"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
 export type MemberProfile = {
   id: string
@@ -52,11 +52,19 @@ type MemberProfileDialogProps = {
 }
 
 // 프로필 머리 칸. 1~3위면 홀로 바탕(넓은 판이라 기우는 정도는 작게), 아니면 회색 바탕.
+// 닫기 버튼은 대화상자 모서리가 아니라 머리 칸 안쪽에 두어, 홀로 테두리 위에 겹치지 않게 한다.
 function ProfileHeader({ podium, children }: { podium: boolean; children: ReactNode }) {
-  const layout = "relative flex flex-col items-center px-5 py-7 text-center sm:flex-row sm:text-left"
-  return podium
-    ? <HoloSurface tilt={0.35}><div className={layout}>{children}</div></HoloSurface>
-    : <div className={cn(layout, "rounded-2xl bg-muted/60")}>{children}</div>
+  const layout = "relative flex flex-col items-center px-5 py-7 text-center sm:flex-row sm:pr-14 sm:text-left"
+  const content = (
+    <div className={cn(layout, !podium && "rounded-2xl bg-muted/60")}>
+      {children}
+      <DialogClose render={<Button variant="ghost" size="icon-sm" className="absolute top-3 right-3" />}>
+        <X />
+        <span className="sr-only">닫기</span>
+      </DialogClose>
+    </div>
+  )
+  return podium ? <HoloSurface tilt={0.35}>{content}</HoloSurface> : content
 }
 
 function formatNumber(value: number) {
@@ -96,7 +104,7 @@ export function MemberProfileDialog({
         <span className="sr-only">프로필 보기</span>
       </DialogTrigger>
 
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent showCloseButton={false} className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader className="sr-only">
           <DialogTitle>{profile.name} 멤버 자세히 보기</DialogTitle>
           <DialogDescription>{profile.name}님의 프로필과 풀이 현황이에요.</DialogDescription>
