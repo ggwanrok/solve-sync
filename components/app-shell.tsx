@@ -144,7 +144,11 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
   function refreshCurrentPage() {
     setRefreshPending(true)
     window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => window.location.reload())
+      window.requestAnimationFrame(() => {
+        window.location.reload()
+        // 저장하지 않은 메모 확인 창에서 취소하면 페이지가 그대로 남으므로 표시를 되돌린다.
+        window.setTimeout(() => setRefreshPending(false), 1000)
+      })
     })
   }
 

@@ -1,7 +1,7 @@
 "use client"
 
 import { MetaList } from "@/components/meta-list"
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
@@ -107,6 +107,32 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
         : initialDraft(problem),
     ])))
   }
+
+  // 저장하지 않은 메모가 있으면 새로고침, 창 닫기(beforeunload)와 앱 안 링크 이동을 한 번 확인한다.
+  const hasUnsaved = dirtyIds.size > 0
+  useEffect(() => {
+    if (!hasUnsaved) return
+    function warnUnload(event: BeforeUnloadEvent) {
+      event.preventDefault()
+      event.returnValue = ""
+    }
+    function confirmLeave(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null
+      if (!link || link.target === "_blank") return
+      const url = new URL(link.href, window.location.href)
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return
+      if (window.confirm("저장하지 않은 메모가 있어요. 이동하면 사라집니다. 이동할까요?")) return
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    window.addEventListener("beforeunload", warnUnload)
+    document.addEventListener("click", confirmLeave, true)
+    return () => {
+      window.removeEventListener("beforeunload", warnUnload)
+      document.removeEventListener("click", confirmLeave, true)
+    }
+  }, [hasUnsaved])
 
   const selected = problems.find((problem) => problem.id === selectedId) || problems[0] || null
   const draft = selected ? drafts[selected.id] || initialDraft(selected) : null
@@ -296,7 +322,7 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
 
                       <div className="flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-start gap-2 text-xs text-muted-foreground"><Lightbulb className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" /><span>한 문제당 하나의 메모가 유지되며, 다시 저장하면 기존 메모가 수정됩니다.</span></div>
-                        <Button type="button" onClick={save} disabled={saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="hidden sm:min-w-28 md:inline-flex">
+                        <Button type="button" onClick={save} disabled={!dirtyIds.has(selected.id) || saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="hidden sm:min-w-28 md:inline-flex">
                           {dirtyIds.has(selected.id) ? <><NotebookPen />저장</> : <><Check />저장</>}
                         </Button>
                       </div>
@@ -304,8 +330,8 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
                   </Card>
 
                   <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
-                    <Button type="button" onClick={save} disabled={saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="h-11 w-full">
-                      {dirtyIds.has(selected.id) ? <><NotebookPen />메모 저장</> : <><Check />저장</>}
+                    <Button type="button" onClick={save} disabled={!dirtyIds.has(selected.id) || saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="h-11 w-full">
+                      {dirtyIds.has(selected.id) ? <><NotebookPen />저장</> : <><Check />저장</>}
                     </Button>
                   </div>
                 </div>
