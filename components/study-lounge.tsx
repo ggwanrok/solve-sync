@@ -476,8 +476,10 @@ export function StudyLounge({
 
   const body = (
     <>
+      {/* 연결 끊김 배너는 메시지 영역 높이 안에서 자리를 나눠 써서, 끼어들 때 카드가 커지지 않게 한다. */}
+      <div className={cn("flex flex-col", compact ? "min-h-0 flex-1" : "h-72 sm:h-80")}>
         {(realtimeStatus === "degraded" || manualReconnectPending) && (
-          <div className="mb-4 flex items-center gap-3 rounded-xl bg-destructive/5 p-3 ring-1 ring-destructive/15" role="status">
+          <div className="mb-4 flex shrink-0 items-center gap-3 rounded-xl bg-destructive/5 p-3 ring-1 ring-destructive/15" role="status">
             {manualReconnectPending
               ? <LoaderCircle className="size-4 shrink-0 animate-spin text-muted-foreground" />
               : <WifiOff className="size-4 shrink-0 text-destructive" />}
@@ -495,7 +497,7 @@ export function StudyLounge({
             </Button>
           </div>
         )}
-        <div ref={scrollAreaRef} className={cn("flex flex-col gap-4 overflow-y-auto overscroll-contain pr-2", compact ? "min-h-0 flex-1" : "h-72 sm:h-80")} aria-live="polite">
+        <div ref={scrollAreaRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-2" aria-live="polite">
           {loadingInitial ? (
             <div className="flex h-full shrink-0 items-center justify-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />메시지를 불러오는 중...</div>
           ) : loadFailed && comments.length === 0 ? (
@@ -537,6 +539,7 @@ export function StudyLounge({
             })}
           </>}
         </div>
+      </div>
         <form className={cn("flex gap-2", compact ? "mt-3" : "mt-4")} onSubmit={handleSubmit}>
           <div className="relative min-w-0 flex-1">
             {mentionSuggestions.length > 0 && (

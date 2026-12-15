@@ -3,6 +3,7 @@
 import { useActionTransition } from "@/lib/use-pending-action"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { Popover } from "@base-ui/react/popover"
 import { LogOut, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { deleteStudyRoom, leaveStudyRoom } from "@/app/actions"
@@ -37,19 +38,26 @@ export function StudyRoomMembershipActions({ studyId, isOwner, isMember }: { stu
     })
   }
 
-  if (!confirming) {
-    return <Button type="button" variant={isOwner ? "destructive" : "outline"} size="sm" className="gap-1.5" onClick={() => setConfirming(true)}>{isOwner ? <Trash2 className="size-4" /> : <LogOut className="size-4" />}{label}</Button>
-  }
-
+  // 확인 내용은 버튼 아래에 띄워, 펼칠 때 위쪽 도구 줄이 커지며 화면이 밀리지 않게 한다.
   return (
-    <div className="w-full rounded-2xl bg-destructive/5 p-4 ring-1 ring-destructive/20 sm:w-auto sm:min-w-80">
-      <p className="text-xs leading-relaxed text-destructive">{description}</p>
-      <div className="mt-3 flex justify-end gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(false)} disabled={pending}>취소</Button>
-        <Button type="button" variant="destructive" size="sm" onClick={execute} disabled={pending} aria-busy={pending}>
-          {label}
-        </Button>
-      </div>
-    </div>
+    <Popover.Root open={confirming} onOpenChange={(open) => { if (!pending) setConfirming(open) }}>
+      <Popover.Trigger render={<Button type="button" variant={isOwner ? "destructive" : "outline"} size="sm" className="gap-1.5" />}>
+        {isOwner ? <Trash2 className="size-4" /> : <LogOut className="size-4" />}{label}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner align="end" sideOffset={8} className="z-50">
+          <Popover.Popup className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-popover p-4 text-popover-foreground shadow-overlay ring-1 ring-foreground/[0.065] outline-none">
+            <Popover.Title className="text-sm font-semibold">{isOwner ? "스터디룸을 삭제할까요?" : "방을 나갈까요?"}</Popover.Title>
+            <Popover.Description className="mt-1 text-xs leading-relaxed text-destructive">{description}</Popover.Description>
+            <div className="mt-3 flex justify-end gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(false)} disabled={pending}>취소</Button>
+              <Button type="button" variant="destructive" size="sm" onClick={execute} disabled={pending} aria-busy={pending}>
+                {label}
+              </Button>
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   )
 }
