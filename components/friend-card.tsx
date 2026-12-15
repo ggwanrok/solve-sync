@@ -43,13 +43,13 @@ export function FriendCard({ friend, contributions }: { friend: FriendCardProfil
   }
 
   return (
-    <div className="flex items-center gap-1 rounded-2xl bg-muted/45 p-2.5 transition-colors hover:bg-muted/75">
+    <div className="flex items-center gap-1 rounded-lg bg-muted/45 p-2.5 transition-colors hover:bg-muted/75">
       <MemberProfileDialog
         profile={{ id: friend.id, name, handle: friend.handle, bio: friend.bio, avatarUrl: friend.avatar_url }}
         badgeLabel="친구"
         relation="friend"
         contributions={contributions}
-        triggerClassName="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+        triggerClassName="flex min-w-0 flex-1 items-center gap-3 rounded-md p-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
         onTriggerClick={() => { if (!pending) setConfirming(false) }}
       >
         <UserAvatar name={name} imageUrl={friend.avatar_url} className="size-11" />

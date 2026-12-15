@@ -16,7 +16,7 @@ export function StudyDailyChampionBanner({ champions, className }: { champions: 
   const visibleChampions = champions.slice(0, 2)
 
   return (
-    <div className={cn("flex max-w-md items-center gap-3.5 overflow-hidden rounded-2xl bg-muted/60 px-4 py-3.5", className)}>
+    <div className={cn("flex max-w-md items-center gap-3.5 overflow-hidden rounded-xl bg-muted/60 px-4 py-3.5", className)}>
       <div className="flex shrink-0 -space-x-2">
         {visibleChampions.map((champion) => (
           <UserAvatar

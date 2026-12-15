@@ -217,6 +217,10 @@
   .grass-dot {
     @apply inline-block size-2 shrink-0 rounded-[2px] bg-muted-foreground/40;
   }
+  /* 앱 안의 판은 이 모양 하나. 공용 Card도 같은 값을 쓴다. 화면에 홀로 뜨는 판(로그인, 온보딩, 연결 화면)만 rounded-3xl + shadow-raised. */
+  .panel {
+    @apply rounded-xl border border-border/80 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.025)];
+  }
   .page-container {
     @apply mx-auto flex w-full max-w-6xl flex-col gap-6;
   }

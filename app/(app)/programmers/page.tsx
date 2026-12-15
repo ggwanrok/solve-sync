@@ -74,7 +74,7 @@ function StepList({ steps }: { steps: typeof installSteps }) {
   return (
     <ol className="grid gap-3 sm:grid-cols-2">
       {steps.map((step, index) => (
-        <li key={step.title} className="flex gap-3 rounded-2xl bg-muted/55 p-4">
+        <li key={step.title} className="flex gap-3 rounded-xl bg-muted/55 p-4">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-card text-sm font-semibold text-foreground">
             {index + 1}
           </div>
@@ -94,7 +94,7 @@ function StepList({ steps }: { steps: typeof installSteps }) {
 export default function ProgrammersGuidePage() {
   return (
     <div className="page-container max-w-4xl">
-      <section className="overflow-hidden rounded-3xl bg-card shadow-raised ring-1 ring-foreground/[0.055]">
+      <section className="overflow-hidden panel">
         <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <RegisteredExtensionDevicesBadge />
@@ -122,7 +122,7 @@ export default function ProgrammersGuidePage() {
               Chrome 웹 스토어에서 설치
             </Button>
           </div>
-          <div className="mt-5 rounded-2xl bg-muted/45 p-3">
+          <div className="mt-5 rounded-xl bg-muted/45 p-3">
             <p className="mb-3 text-xs leading-relaxed text-muted-foreground">등록된 기기에는 다른 브라우저에서 연결한 기기도 포함돼요. 지금 사용하는 브라우저의 연결 상태는 아래에서 확인하세요.</p>
             <ExtensionBrowserStatusPanel />
           </div>
@@ -136,7 +136,7 @@ export default function ProgrammersGuidePage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <StepList steps={installSteps} />
-          <div className="flex items-start gap-3 rounded-2xl bg-accent/45 p-4 text-xs leading-relaxed">
+          <div className="flex items-start gap-3 rounded-xl bg-accent/45 p-4 text-xs leading-relaxed">
             <CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <p><strong className="font-medium">이미 설치되어 있다면 다시 설치할 필요가 없어요.</strong> Chrome 도구 모음에서 SolveSync를 열고 아래 계정 연결 단계부터 진행하세요.</p>
           </div>
@@ -150,7 +150,7 @@ export default function ProgrammersGuidePage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <StepList steps={connectSteps} />
-          <div className="flex items-start gap-3 rounded-2xl bg-muted/60 p-4 text-xs leading-relaxed text-muted-foreground">
+          <div className="flex items-start gap-3 rounded-xl bg-muted/60 p-4 text-xs leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <p>기기마다 별도의 연결 키가 발급되며 Google 비밀번호는 확장 프로그램에 전달되지 않아요. 여러 PC를 사용한다면 각 PC에서 이 과정을 한 번씩 진행하세요.</p>
           </div>
@@ -174,7 +174,7 @@ export default function ProgrammersGuidePage() {
         </CardContent>
       </Card>
 
-      <div className="flex flex-col items-start justify-between gap-3 rounded-2xl bg-card p-5 shadow-sm ring-1 ring-foreground/[0.055] sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-3 panel p-5 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3">
           <MonitorSmartphone className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <div>

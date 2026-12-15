@@ -241,7 +241,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                     {dirtyIds.has(selected.id) && <Badge variant="secondary" className="shrink-0">저장 전</Badge>}
                   </div>
 
-                  <section className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-foreground/[0.055] sm:p-6">
+                  <section className="panel p-5 sm:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">

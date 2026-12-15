@@ -16,5 +16,5 @@ export function SkeletonBlock({ className }: { className: string }) {
 }
 
 export function SkeletonCard({ className, children }: { className?: string; children?: ReactNode }) {
-  return <div className={cn("flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-sm ring-1 ring-foreground/[0.055]", className)}>{children}</div>
+  return <div className={cn("panel flex flex-col gap-4 p-5", className)}>{children}</div>
 }

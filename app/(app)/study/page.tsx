@@ -102,7 +102,7 @@ export default async function StudyListPage({
 
   return (
     <div className="page-container">
-      <StudyDirectoryForm key={`${field}:${query}:${page}:${minDifficulty}:${view}`} className="rounded-2xl bg-card p-4 shadow-sm ring-1 ring-foreground/[0.055] sm:p-5">
+      <StudyDirectoryForm key={`${field}:${query}:${page}:${minDifficulty}:${view}`} className="panel p-4 sm:p-5">
         <input type="hidden" name="view" value={view} />
         <div className="grid grid-cols-2 items-center gap-3 md:grid-cols-[11rem_9rem_minmax(0,1fr)_auto]">
           <StudySearchFieldMenu key={field} defaultValue={field} />
