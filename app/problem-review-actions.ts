@@ -24,7 +24,7 @@ export async function setProblemReview({ platform, problemId }: ProblemRef, need
 
   if (error) {
     console.error("problem review save failed", { platform, problemId, code: error.code })
-    return { ok: false as const, message: "복습 지정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." }
+    return { ok: false as const, message: "북마크를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." }
   }
 
   revalidatePath("/")

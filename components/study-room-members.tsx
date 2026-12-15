@@ -186,7 +186,7 @@ export function StudyRoomMembers({
                     <p className="truncate text-sm font-medium">{name}</p>
                     {member.role === "leader" && (
                       <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                        <Crown className="size-3" aria-hidden="true" />리더
+                        <Crown className="size-3" aria-hidden="true" />방장
                       </span>
                     )}
                   </div>

@@ -223,7 +223,7 @@ export function StudyRoomGrid({
                   <div className="flex items-center gap-2">
                     <h2 className="truncate text-base font-semibold tracking-tight">{room.name}</h2>
                     {room.is_private && <Lock className="size-3.5 text-muted-foreground" />}
-                    {leader && <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-xs"><Crown className="size-3 text-warning-foreground" />리더</Badge>}
+                    {leader && <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-xs"><Crown className="size-3 text-warning-foreground" />방장</Badge>}
                     {!leader && joined && <Badge variant="secondary" className="px-1.5 py-0 text-xs">참여 중</Badge>}
                   </div>
                   <p className="mt-1 h-10 line-clamp-2 text-sm text-muted-foreground">{room.description || <span className="sr-only">소개 없음</span>}</p>

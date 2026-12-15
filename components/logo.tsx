@@ -16,7 +16,7 @@ export function Logo({ className, showText = true }: { className?: string; showT
       </div>
       {showText && (
         <span className="text-lg font-semibold tracking-tight">
-          솔브싱크
+          SolveSync
         </span>
       )}
     </div>

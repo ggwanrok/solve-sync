@@ -60,7 +60,7 @@ export async function getDashboardSolves(page = 1): Promise<DashboardResult<Dash
     .in("problem_id", result.entries.map((solve) => solve.problem_id))
   if (reviewError) {
     console.error("dashboard problem reviews failed", reviewError)
-    return { ok: false, message: "복습 지정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." }
+    return { ok: false, message: "북마크를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." }
   }
   // 같은 번호라도 플랫폼이 다르면 다른 문제다.
   const reviewKeys = new Set((reviews || []).map((review) => problemKey({ platform: review.platform, problemId: review.problem_id })))

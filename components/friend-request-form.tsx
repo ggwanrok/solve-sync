@@ -130,7 +130,7 @@ export function FriendRequestForm() {
         </div>
         <Button type="button" className="gap-2" disabled={!normalizedHandle || pendingHandle !== null} aria-busy={pendingHandle !== null && pendingHandle === normalizedHandle} onClick={() => void requestFriend(normalizedHandle)}>
           <UserPlus className="size-4" />
-          친구 추가
+          친구 신청
         </Button>
       </form>
 
@@ -154,7 +154,7 @@ export function FriendRequestForm() {
                     </div>
                     <Button type="button" size="xs" variant="outline" onClick={() => void requestFriend(profile.handle)} disabled={pendingHandle !== null} aria-busy={pending}>
                       <UserPlus />
-                      친구 추가
+                      친구 신청
                     </Button>
                   </li>
                 )

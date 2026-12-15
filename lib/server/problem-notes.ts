@@ -23,7 +23,7 @@ export async function loadProblemNotes(supabase: SupabaseClient, userId: string)
         .eq("user_id", userId).in("problem_id", problemIds),
     ])
     if (memos.error || reviews.error) {
-      throw new Error("문제 메모와 복습 지정을 불러오지 못했습니다.", { cause: memos.error || reviews.error })
+      throw new Error("문제 메모와 북마크를 불러오지 못했습니다.", { cause: memos.error || reviews.error })
     }
     // 같은 번호라도 플랫폼이 다르면 다른 문제다.
     const keyOf = (row: { platform: string; problem_id: string }) => `${row.platform}:${row.problem_id}`

@@ -15,8 +15,8 @@ import { Logo } from "@/components/logo"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 export const metadata: Metadata = {
-  title: "서비스 소개 및 개인정보 처리방침 | Solve-Sync",
-  description: "Solve-Sync 서비스 소개와 개인정보의 수집, 이용, 보관 및 보호 방법을 안내합니다.",
+  title: "서비스 소개 및 개인정보 처리방침 | SolveSync",
+  description: "SolveSync 서비스 소개와 개인정보의 수집, 이용, 보관 및 보호 방법을 안내합니다.",
 }
 
 const effectiveDate = "2026년 8월 26일"
@@ -74,7 +74,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 border-b border-border/55 bg-background/88 backdrop-blur-xl">
         <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center px-5 md:px-8">
-          <Link href="/" aria-label="Solve-Sync 홈으로 이동">
+          <Link href="/" aria-label="SolveSync 홈으로 이동">
             <Logo />
           </Link>
           <div className="ml-auto flex items-center gap-2">
@@ -94,16 +94,13 @@ export default function AboutPage() {
         <section className="border-b border-border/55">
           <div className="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-24">
             <div className="max-w-3xl">
-              <span className="inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
-                About Solve-Sync
-              </span>
-              <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.05em] md:text-5xl">
+              <h1 className="text-balance text-4xl font-semibold tracking-[-0.05em] md:text-5xl">
                 풀이 기록은 편리하게,
                 <br />
                 개인정보는 투명하게.
               </h1>
               <p className="mt-6 max-w-2xl text-pretty text-base leading-8 text-muted-foreground md:text-lg">
-                Solve-Sync는 프로그래머스 풀이 기록을 자동으로 모으고 친구, 스터디 멤버와 목표를 이어가는
+                SolveSync는 프로그래머스 풀이 기록을 자동으로 모으고 친구, 스터디 멤버와 목표를 이어가는
                 알고리즘 학습 서비스입니다. 어떤 정보를 왜 처리하는지 아래에서 확인할 수 있습니다.
               </p>
             </div>
@@ -143,7 +140,7 @@ export default function AboutPage() {
 
           <article className="min-w-0 space-y-12">
             <div className="rounded-2xl bg-muted/60 p-5 text-sm leading-7">
-              Solve-Sync 운영자(이하 “운영자”)는 개인정보 보호법 등 관련 법령을 준수하며, 이용자의 개인정보를
+              SolveSync 운영자(이하 “운영자”)는 개인정보 보호법 등 관련 법령을 준수하며, 이용자의 개인정보를
               필요한 범위에서 안전하고 투명하게 처리합니다.
             </div>
 
@@ -237,7 +234,7 @@ export default function AboutPage() {
               <div className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-foreground/[0.055]">
                 <dl className="grid gap-4 sm:grid-cols-[10rem_1fr]">
                   <dt className="text-xs font-medium">개인정보 보호책임자</dt>
-                  <dd className="text-foreground">Solve-Sync 운영자</dd>
+                  <dd className="text-foreground">SolveSync 운영자</dd>
                   <dt className="text-xs font-medium">문의 창구</dt>
                   <dd>
                     {contactEmail ? (
@@ -266,7 +263,7 @@ export default function AboutPage() {
 
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-6">
-          <span>© {new Date().getFullYear()} Solve-Sync</span>
+          <span>© {new Date().getFullYear()} SolveSync</span>
           <span>개인정보 처리방침<MetaSeparator />{effectiveDate} 시행</span>
         </div>
       </footer>
