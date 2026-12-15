@@ -52,7 +52,8 @@ function displayDate(date: string) {
   return formatDate(`${date}T00:00:00+09:00`)
 }
 
-export function ContributionGraph({ data, compact = false }: { data: ContributionDay[]; compact?: boolean }) {
+// compact는 작은 칸. labels를 끄면 큰 칸만 남기고 월·요일·강도 안내를 뺀다(대시보드 첫 판).
+export function ContributionGraph({ data, compact = false, labels = !compact }: { data: ContributionDay[]; compact?: boolean; labels?: boolean }) {
   const weeks = buildWeeks(data)
   const cellClass = compact ? "size-2 rounded-[2px]" : "size-[13px] rounded-[3px]"
   const gapClass = compact ? "gap-0.5" : "gap-[3px]"
@@ -61,7 +62,7 @@ export function ContributionGraph({ data, compact = false }: { data: Contributio
     <TooltipProvider delay={100}>
       <div className={cn("w-full", compact ? "overflow-hidden" : "overflow-x-auto")}>
         <div className={cn("flex w-max flex-col gap-2", compact && "mx-auto items-center")}>
-          {!compact && <div className="flex gap-[3px] text-xs text-muted-foreground">
+          {labels && <div className="flex gap-[3px] text-xs text-muted-foreground">
             <span aria-hidden className="mr-1 w-5 shrink-0" />
             {weeks.map((week, weekIndex) => (
               <span key={weekIndex} className="w-[13px] shrink-0 whitespace-nowrap text-[11px]">
@@ -70,7 +71,7 @@ export function ContributionGraph({ data, compact = false }: { data: Contributio
             ))}
           </div>}
           <div className={cn("flex", gapClass)}>
-            {!compact && <div className="mr-1 grid w-5 shrink-0 grid-rows-7 gap-[3px] text-[11px] text-muted-foreground">
+            {labels && <div className="mr-1 grid w-5 shrink-0 grid-rows-7 gap-[3px] text-[11px] text-muted-foreground">
               {weekdayLabels.map((label, index) => (
                 <span key={index} className="h-[13px] leading-[13px]">{label}</span>
               ))}
@@ -139,7 +140,7 @@ export function ContributionGraph({ data, compact = false }: { data: Contributio
               </div>
             ))}
           </div>
-          {!compact && <div className="flex items-center justify-end gap-2 pt-1 text-xs text-muted-foreground">
+          {labels && <div className="flex items-center justify-end gap-2 pt-1 text-xs text-muted-foreground">
             <span>낮은 강도</span>
             {levelClass.map((c, i) => (
               <div key={i} className={cn("size-[13px] rounded-[3px] ring-1 ring-inset ring-border/40", c)} />

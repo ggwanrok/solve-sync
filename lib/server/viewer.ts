@@ -3,6 +3,7 @@ import { addCalendarDays, dayKey } from "@/lib/calendar"
 import { createClient } from "@/utils/supabase/server"
 import { loadProblemNotes } from "@/lib/server/problem-notes"
 import type { ProblemPlatform } from "@/lib/problem-platform"
+import type { ContributionDay } from "@/components/contribution-graph"
 import type { StudyNotification, StudyNotificationInbox, StudyNotificationType } from "@/lib/study-notification"
 
 export const getViewer = cache(async () => {
@@ -99,7 +100,7 @@ export const getViewerStudyNotifications = cache(async (): Promise<StudyNotifica
   return { items, unreadCount: Number(unread.data) || 0 }
 })
 
-export type ViewerSidebarSolve = {
+type ViewerRecentSolve = {
   platform: ProblemPlatform
   tier: number | null
   title: string
@@ -109,11 +110,13 @@ export type ViewerSidebarSolve = {
   problem_id: string
 }
 
-export const getViewerSidebarSolves = cache(async () => {
+// 최근 16주 날짜별 풀이(잔디). 프로필 메뉴와 대시보드 첫 판이 같이 쓴다. 마지막 칸이 오늘이다.
+export const getViewerContributions = cache(async (): Promise<ContributionDay[]> => {
   const { supabase, user } = await getViewer()
-  if (!user) return [] as ViewerSidebarSolve[]
+  if (!user) return []
 
-  const firstDate = addCalendarDays(dayKey(new Date()), -111)
+  const today = dayKey(new Date())
+  const firstDate = addCalendarDays(today, -111)
   const { data } = await supabase
     .from("solve_events")
     .select("platform,tier,title,language,difficulty,accepted_at,problem_id")
@@ -121,7 +124,24 @@ export const getViewerSidebarSolves = cache(async () => {
     .gte("accepted_at", `${firstDate}T00:00:00+09:00`)
     .order("accepted_at", { ascending: true })
 
-  return (data || []) as ViewerSidebarSolve[]
+  const problemsByDay = new Map<string, ContributionDay["problems"]>()
+  for (const solve of (data || []) as ViewerRecentSolve[]) {
+    const date = dayKey(new Date(solve.accepted_at))
+    const problems = problemsByDay.get(date) || []
+    problems.push({
+      title: solve.title || `문제 ${solve.problem_id}`,
+      language: solve.language,
+      difficulty: solve.difficulty,
+      platform: solve.platform,
+      tier: solve.tier,
+    })
+    problemsByDay.set(date, problems)
+  }
+  const days: ContributionDay[] = []
+  for (let date = firstDate; date <= today; date = addCalendarDays(date, 1)) {
+    days.push({ date, problems: problemsByDay.get(date) || [] })
+  }
+  return days
 })
 
 export const getViewerProblemNotes = cache(async () => {

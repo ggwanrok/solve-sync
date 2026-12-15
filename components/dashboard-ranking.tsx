@@ -14,13 +14,14 @@ import { RankingFormulaHelp } from "@/components/ranking-formula-help"
 import { UserAvatar } from "@/components/user-avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import { DURATION, EASE, usePageTurn } from "@/lib/motion"
 import { DASHBOARD_RANKING_LABELS, dashboardRankingType, isPodiumRank, type DashboardRankingType, type DashboardRankingPage, type DashboardResult, type ViewerRanking } from "@/lib/dashboard"
 import { useActionTransition } from "@/lib/use-pending-action"
 
-const donutStroke = [
+const levelColor = [
   "var(--difficulty-0)",
   "var(--difficulty-1)",
   "var(--difficulty-2)",
@@ -33,142 +34,123 @@ function formatScore(value: number) {
   return new Intl.NumberFormat("ko-KR").format(value)
 }
 
-// 알고리즘 분포는 백준 풀이도 환산 Lv 칸에 들어가므로 칸마다 백준 티어 범위를 함께 적는다.
-function DifficultyDonutChart({ counts, showTierRange }: { counts: ViewerRanking["levelSolved"]; showTierRange: boolean }) {
-  const total = counts.reduce((sum, count) => sum + count, 0)
-  // 조각 사이 간격. 조각이 하나뿐이면 끊김 없이 닫힌 링으로 그린다.
-  const gap = counts.filter(Boolean).length > 1 ? 1.2 : 0
-
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
-      <div className="relative size-32 shrink-0">
-        <svg
-          viewBox="0 0 120 120"
-          className="size-full"
-          role="img"
-          aria-label={`단계별 풀이 분포, 총 ${total}문제`}
-        >
-          <title>단계별 풀이 분포</title>
-          <desc>Lv.0부터 Lv.5까지 해결한 문제 수의 비율</desc>
-          {total === 0 && <circle cx="60" cy="60" r="50" fill="none" stroke="var(--muted)" strokeWidth="8" />}
-          {counts.map((count, level) => {
-            if (!count) return null
-            const percentage = count / total * 100
-            const dashOffset = -counts.slice(0, level).reduce((sum, n) => sum + n, 0) / total * 100
-            const dash = Math.max(percentage - gap, 0.5)
-
-            return (
-              <circle
-                key={level}
-                cx="60"
-                cy="60"
-                r="50"
-                pathLength="100"
-                fill="none"
-                stroke={donutStroke[level]}
-                strokeWidth="8"
-                strokeDasharray={`${dash} ${100 - dash}`}
-                strokeDashoffset={dashOffset}
-                transform="rotate(-90 60 60)"
-              />
-            )
-          })}
-        </svg>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <p className="text-2xl font-semibold"><AnimatedNumber value={total} /></p>
-          <p className="text-[11px] text-muted-foreground">문제</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-[repeat(2,8.5rem)] gap-x-6 gap-y-3">
-        {counts.map((count, level) => (
-          <div key={level} className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-              <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: donutStroke[level] }} />
-              <span className="leading-tight">
-                Lv.{level}
-                {/* SQL 탭에서도 자리는 남겨 두어, 탭을 바꿀 때 카드 높이가 바뀌어 누른 탭이 움직이지 않게 한다. */}
-                <span aria-hidden={!showTierRange || undefined} className={cn("block text-[11px] text-muted-foreground", !showTierRange && "invisible")}>{bojTierRangeLabel(level)}</span>
-              </span>
-            </span>
-            <p className={cn("font-medium tabular-nums", !count && "text-muted-foreground")}>{formatScore(count)}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">문제</span></p>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 type DashboardSummaryFigures = { totalSolved: number; currentStreak: number }
 
-function Figure({ label, children }: { label: ReactNode; children: ReactNode }) {
+// 연속 기록은 어제까지 풀었으면 살아 있다(dashboard_solve_summary). 오늘 푼 수는 잔디의 마지막 칸.
+function greeting(name: string, streak: number | null, todayCount: number) {
+  const who = name ? `${name}님, ` : ""
+  if (todayCount > 0 && streak && streak >= 2) return `${who}${streak}일째 이어서 풀고 있어요`
+  if (todayCount > 0) return `${who}오늘 ${todayCount}문제 풀었어요`
+  if (streak) return `${who}오늘 풀면 ${streak + 1}일째예요`
+  return `${who}오늘은 아직 푼 문제가 없어요`
+}
+
+function HeroStat({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="flex items-center gap-2 text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tracking-tight">{children}</p>
+      <p className="text-xs text-hero-foreground/80">{label}</p>
+      <p className="mt-1.5 flex h-10 items-baseline text-4xl leading-10 font-bold tracking-[-0.03em]">{children}</p>
     </div>
   )
 }
 
-function Unit({ children }: { children: ReactNode }) {
-  return <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">{children}</span>
+function HeroUnit({ children }: { children: ReactNode }) {
+  return <span className="ml-1 text-sm font-medium tracking-normal text-hero-foreground/80">{children}</span>
 }
 
-// 숫자 네 개와 단계별 풀이 도넛 하나. 색은 도넛과 상위권 잔디 점에만 쓴다.
-function RankingSummaryCard({ ranking, summary, rankingType }: { ranking: ViewerRanking | null; summary: DashboardSummaryFigures | null; rankingType: DashboardRankingType }) {
+// 대시보드 첫 판: 인사, 숫자 넷, 최근 16주 잔디. 화면에서 색이 가장 넓게 쓰이는 곳은 여기 하나다.
+function DashboardHero({ name, contributions, ranking, summary, rankingType }: {
+  name: string
+  contributions: ContributionDay[]
+  ranking: ViewerRanking | null
+  summary: DashboardSummaryFigures | null
+  rankingType: DashboardRankingType
+}) {
   const label = DASHBOARD_RANKING_LABELS[rankingType]
   const podiumRank = isPodiumRank(ranking?.rankingPosition) ? ranking!.rankingPosition : null
+  const todayCount = contributions.at(-1)?.problems.length ?? 0
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>나의 기록</CardTitle>
-        <CardAction>
-          <RankingFormulaHelp />
-        </CardAction>
-      </CardHeader>
-      <CardContent className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-6">
+    <section aria-labelledby="dashboard-greeting" className="on-hero grid gap-8 rounded-xl bg-hero p-6 text-hero-foreground lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:p-8">
+      <div className="min-w-0">
+        <div className="flex items-start justify-between gap-3">
+          <h1 id="dashboard-greeting" className="text-[15px] font-medium text-hero-foreground/90">{greeting(name, summary?.currentStreak ?? null, todayCount)}</h1>
+          <RankingFormulaHelp className="text-hero-foreground/80 hover:bg-white/15 hover:text-hero-foreground data-popup-open:bg-white/15 data-popup-open:text-hero-foreground" />
+        </div>
+        <div className="mt-7 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
           {/* 1~3위는 순위 칸만 홀로그램 카드로 바뀐다 */}
           {podiumRank ? (
             <PodiumHoloCard label={`${label} 순위`}>
-              <span className="text-5xl leading-none font-extrabold">{podiumRank}</span>
+              <span className="text-4xl leading-none font-extrabold text-foreground">{podiumRank}</span>
               <span className="text-sm text-muted-foreground">위</span>
             </PodiumHoloCard>
           ) : (
-            <Figure label={`${label} 순위`}>
+            <HeroStat label={`${label} 순위`}>
               {ranking?.rankingPosition
-                ? <><AnimatedNumber value={ranking.rankingPosition} /><Unit>위</Unit></>
-                : <span className="text-muted-foreground">집계 전</span>}
-            </Figure>
+                ? <><AnimatedNumber value={ranking.rankingPosition} /><HeroUnit>위</HeroUnit></>
+                : <span className="text-2xl font-semibold text-hero-foreground/80">집계 전</span>}
+            </HeroStat>
           )}
-          <Figure label={`${label} 점수`}>
-            {ranking ? <><AnimatedNumber value={ranking.rankingScore} /><Unit>점</Unit></> : "—"}
-          </Figure>
-          <Figure label="총 푼 문제">
-            {summary ? <><AnimatedNumber value={summary.totalSolved} /><Unit>문제</Unit></> : "—"}
-          </Figure>
-          <Figure label="연속 스트릭">
-            {summary ? <><AnimatedNumber value={summary.currentStreak} /><Unit>일</Unit></> : "—"}
-          </Figure>
+          <HeroStat label={`${label} 점수`}>
+            {ranking ? <><AnimatedNumber value={ranking.rankingScore} /><HeroUnit>점</HeroUnit></> : "—"}
+          </HeroStat>
+          <HeroStat label="총 푼 문제">
+            {summary ? <><AnimatedNumber value={summary.totalSolved} /><HeroUnit>문제</HeroUnit></> : "—"}
+          </HeroStat>
+          <HeroStat label="연속 스트릭">
+            {summary ? <><AnimatedNumber value={summary.currentStreak} /><HeroUnit>일</HeroUnit></> : "—"}
+          </HeroStat>
         </div>
-
-        {ranking && (
-          <div className="flex min-w-0 flex-col gap-4 border-t pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="text-sm font-medium">{label} 단계별 풀이</p>
-              {ranking.unknownSolved > 0 && <span className="text-[11px] text-muted-foreground">난이도 미확인 {ranking.unknownSolved}문제</span>}
-            </div>
-            <DifficultyDonutChart counts={ranking.levelSolved} showTierRange={rankingType === "algorithm"} />
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      </div>
+      {contributions.length > 0 && (
+        <div className="w-fit max-w-full lg:justify-self-end">
+          <ContributionGraph data={contributions} labels={false} />
+          <p className="mt-2 flex justify-between text-[11px] text-hero-foreground/80"><span>16주 전</span><span>오늘</span></p>
+        </div>
+      )}
+    </section>
   )
 }
 
-export function DashboardRankings({ initialResult, viewerId, friendIds, summary, children }: {
+// 단계별 풀이를 한 줄 막대로. 알고리즘은 백준 풀이도 환산 Lv 칸에 들어가므로 칸마다 백준 티어 범위를 함께 적는다.
+function LevelBreakdown({ ranking, rankingType }: { ranking: ViewerRanking; rankingType: DashboardRankingType }) {
+  const counts = ranking.levelSolved
+  const total = counts.reduce((sum, count) => sum + count, 0)
+  const showTierRange = rankingType === "algorithm"
+
+  return (
+    <section aria-labelledby="level-breakdown-title" className="panel p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="level-breakdown-title" className="text-sm font-semibold">{DASHBOARD_RANKING_LABELS[rankingType]} 단계별 풀이</h2>
+        <p className="text-xs text-muted-foreground"><MetaList items={[ranking.unknownSolved > 0 && `난이도 미확인 ${ranking.unknownSolved}문제`, `총 ${formatScore(total)}문제`]} /></p>
+      </div>
+      <div aria-hidden="true" className="mt-4 flex h-2.5 gap-[3px]">
+        {total
+          ? counts.map((count, level) => count ? <div key={level} className="min-w-1 rounded-[3px]" style={{ flexGrow: count, backgroundColor: levelColor[level] }} /> : null)
+          : <div className="flex-1 rounded-[3px] bg-muted" />}
+      </div>
+      <ul className="mt-4 grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-6">
+        {counts.map((count, level) => (
+          <li key={level} className="min-w-0">
+            <p className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: levelColor[level] }} />
+              Lv.{level}
+              {/* SQL 탭에서도 자리는 남겨 두어 탭을 바꿀 때 글자가 밀리지 않게 한다 */}
+              <span aria-hidden={!showTierRange || undefined} className={cn("text-[11px]", !showTierRange && "invisible")}>{bojTierRangeLabel(level)}</span>
+            </p>
+            <p className={cn("mt-1 text-lg font-semibold tabular-nums", !count && "text-muted-foreground")}>{formatScore(count)}<span className="ml-0.5 text-xs font-normal text-muted-foreground">문제</span></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function DashboardRankings({ initialResult, viewerId, viewerName, contributions, friendIds, summary, children }: {
   initialResult: DashboardResult<DashboardRankingPage>
   viewerId: string
+  viewerName: string
+  contributions: ContributionDay[]
   friendIds: string[] | null
   summary: DashboardSummaryFigures | null
   children: ReactNode
@@ -197,7 +179,8 @@ export function DashboardRankings({ initialResult, viewerId, friendIds, summary,
 
   return (
     <>
-      <RankingSummaryCard ranking={data?.viewer ?? null} summary={summary} rankingType={rankingType} />
+      <DashboardHero name={viewerName} contributions={contributions} ranking={data?.viewer ?? null} summary={summary} rankingType={rankingType} />
+      {data?.viewer && <LevelBreakdown ranking={data.viewer} rankingType={rankingType} />}
       <div className="grid gap-6 lg:grid-cols-2">
         <LeaderboardCard data={data} error={error} pending={pending} rankingType={rankingType} viewerId={viewerId} friendIds={friendIds} loadPage={loadPage} />
         {children}

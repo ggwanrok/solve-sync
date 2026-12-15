@@ -3,14 +3,15 @@ import { DashboardRankings } from "@/components/dashboard-ranking"
 import { DashboardSolvesCard } from "@/components/dashboard-solves"
 import { GettingStartedGuide } from "@/components/getting-started-guide"
 import { getDashboardRanking, getDashboardSolves, getDashboardSummary } from "@/lib/server/dashboard"
-import { getViewer, getViewerExtensions, getViewerProfile } from "@/lib/server/viewer"
+import { getViewer, getViewerContributions, getViewerExtensions, getViewerProfile } from "@/lib/server/viewer"
 
 export default async function DashboardPage() {
   const { supabase, user } = await getViewer()
   if (!user) redirect("/login")
-  const [extensions, profile, solvesResult, rankingResult, summary, friendsResult] = await Promise.all([
+  const [extensions, profile, contributions, solvesResult, rankingResult, summary, friendsResult] = await Promise.all([
     getViewerExtensions(),
     getViewerProfile(),
+    getViewerContributions(),
     getDashboardSolves(),
     getDashboardRanking(),
     getDashboardSummary(),
@@ -26,6 +27,8 @@ export default async function DashboardPage() {
       <DashboardRankings
         initialResult={rankingResult}
         viewerId={user.id}
+        viewerName={profile?.nickname || profile?.handle || ""}
+        contributions={contributions}
         friendIds={friendIds}
         summary={summary ? { totalSolved: summary.totalSolved, currentStreak: summary.currentStreak } : null}
       >

@@ -43,6 +43,8 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -86,6 +88,9 @@
   --popover-foreground: oklch(0.18 0 0);
   --primary: oklch(0.5 0.17 262);
   --primary-foreground: oklch(1 0 0);
+  /* 대시보드 첫 판의 코발트 면. 흰 글자 대비 6:1 */
+  --hero: oklch(0.5 0.17 262);
+  --hero-foreground: oklch(1 0 0);
   --secondary: oklch(0.952 0 0);
   --secondary-foreground: oklch(0.26 0 0);
   --muted: oklch(0.95 0 0);
@@ -145,6 +150,9 @@
   --popover-foreground: oklch(0.95 0 0);
   --primary: oklch(0.74 0.13 262);
   --primary-foreground: oklch(0.16 0 0);
+  /* 어두운 바탕에서는 밝은 파랑 대신 깊은 코발트로 눈부심을 줄인다 */
+  --hero: oklch(0.38 0.13 262);
+  --hero-foreground: oklch(0.98 0 0);
   --secondary: oklch(0.26 0 0);
   --secondary-foreground: oklch(0.95 0 0);
   --muted: oklch(0.26 0 0);
@@ -221,6 +229,18 @@
   /* 앱 안의 판은 이 모양 하나. 공용 Card도 같은 값을 쓴다. 화면에 홀로 뜨는 판(로그인, 온보딩, 연결 화면)만 rounded-3xl + shadow-raised. */
   .panel {
     @apply rounded-xl border border-border/80 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.025)];
+  }
+  /* 코발트 면 위: 잔디 단계를 흰색 농도로 바꾸고, 포커스 링도 흰색으로 */
+  .on-hero {
+    --grass-0: rgb(255 255 255 / 0.14);
+    --grass-1: rgb(255 255 255 / 0.32);
+    --grass-2: rgb(255 255 255 / 0.46);
+    --grass-3: rgb(255 255 255 / 0.6);
+    --grass-4: rgb(255 255 255 / 0.74);
+    --grass-5: rgb(255 255 255 / 0.87);
+    --grass-6: rgb(255 255 255);
+    --border: transparent;
+    --ring: var(--hero-foreground);
   }
   .page-container {
     @apply mx-auto flex w-full max-w-6xl flex-col gap-6;

@@ -3,15 +3,17 @@
 import { Popover } from "@base-ui/react/popover"
 import { Info } from "lucide-react"
 import { bojTierRangeLabel } from "@/lib/problem-platform"
+import { cn } from "@/lib/utils"
 import { RANKING_DIFFICULTY_POINTS, RANKING_SOLVE_BONUS_MAX, RANKING_TOP_PROBLEM_LIMIT, tierPoints } from "@/lib/ranking"
 
-export function RankingFormulaHelp() {
+// className은 버튼 색을 바탕에 맞출 때 쓴다(코발트 면 위에서는 흰색).
+export function RankingFormulaHelp({ className }: { className?: string }) {
   return (
     <Popover.Root>
       <Popover.Trigger
         aria-label="랭킹 점수 산출 방식 보기"
         title="랭킹 점수 산출 방식 보기"
-        className="inline-flex size-5 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground"
+        className={cn("inline-flex size-5 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground", className)}
       >
         <Info className="size-3.5" aria-hidden="true" />
       </Popover.Trigger>

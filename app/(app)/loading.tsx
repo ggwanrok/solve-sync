@@ -1,14 +1,13 @@
 import { PageSkeleton, SkeletonBlock, SkeletonCard } from "@/components/page-skeleton"
 
-// 대시보드 배치: 나의 기록 카드, 그 아래 랭킹과 풀이 기록 두 칸.
+// 대시보드 배치: 코발트 첫 판, 단계별 풀이 막대, 그 아래 랭킹과 풀이 기록 두 칸.
 export default function DashboardLoading() {
   return (
     <PageSkeleton>
+      <SkeletonBlock className="h-56 lg:h-48" />
       <SkeletonCard>
-        <SkeletonBlock className="h-5 w-20" />
-        <div className="grid grid-cols-2 gap-6 lg:w-1/2">
-          {Array.from({ length: 4 }, (_, index) => <SkeletonBlock key={index} className="h-14" />)}
-        </div>
+        <SkeletonBlock className="h-5 w-32" />
+        <SkeletonBlock className="h-16" />
       </SkeletonCard>
       <div className="grid gap-6 lg:grid-cols-2">
         {Array.from({ length: 2 }, (_, card) => (
