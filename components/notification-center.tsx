@@ -130,7 +130,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
           </div>
           {unreadCount > 0 && (
             <Button type="button" variant="ghost" size="xs" onClick={markAllRead} disabled={pending} aria-busy={pending} className="gap-1 text-muted-foreground">
-              {pending ? <LoaderCircle className="animate-spin" /> : <Check />}
+              <Check />
               모두 읽음
             </Button>
           )}

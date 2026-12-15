@@ -183,9 +183,9 @@ export function ExtensionBrowserStatusPanel({ className }: { className?: string 
         </div>
         {status !== "connected" && <p className="text-xs leading-relaxed text-muted-foreground">{extensionBrowserStatusCopy[status].description}</p>}
       </div>
-      <Button type="button" variant="outline" size="sm" className="mt-3" onClick={recheck} disabled={status === "checking"}>
-        <RefreshCw className={status === "checking" ? "animate-spin" : undefined} />
-        {status === "checking" ? "확인 중" : "다시 확인"}
+      <Button type="button" variant="outline" size="sm" className="mt-3" onClick={recheck} disabled={status === "checking"} aria-busy={status === "checking"}>
+        <RefreshCw />
+        다시 확인
       </Button>
     </div>
   )

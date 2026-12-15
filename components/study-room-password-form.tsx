@@ -47,7 +47,7 @@ export function StudyRoomPasswordForm({ studyId, roomName }: { studyId: string; 
           })
         }}>
           <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="방 비밀번호" autoFocus disabled={pending} aria-busy={pending} />
-          <Button type="submit" disabled={pending || !password}>{pending ? "확인 중..." : "확인하고 둘러보기"}</Button>
+          <Button type="submit" disabled={pending || !password} aria-busy={pending}>확인하고 둘러보기</Button>
         </form>
       </CardContent>
       </Card>

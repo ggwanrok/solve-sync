@@ -113,9 +113,9 @@ export function FriendRequestForm() {
             required
           />
         </div>
-        <Button type="submit" className="gap-2" disabled={!normalizedHandle || pendingHandle !== null}>
-          {pendingHandle === normalizedHandle ? <LoaderCircle className="size-4 animate-spin" /> : <UserPlus className="size-4" />}
-          {pendingHandle === normalizedHandle ? "요청 중..." : "친구 추가"}
+        <Button type="submit" className="gap-2" disabled={!normalizedHandle || pendingHandle !== null} aria-busy={pendingHandle !== null && pendingHandle === normalizedHandle}>
+          <UserPlus className="size-4" />
+          친구 추가
         </Button>
       </form>
 
@@ -137,9 +137,9 @@ export function FriendRequestForm() {
                       <p className="truncate text-sm font-medium">{name}</p>
                       <p className="truncate text-xs text-muted-foreground">@{profile.handle}</p>
                     </div>
-                    <Button type="button" size="xs" variant="outline" onClick={() => void requestFriend(profile.handle)} disabled={pendingHandle !== null}>
-                      {pending ? <LoaderCircle className="animate-spin" /> : <UserPlus />}
-                      {pending ? "요청 중" : "친구 추가"}
+                    <Button type="button" size="xs" variant="outline" onClick={() => void requestFriend(profile.handle)} disabled={pendingHandle !== null} aria-busy={pending}>
+                      <UserPlus />
+                      친구 추가
                     </Button>
                   </li>
                 )

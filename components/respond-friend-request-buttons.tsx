@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Check, LoaderCircle, X } from "lucide-react"
+import { Check, X } from "lucide-react"
 import { toast } from "sonner"
 import { respondFriendRequest } from "@/app/actions"
 import { Button } from "@/components/ui/button"
@@ -34,11 +34,11 @@ export function RespondFriendRequestButtons({ requestId }: { requestId: string }
 
   return (
     <div className="flex gap-1.5" aria-busy={pending}>
-      <Button type="button" size="icon-sm" aria-label="친구 요청 수락" disabled={pending || completed} onClick={() => respond("accept")}>
-        {pending && decision === "accept" ? <LoaderCircle className="animate-spin" /> : <Check />}
+      <Button type="button" size="icon-sm" aria-label="친구 요청 수락" disabled={pending || completed} aria-busy={pending && decision === "accept"} onClick={() => respond("accept")}>
+        <Check />
       </Button>
-      <Button type="button" size="icon-sm" variant="outline" aria-label="친구 요청 거절" disabled={pending || completed} onClick={() => respond("decline")}>
-        {pending && decision === "decline" ? <LoaderCircle className="animate-spin" /> : <X />}
+      <Button type="button" size="icon-sm" variant="outline" aria-label="친구 요청 거절" disabled={pending || completed} aria-busy={pending && decision === "decline"} onClick={() => respond("decline")}>
+        <X />
       </Button>
     </div>
   )

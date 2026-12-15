@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckCircle2, Chrome, LoaderCircle, ShieldCheck, X } from "lucide-react"
+import { CheckCircle2, Chrome, ShieldCheck, X } from "lucide-react"
 import { usePendingAction } from "@/lib/use-pending-action"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -96,15 +96,13 @@ export function ExtensionConnectCard({ request, signedIn, accountLabel }: { requ
             <CheckCircle2 className="size-4" />
             {accountLabel ? `${accountLabel} 계정으로 로그인했습니다.` : "SolveSync 로그인이 확인되었습니다."}
           </div>
-          <Button type="button" className="w-full" onClick={approve} disabled={pending}>
-            {pending && <LoaderCircle className="size-4 animate-spin" />}
-            {pending ? "연결 승인 중..." : "이 기기 연결 승인"}
+          <Button type="button" className="w-full" onClick={approve} disabled={pending} aria-busy={pending}>
+            이 기기 연결 승인
           </Button>
         </div>
       ) : (
-        <Button type="button" className="mt-5 w-full" onClick={signIn} disabled={pending}>
-          {pending && <LoaderCircle className="size-4 animate-spin" />}
-          {pending ? "Google 로그인 여는 중..." : "Google로 로그인하고 연결"}
+        <Button type="button" className="mt-5 w-full" onClick={signIn} disabled={pending} aria-busy={pending}>
+          Google로 로그인하고 연결
         </Button>
       )}
       <Button type="button" variant="ghost" className="mt-2 w-full" onClick={cancel} disabled={pending}>

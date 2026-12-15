@@ -283,7 +283,7 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, loadPage
             </div>
             </div>
             {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-            {!data && <Button type="button" variant="outline" className="mt-3 self-center" disabled={pending} aria-busy={pending} onClick={() => loadPage(1)}>{pending && <LoaderCircle className="animate-spin" />}다시 시도</Button>}
+            {!data && <Button type="button" variant="outline" className="mt-3 self-center" disabled={pending} aria-busy={pending} onClick={() => loadPage(1)}>다시 시도</Button>}
             {data && <DashboardPagination page={data.page} totalCount={data.totalCount} pending={pending} label={`${DASHBOARD_RANKING_LABELS[rankingType]} 랭킹`} onPageChange={loadPage} />}
           </TabsContent>
         </Tabs>

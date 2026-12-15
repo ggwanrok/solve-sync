@@ -165,10 +165,9 @@ export function ProfileImageCropDialog({
         </label>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onCancel} disabled={pending} aria-busy={pending}>취소</Button>
-          <Button type="button" onClick={applyCrop} disabled={!image || pending}>
-            {pending && <LoaderCircle className="animate-spin" />}
-            {pending ? "적용 중..." : "이 영역 사용"}
+          <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>취소</Button>
+          <Button type="button" onClick={applyCrop} disabled={!image || pending} aria-busy={pending}>
+            이 영역 사용
           </Button>
         </DialogFooter>
       </DialogContent>

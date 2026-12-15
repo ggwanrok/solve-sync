@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionTransition } from "@/lib/use-pending-action"
-import { LoaderCircle, Trash2 } from "lucide-react"
+import { Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -59,10 +59,9 @@ export function FriendCard({ friend, contributions }: { friend: FriendCardProfil
 
       {confirming ? (
         <div className="flex shrink-0 items-center gap-1.5" aria-live="polite">
-          <Button type="button" variant="outline" size="xs" onClick={() => setConfirming(false)} disabled={pending} aria-busy={pending}>취소</Button>
+          <Button type="button" variant="outline" size="xs" onClick={() => setConfirming(false)} disabled={pending}>취소</Button>
           <Button type="button" variant="destructive" size="xs" onClick={handleRemove} disabled={pending} aria-busy={pending}>
-            {pending && <LoaderCircle className="animate-spin" />}
-            {pending ? "삭제 중" : "삭제"}
+            삭제
           </Button>
         </div>
       ) : (

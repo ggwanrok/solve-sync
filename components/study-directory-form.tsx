@@ -1,6 +1,6 @@
 "use client"
 
-import { LoaderCircle, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { createContext, useContext, useEffect, useRef, useTransition } from "react"
 import { Button } from "@/components/ui/button"
@@ -52,8 +52,8 @@ export function StudyDirectorySubmitButton({ className }: { className?: string }
   const pending = useContext(StudyDirectoryPendingContext)
   return (
     <Button type="submit" className={className} disabled={pending} aria-busy={pending}>
-      {pending ? <LoaderCircle className="animate-spin" /> : <Search />}
-      {pending ? "검색 중" : "검색"}
+      <Search />
+      검색
     </Button>
   )
 }

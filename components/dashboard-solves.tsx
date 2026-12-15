@@ -1,7 +1,7 @@
 "use client"
 
 import { MetaList } from "@/components/meta-list"
-import { ExternalLink, LoaderCircle } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import { loadDashboardSolves } from "@/app/dashboard-actions"
 import { DashboardPagination } from "@/components/dashboard-pagination"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
@@ -46,7 +46,8 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
                   compact
                   title={solve.title || `문제 ${solve.problem_id}`}
                   needsReview={solve.needsReview}
-                  pending={pending || reviews.pendingKeys.has(problemKey(problem))}
+                  pending={reviews.pendingKeys.has(problemKey(problem))}
+                disabled={pending}
                   onClick={() => reviews.toggle(problem, solve.needsReview)}
                 />
                 <a href={solve.url} target="_blank" rel="noreferrer" className="block min-w-0 flex-1 rounded-lg px-3 py-2.5 transition-colors hover:bg-muted/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -65,7 +66,7 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
         </div>
         </div>
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-        {!data && <Button type="button" variant="outline" className="mt-3 self-center" disabled={pending} aria-busy={pending} onClick={() => loadPage(1)}>{pending && <LoaderCircle className="animate-spin" />}다시 시도</Button>}
+        {!data && <Button type="button" variant="outline" className="mt-3 self-center" disabled={pending} aria-busy={pending} onClick={() => loadPage(1)}>다시 시도</Button>}
         {data && <DashboardPagination page={data.page} totalCount={data.totalCount} pending={busy} label="풀이 기록" onPageChange={loadPage} />}
       </CardContent>
     </Card>

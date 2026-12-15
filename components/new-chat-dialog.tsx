@@ -150,7 +150,6 @@ export function NewChatDialog({
           </div>
           {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
           <Button type="submit" disabled={pending} aria-busy={pending}>
-            {pending && <LoaderCircle className="animate-spin" />}
             {selected.length > 0 ? `${submitLabel} (${selected.length}명)` : submitLabel}
           </Button>
         </form>

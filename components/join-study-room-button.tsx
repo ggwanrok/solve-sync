@@ -32,7 +32,7 @@ export function JoinStudyRoomButton({ studyId }: { studyId: string }) {
         } catch (error) {
           toast.error(error instanceof Error ? error.message : "스터디룸에 참여하지 못했습니다.")
         }
-      })}><UserPlus className="size-4" />{pending ? "참여 중..." : "참여하기"}</Button>
+      })}><UserPlus className="size-4" />참여하기</Button>
     </>
   )
 }

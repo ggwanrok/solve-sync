@@ -483,9 +483,9 @@ export function StudyLounge({
                 {manualReconnectPending ? "기존 채팅 목록과 입력은 계속 사용할 수 있습니다." : "5초마다 새 메시지를 동기화하고 있습니다."}
               </p>
             </div>
-            <Button type="button" variant="outline" size="xs" onClick={handleRealtimeReconnect} disabled={manualReconnectPending}>
-              <RefreshCw className={manualReconnectPending ? "animate-spin" : undefined} />
-              {manualReconnectPending ? "연결 중" : "재연결"}
+            <Button type="button" variant="outline" size="xs" onClick={handleRealtimeReconnect} disabled={manualReconnectPending} aria-busy={manualReconnectPending}>
+              <RefreshCw />
+              재연결
             </Button>
           </div>
         )}
@@ -499,7 +499,7 @@ export function StudyLounge({
               <p className="mt-1 text-xs text-muted-foreground">스터디원들과 목표와 진행 상황을 나눌 수 있어요.</p>
             </div>
           ) : <>
-            {hasOlder && <Button type="button" variant="ghost" size="sm" className="mx-auto shrink-0" onClick={loadOlderComments} disabled={loadingOlder}>{loadingOlder && <LoaderCircle className="size-3.5 animate-spin" />}{loadingOlder ? "불러오는 중..." : "이전 메시지 불러오기"}</Button>}
+            {hasOlder && <Button type="button" variant="ghost" size="sm" className="mx-auto shrink-0" onClick={loadOlderComments} disabled={loadingOlder} aria-busy={loadingOlder}>이전 메시지 불러오기</Button>}
             {comments.map((comment) => {
               const isCurrentUser = comment.author_id === currentUserId
               const name = comment.profile?.nickname || comment.profile?.handle || "멤버"
@@ -552,7 +552,7 @@ export function StudyLounge({
             )}
             <Input ref={messageInputRef} value={message} onChange={handleMessageChange} onKeyDown={handleMessageKeyDown} placeholder="스터디원들에게 메시지 보내기" maxLength={500} />
           </div>
-          <Button type="submit" size="icon" disabled={pending || !message.trim()} aria-label="메시지 전송">{pending ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}</Button>
+          <Button type="submit" size="icon" disabled={pending || !message.trim()} aria-busy={pending} aria-label="메시지 전송"><Send className="size-4" /></Button>
         </form>
     </>
   )

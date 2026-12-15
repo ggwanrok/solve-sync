@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { BellRing, Crown, LoaderCircle, UserCheck, UserPlus } from "lucide-react"
+import { BellRing, Crown, UserCheck, UserPlus } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { respondFriendRequest, sendFriendRequest } from "@/app/actions"
@@ -163,13 +163,11 @@ export function StudyRoomMembers({
             const showPoke = isCurrentUserMember && member.userId !== currentUserId
             const canPoke = currentUserNotificationsEnabled
               && member.notificationsEnabled
-            const pokeLabel = pokePending
-              ? "전송 중"
-              : pokedRecently
-                ? "콕 완료"
-                : !currentUserNotificationsEnabled || !member.notificationsEnabled
-                  ? "알림 꺼짐"
-                  : "콕 찌르기"
+            const pokeLabel = pokedRecently
+              ? "콕 완료"
+              : !currentUserNotificationsEnabled || !member.notificationsEnabled
+                ? "알림 꺼짐"
+                : "콕 찌르기"
             const pokeDisabledReason = !currentUserNotificationsEnabled
               ? "내 스터디 알림을 켜면 콕 찌르기를 보낼 수 있어요."
               : !member.notificationsEnabled
@@ -199,14 +197,14 @@ export function StudyRoomMembers({
                     {status === "outgoing_pending" && <Badge variant="secondary">요청 보냄</Badge>}
                     {status === "incoming_pending" && (
                       <Button type="button" size="xs" variant="outline" disabled={friendPending} aria-busy={friendPending} onClick={() => acceptFriend(member)}>
-                        {friendPending ? <LoaderCircle className="animate-spin" /> : <UserCheck />}
-                        {friendPending ? "수락 중" : "친구 수락"}
+                        <UserCheck />
+                        친구 수락
                       </Button>
                     )}
                     {status === "none" && (
                       <Button type="button" size="xs" variant="outline" disabled={friendPending || !member.profile?.handle} aria-busy={friendPending} onClick={() => requestFriend(member)}>
-                        {friendPending ? <LoaderCircle className="animate-spin" /> : <UserPlus />}
-                        {friendPending ? "요청 중" : "친구 신청"}
+                        <UserPlus />
+                        친구 신청
                       </Button>
                     )}
                   </div>
@@ -221,7 +219,7 @@ export function StudyRoomMembers({
                         title={pokeDisabledReason}
                         onClick={() => pokeMember(member)}
                       >
-                        {pokePending ? <LoaderCircle className="animate-spin" /> : <BellRing />}
+                        <BellRing />
                         {pokeLabel}
                       </Button>
                     )}

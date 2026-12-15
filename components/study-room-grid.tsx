@@ -2,7 +2,7 @@
 
 import { useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowLeft, ArrowRight, Crown, GripVertical, LayoutGrid, LoaderCircle, Lock, RotateCcw, Users } from "lucide-react"
+import { ArrowLeft, ArrowRight, Crown, GripVertical, LayoutGrid, Lock, RotateCcw, Users } from "lucide-react"
 import { toast } from "sonner"
 import { saveStudyRoomOrder } from "@/app/study-room-order-actions"
 import { StudyRoomEntryButton } from "@/components/study-room-entry-button"
@@ -148,8 +148,7 @@ export function StudyRoomGrid({
             </Button>
             <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => { setEditing(false); setAnnouncement("배치 편집을 취소했습니다.") }}>취소</Button>
             <Button type="button" size="sm" disabled={pending || !changed || !!draggedId} aria-busy={pending} onClick={save}>
-              {pending && <LoaderCircle className="animate-spin" />}
-              {pending ? "저장 중…" : "배치 저장"}
+              배치 저장
             </Button>
           </div>
         ) : (

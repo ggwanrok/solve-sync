@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Globe2, LoaderCircle, LockKeyhole, Settings2 } from "lucide-react"
+import { Globe2, LockKeyhole, Settings2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { updateStudyRoomSettings } from "@/app/study-room-settings-actions"
@@ -189,8 +189,7 @@ export function StudyRoomSettingsDialog({
         <DialogFooter>
           <Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>취소</Button>
           <Button type="button" disabled={pending || !changed} aria-busy={pending} onClick={save}>
-            {pending && <LoaderCircle className="animate-spin" />}
-            {pending ? "저장 중…" : "변경사항 저장"}
+            변경사항 저장
           </Button>
         </DialogFooter>
       </DialogContent>

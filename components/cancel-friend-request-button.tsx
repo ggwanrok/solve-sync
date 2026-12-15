@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionTransition } from "@/lib/use-pending-action"
-import { LoaderCircle, X } from "lucide-react"
+import { X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { cancelFriendRequest } from "@/app/actions"
@@ -38,8 +38,8 @@ export function CancelFriendRequestButton({ requestId, memberName }: { requestId
       disabled={pending} aria-busy={pending}
       aria-label={`${memberName}님에게 보낸 친구 요청 취소`}
     >
-      {pending ? <LoaderCircle className="animate-spin" /> : <X />}
-      {pending ? "취소 중" : "취소"}
+      <X />
+      취소
     </Button>
   )
 }

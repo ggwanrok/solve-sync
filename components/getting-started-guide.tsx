@@ -2,7 +2,7 @@
 
 import { usePendingAction } from "@/lib/use-pending-action"
 import { useState } from "react"
-import { Check, Chrome, LoaderCircle, LogIn, SearchCheck } from "lucide-react"
+import { Check, Chrome, LogIn, SearchCheck } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { completeGettingStartedGuide } from "@/app/actions"
@@ -53,10 +53,10 @@ export function GettingStartedGuide({ deviceConnected }: { deviceConnected: bool
           })}
         </div>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-          <Button type="button" variant="ghost" onClick={() => finish("later")} disabled={pending} aria-busy={pending}>{pending && finishIntent === "later" && <LoaderCircle className="animate-spin" />}나중에 하기</Button>
+          <Button type="button" variant="ghost" onClick={() => finish("later")} disabled={pending} aria-busy={pending && finishIntent === "later"}>나중에 하기</Button>
           {step === 0 && <Button type="button" onClick={() => setStep(1)}>확장 프로그램을 열었어요</Button>}
           {step === 1 && <Button type="button" onClick={() => setStep(2)}>기기 연결을 완료했어요</Button>}
-          {step === 2 && <Button type="button" onClick={() => finish("done")} disabled={pending} aria-busy={pending}>{pending && finishIntent === "done" && <LoaderCircle className="animate-spin" />}{pending && finishIntent === "done" ? "저장 중..." : "안내 완료"}</Button>}
+          {step === 2 && <Button type="button" onClick={() => finish("done")} disabled={pending} aria-busy={pending && finishIntent === "done"}>안내 완료</Button>}
         </div>
       </div>
     </div>

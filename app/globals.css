@@ -185,6 +185,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* 스크롤 막대 자리를 늘 둔다. 짧은 화면이나 다이얼로그 스크롤 잠금에서 본문이 옆으로 흔들리지 않게.
+     scrollbar-gutter는 Chrome에서 루트에 적용되지 않아 overflow-y를 쓴다. base-ui 스크롤 잠금은 이 값을 인식한다. */
+  html {
+    overflow-y: scroll;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     letter-spacing: -0.012em;
@@ -244,6 +249,9 @@
   to { opacity: 0.6; }
 }
 .list-stale { animation: list-stale var(--dur-fast) var(--ease-app) var(--dur-move) forwards; }
+
+/* 불러오기 회색 판: 빠른 응답에 번쩍이지 않게 200ms 뒤에 나타난다. 자리는 처음부터 잡혀 있다. */
+.loading-delayed { animation: app-fade-in var(--dur-fast) var(--ease-app) var(--dur-move) both; }
 
 @media (prefers-reduced-motion: no-preference) {
   .app-page-enter { animation: app-fade-in var(--dur-move) var(--ease-app); }

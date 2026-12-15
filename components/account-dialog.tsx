@@ -210,9 +210,9 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
                 disabled={uploadingAvatar}
                 aria-label="프로필 사진 파일 선택"
               />
-              <Button type="button" variant="outline" size="xs" className="mt-2" onClick={() => avatarInputRef.current?.click()} disabled={uploadingAvatar}>
-                {uploadingAvatar ? <LoaderCircle className="animate-spin" /> : <Camera />}
-                {uploadingAvatar ? "처리 중" : "사진 변경"}
+              <Button type="button" variant="outline" size="xs" className="mt-2" onClick={() => avatarInputRef.current?.click()} disabled={uploadingAvatar} aria-busy={uploadingAvatar}>
+                <Camera />
+                사진 변경
               </Button>
             </div>
           </div>
@@ -252,9 +252,10 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
                 type="submit"
                 size="sm"
                 disabled={savingProfile || (nickname.trim() === savedProfile.nickname && bio.trim() === savedProfile.bio)}
+                aria-busy={savingProfile}
               >
-                {savingProfile ? <LoaderCircle className="animate-spin" /> : <Save />}
-                {savingProfile ? "저장 중" : "저장"}
+                <Save />
+                저장
               </Button>
             </div>
           </form>
@@ -327,7 +328,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
                     onClick={() => revokeDevice(device.installationId)}
                     disabled={actions.keys.has(`device:${device.installationId}`)} aria-busy={actions.keys.has(`device:${device.installationId}`)}
                   >
-                    {actions.keys.has(`device:${device.installationId}`) ? <LoaderCircle className="size-4 animate-spin" /> : <Unplug className="size-4" />}
+                    <Unplug className="size-4" />
                   </Button>
                 </div>
               ))}
@@ -338,9 +339,9 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
         </div>
 
         </fieldset>
-        <Button type="button" variant="outline" className="w-full" onClick={logout} disabled={actions.keys.size > 0} aria-busy={loggingOut}>{loggingOut ? <LoaderCircle className="size-4 animate-spin" /> : <LogOut className="size-4" />}{loggingOut ? "로그아웃 중" : "로그아웃"}</Button>
+        <Button type="button" variant="outline" className="w-full" onClick={logout} disabled={actions.keys.size > 0} aria-busy={loggingOut}><LogOut className="size-4" />로그아웃</Button>
         <div className="rounded-2xl bg-destructive/5 p-4 ring-1 ring-destructive/20">
-          {!confirmDelete ? <Button type="button" variant="destructive" className="w-full" onClick={() => setConfirmDelete(true)} disabled={actions.keys.size > 0}><Trash2 className="size-4" />회원 탈퇴</Button> : <div className="space-y-3"><p className="text-sm text-destructive">계정과 모든 풀이, 친구, 스터디 데이터가 삭제되며 복구할 수 없습니다.</p><div className="flex gap-2"><Button type="button" variant="outline" className="flex-1" onClick={() => setConfirmDelete(false)} disabled={deleting}>취소</Button><Button type="button" variant="destructive" className="flex-1" onClick={deleteAccount} disabled={actions.keys.size > 0} aria-busy={deleting}>{deleting && <LoaderCircle className="animate-spin" />}{deleting ? "삭제 중..." : "영구 삭제"}</Button></div></div>}
+          {!confirmDelete ? <Button type="button" variant="destructive" className="w-full" onClick={() => setConfirmDelete(true)} disabled={actions.keys.size > 0}><Trash2 className="size-4" />회원 탈퇴</Button> : <div className="space-y-3"><p className="text-sm text-destructive">계정과 모든 풀이, 친구, 스터디 데이터가 삭제되며 복구할 수 없습니다.</p><div className="flex gap-2"><Button type="button" variant="outline" className="flex-1" onClick={() => setConfirmDelete(false)} disabled={deleting}>취소</Button><Button type="button" variant="destructive" className="flex-1" onClick={deleteAccount} disabled={actions.keys.size > 0} aria-busy={deleting}>영구 삭제</Button></div></div>}
         </div>
         {avatarCropFile && <ProfileImageCropDialog file={avatarCropFile} onCancel={closeAvatarCrop} onApply={uploadAvatar} />}
       </DialogContent>

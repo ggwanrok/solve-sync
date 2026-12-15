@@ -2,7 +2,7 @@
 
 import { useRef, useState, type PointerEvent } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowDown, ArrowUp, GripVertical, ListOrdered, LoaderCircle } from "lucide-react"
+import { ArrowDown, ArrowUp, GripVertical, ListOrdered } from "lucide-react"
 import { toast } from "sonner"
 import { saveFriendOrder } from "@/app/friend-order-actions"
 import { FriendCard, type FriendCardProfile } from "@/components/friend-card"
@@ -98,8 +98,7 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
           <div className="flex items-center gap-2">
             <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => { setEditing(false); setAnnouncement("순서 편집을 취소했습니다.") }}>취소</Button>
             <Button type="button" size="sm" disabled={pending || !changed || !!draggedId || !canReorder} aria-busy={pending} onClick={save}>
-              {pending && <LoaderCircle className="animate-spin" />}
-              {pending ? "저장 중…" : "순서 저장"}
+              순서 저장
             </Button>
           </div>
         ) : friends.length > 1 && canReorder ? (

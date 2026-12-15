@@ -1,6 +1,6 @@
 "use client"
 
-import { Bell, BellOff, CheckCircle2, LoaderCircle, Settings } from "lucide-react"
+import { Bell, BellOff, CheckCircle2, Settings } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
@@ -260,15 +260,11 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
 
   const needsBrowserVerification = enabled && browserConnection === "disconnected"
   const checkingConnection = browserConnection === "checking"
-  const buttonLabel = pending
-    ? "설정 중"
-    : checkingConnection
-      ? "연결 확인 중"
-      : needsBrowserVerification
-        ? "이 브라우저 확인"
-        : enabled
-          ? "스터디 알림 켜짐"
-          : "스터디 알림 켜기"
+  const buttonLabel = needsBrowserVerification
+    ? "이 브라우저 확인"
+    : enabled
+      ? "스터디 알림 켜짐"
+      : "스터디 알림 켜기"
 
   return (
     <>
@@ -283,7 +279,7 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
         aria-busy={pending || setupPending || checkingConnection}
         className="gap-1.5"
       >
-        {pending || checkingConnection ? <LoaderCircle className="animate-spin" /> : enabled && !needsBrowserVerification ? <Bell /> : <BellOff />}
+        {enabled && !needsBrowserVerification ? <Bell /> : <BellOff />}
         {buttonLabel}
       </Button>
 
@@ -316,9 +312,8 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setSetupOpen(false)} disabled={setupPending}>나중에</Button>
-                <Button type="button" onClick={sendTestNotification} disabled={setupPending}>
-                  {setupPending && <LoaderCircle className="animate-spin" />}
-                  {setupPending ? "보내는 중" : "테스트 알림 보내기"}
+                <Button type="button" onClick={sendTestNotification} disabled={setupPending} aria-busy={setupPending}>
+                  테스트 알림 보내기
                 </Button>
               </DialogFooter>
             </>
@@ -333,9 +328,8 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setSetupStage("help")} disabled={setupPending}>못 받았어요</Button>
-                <Button type="button" onClick={confirmTestNotification} disabled={setupPending}>
-                  {setupPending && <LoaderCircle className="animate-spin" />}
-                  {setupPending ? "켜는 중" : "알림 받았어요"}
+                <Button type="button" onClick={confirmTestNotification} disabled={setupPending} aria-busy={setupPending}>
+                  알림 받았어요
                 </Button>
               </DialogFooter>
             </>
@@ -350,9 +344,8 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setSetupOpen(false)} disabled={setupPending}>닫기</Button>
-                <Button type="button" onClick={sendTestNotification} disabled={setupPending}>
-                  {setupPending && <LoaderCircle className="animate-spin" />}
-                  {setupPending ? "보내는 중" : "설정 확인 후 다시 테스트"}
+                <Button type="button" onClick={sendTestNotification} disabled={setupPending} aria-busy={setupPending}>
+                  설정 확인 후 다시 테스트
                 </Button>
               </DialogFooter>
             </>

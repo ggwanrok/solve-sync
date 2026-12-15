@@ -5,7 +5,7 @@ function LoadingBlock({ className }: { className: string }) {
 export default function AppPageLoading() {
   return (
     <div
-      className="page-container"
+      className="page-container loading-delayed"
       role="status"
       aria-label="페이지 불러오는 중"
     >

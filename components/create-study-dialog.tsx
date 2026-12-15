@@ -1,7 +1,7 @@
 "use client"
 
 import { usePendingAction } from "@/lib/use-pending-action"
-import { Plus, Minus, LoaderCircle } from "lucide-react"
+import { Plus, Minus } from "lucide-react"
 import { useRef, useState } from "react"
 import { toast } from "sonner"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -182,7 +182,7 @@ export function CreateStudyDialog() {
           <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>
             취소
           </Button>
-          <Button onClick={handleCreate} disabled={pending} aria-busy={pending}>{pending && <LoaderCircle className="animate-spin" />}{pending ? "만드는 중..." : "스터디룸 만들기"}</Button>
+          <Button onClick={handleCreate} disabled={pending} aria-busy={pending}>스터디룸 만들기</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
