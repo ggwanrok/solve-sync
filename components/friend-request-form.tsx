@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { LoaderCircle, Search, UserPlus } from "lucide-react"
 import { toast } from "sonner"
 import { sendFriendRequest } from "@/app/actions"
@@ -24,6 +24,18 @@ export function FriendRequestForm() {
   const [results, setResults] = useState<SearchProfile[]>([])
   const [searchStatus, setSearchStatus] = useState<SearchStatus>("idle")
   const [pendingHandle, setPendingHandle] = useState<string | null>(null)
+  // 결과는 아래 친구 목록을 밀지 않게 입력칸 아래에 띄운다. 바깥을 누르거나 Esc를 누르면 닫는다.
+  const [panelOpen, setPanelOpen] = useState(true)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!panelOpen) return
+    const close = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setPanelOpen(false)
+    }
+    document.addEventListener("pointerdown", close)
+    return () => document.removeEventListener("pointerdown", close)
+  }, [panelOpen])
   const request = usePendingAction()
   const normalizedHandle = query.trim().replace(/^@+/, "")
 
@@ -92,12 +104,13 @@ export function FriendRequestForm() {
       ? `@${sanitized.slice(1).replace(/@/g, "")}`
       : sanitized.replace(/@/g, "")
     setQuery(nextQuery)
+    setPanelOpen(true)
     setResults([])
     setSearchStatus(nextQuery.replace(/^@+/, "") ? "loading" : "idle")
   }
 
   return (
-    <div>
+    <div ref={rootRef} className="relative z-20">
       <form onSubmit={submit} className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -105,8 +118,10 @@ export function FriendRequestForm() {
             name="handle"
             value={query}
             onChange={(event) => updateQuery(event.target.value)}
+            onFocus={() => setPanelOpen(true)}
+            onKeyDown={(event) => { if (event.key === "Escape") setPanelOpen(false) }}
             placeholder="@아이디로 친구 검색"
-          className="pl-10"
+            className="pl-10"
             maxLength={21}
             autoComplete="off"
             disabled={pendingHandle !== null}
@@ -119,8 +134,8 @@ export function FriendRequestForm() {
         </Button>
       </form>
 
-      {normalizedHandle && searchStatus !== "idle" && (
-        <div className="mt-2 overflow-hidden rounded-2xl bg-card shadow-lg ring-1 ring-foreground/[0.075]" aria-live="polite">
+      {panelOpen && normalizedHandle && searchStatus !== "idle" && (
+        <div className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-2xl bg-card shadow-overlay ring-1 ring-foreground/[0.075]" aria-live="polite">
           {searchStatus === "loading" ? (
             <div className="flex items-center justify-center gap-2 px-4 py-5 text-sm text-muted-foreground">
               <LoaderCircle className="size-4 animate-spin" />아이디 검색 중...
