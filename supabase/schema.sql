@@ -59,13 +59,13 @@ declare
   current_user_id uuid := auth.uid();
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if ordered_friend_ids is null
     or coalesce(array_ndims(ordered_friend_ids), 1) <> 1
     or array_position(ordered_friend_ids, null) is not null
     or cardinality(ordered_friend_ids) <> (select count(distinct id) from unnest(ordered_friend_ids) as ids(id)) then
-    raise exception '친구 순서 정보가 올바르지 않습니다.' using errcode = '22023';
+    raise exception '친구 순서 정보가 올바르지 않아요.' using errcode = '22023';
   end if;
 
   -- Serialize saves and removals while changing only the caller's rows.
@@ -148,13 +148,13 @@ declare
   current_user_id uuid := auth.uid();
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if ordered_study_ids is null
     or coalesce(array_ndims(ordered_study_ids), 1) <> 1
     or array_position(ordered_study_ids, null) is not null
     or cardinality(ordered_study_ids) <> (select count(distinct id) from unnest(ordered_study_ids) as ids(id)) then
-    raise exception '스터디룸 배치 정보가 올바르지 않습니다.' using errcode = '22023';
+    raise exception '스터디룸 배치 정보가 올바르지 않아요.' using errcode = '22023';
   end if;
 
   perform 1 from public.study_members
@@ -424,7 +424,7 @@ declare
   result public.profiles;
 begin
   if normalized !~ '^[a-z0-9_]{3,20}$' then
-    raise exception '닉네임은 영문 소문자, 숫자, 밑줄 3~20자로 입력해 주세요.' using errcode = '22023';
+    raise exception '아이디는 영문 소문자, 숫자, 밑줄 3~20자로 입력해 주세요.' using errcode = '22023';
   end if;
   insert into profiles (id, nickname)
   values (auth.uid(), '')
@@ -436,7 +436,7 @@ begin
   end if;
   return result;
 exception when unique_violation then
-  raise exception '이미 사용 중인 핸들입니다.' using errcode = '23505';
+  raise exception '이미 사용 중인 아이디예요.' using errcode = '23505';
 end;
 $$;
 
@@ -445,7 +445,7 @@ returns boolean language plpgsql stable security definer set search_path = publi
 declare normalized text := regexp_replace(lower(trim(desired_handle)), '^@+', '');
 begin
   if auth.uid() is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if normalized !~ '^[a-z0-9_]{3,20}$' then
     return false;
@@ -462,7 +462,7 @@ declare
   target_id uuid;
   pending_request public.friend_requests;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   select id into target_id from profiles where handle = regexp_replace(lower(trim(target_handle)), '^@+', '');
   if target_id is null then return jsonb_build_object('status', 'not_found'); end if;
   if target_id = current_user_id then return jsonb_build_object('status', 'self'); end if;
@@ -505,10 +505,10 @@ declare
   current_user_id uuid := auth.uid();
   req friend_requests;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
 
   select * into req from friend_requests where id = request_id and receiver_id = current_user_id and status = 'pending';
-  if req.id is null then raise exception '처리할 수 없는 친구 요청입니다.'; end if;
+  if req.id is null then raise exception '처리할 수 없는 친구 요청이에요.'; end if;
 
   perform pg_advisory_xact_lock(hashtextextended(
     least(req.sender_id::text, req.receiver_id::text) || ':' || greatest(req.sender_id::text, req.receiver_id::text),
@@ -516,7 +516,7 @@ begin
   ));
 
   select * into req from friend_requests where id = request_id and receiver_id = current_user_id and status = 'pending' for update;
-  if req.id is null then raise exception '처리할 수 없는 친구 요청입니다.'; end if;
+  if req.id is null then raise exception '처리할 수 없는 친구 요청이에요.'; end if;
   update friend_requests set status = case when accept then 'accepted' else 'declined' end, responded_at = now() where id = req.id;
   if accept then
     insert into friendships(user_id, friend_id) values(req.sender_id, req.receiver_id),(req.receiver_id, req.sender_id) on conflict do nothing;
@@ -531,7 +531,7 @@ declare
   req public.friend_requests;
   removed_rows integer;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
 
   select * into req
   from public.friend_requests
@@ -556,9 +556,9 @@ declare
   current_user_id uuid := auth.uid();
   removed_rows integer;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   if target_user is null or target_user = current_user_id then
-    raise exception '삭제할 친구 정보가 올바르지 않습니다.' using errcode = '22023';
+    raise exception '삭제할 친구 정보가 올바르지 않아요.' using errcode = '22023';
   end if;
 
   delete from public.friendships
@@ -584,7 +584,7 @@ declare
   current_user_id uuid := auth.uid();
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if enabled and not exists(
     select 1 from public.push_subscriptions subscription
@@ -597,7 +597,7 @@ begin
   set notifications_enabled = enabled
   where member.study_id = target_study and member.user_id = current_user_id;
   if not found then
-    raise exception '참여 중인 스터디룸이 아닙니다.';
+    raise exception '참여 중인 스터디룸이 아니에요.';
   end if;
   return enabled;
 end;
@@ -613,7 +613,7 @@ set search_path = ''
 as $$
 begin
   if auth.uid() is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if not exists(
     select 1 from public.study_members member
@@ -658,10 +658,10 @@ declare
   notification_url text;
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if target_user is null or target_user = current_user_id then
-    raise exception '자기 자신은 콕 찌를 수 없습니다.' using errcode = '22023';
+    raise exception '자기 자신은 콕 찌를 수 없어요.' using errcode = '22023';
   end if;
 
   perform pg_catalog.pg_advisory_xact_lock(
@@ -676,7 +676,7 @@ begin
   from public.study_rooms room
   where room.id = target_study;
   if target_room.id is null then
-    raise exception '존재하지 않는 스터디룸입니다.';
+    raise exception '존재하지 않는 스터디룸이에요.';
   end if;
 
   select member.notifications_enabled
@@ -684,7 +684,7 @@ begin
   from public.study_members member
   where member.study_id = target_study and member.user_id = current_user_id;
   if not found then
-    raise exception '참여 중인 스터디룸이 아닙니다.';
+    raise exception '참여 중인 스터디룸이 아니에요.';
   end if;
 
   select member.notifications_enabled
@@ -692,16 +692,16 @@ begin
   from public.study_members member
   where member.study_id = target_study and member.user_id = target_user;
   if not found then
-    raise exception '상대방이 이 스터디에 참여하고 있지 않습니다.';
+    raise exception '상대방이 이 스터디에 참여하고 있지 않아요.';
   end if;
   if not sender_enabled or not receiver_enabled then
-    raise exception '서로 이 스터디의 알림을 켜야 콕 찌를 수 있습니다.';
+    raise exception '서로 이 스터디의 알림을 켜야 콕 찌를 수 있어요.';
   end if;
   if not exists(
     select 1 from public.push_subscriptions subscription
     where subscription.user_id = target_user
   ) then
-    raise exception '상대방의 브라우저 알림 연결이 만료되었습니다.';
+    raise exception '상대방의 브라우저 알림 연결이 만료됐어요.';
   end if;
 
   if exists(
@@ -712,7 +712,7 @@ begin
       and notification.recipient_id = target_user
       and notification.created_at > now() - interval '10 minutes'
   ) then
-    raise exception '같은 멤버는 10분에 한 번만 콕 찌를 수 있습니다.';
+    raise exception '같은 멤버는 10분에 한 번만 콕 찌를 수 있어요.';
   end if;
 
   day_start := date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul';
@@ -722,7 +722,7 @@ begin
       and notification.sender_id = current_user_id
       and notification.created_at >= day_start
   ) >= 10 then
-    raise exception '오늘 보낼 수 있는 콕 찌르기를 모두 사용했습니다.';
+    raise exception '오늘 보낼 수 있는 콕 찌르기를 모두 사용했어요.';
   end if;
   if (
     select count(*) from public.study_notifications notification
@@ -730,7 +730,7 @@ begin
       and notification.recipient_id = target_user
       and notification.created_at >= day_start
   ) >= 5 then
-    raise exception '상대방이 오늘 받을 수 있는 콕 찌르기를 모두 받았습니다.';
+    raise exception '상대방이 오늘 받을 수 있는 콕 찌르기를 모두 받았어요.';
   end if;
 
   select coalesce(nullif(trim(profile.nickname), ''), nullif(profile.handle, ''), '스터디원')
@@ -738,7 +738,7 @@ begin
   from public.profiles profile
   where profile.id = current_user_id;
   notification_title := target_room.name;
-  notification_body := sender_name || '님이 회원님을 콕 찔렀습니다.';
+  notification_body := sender_name || '님이 회원님을 콕 찔렀어요.';
   notification_url := '/study/' || target_study::text;
 
   insert into public.study_notifications(
@@ -773,7 +773,7 @@ begin
     candidate.user_id,
     'goal_reminder',
     candidate.room_name,
-    '목표 마감까지 6시간 남았어요. 달성까지 ' || (candidate.goal_count - candidate.solved_count)::text || '문제 남았습니다.',
+    '목표 마감까지 6시간 남았어요. 달성까지 ' || (candidate.goal_count - candidate.solved_count)::text || '문제 남았어요.',
     '/study/' || candidate.study_id::text,
     'goal-reminder:' || candidate.study_id::text || ':' || candidate.user_id::text || ':' || extract(epoch from candidate.period_start)::bigint::text
   from (
@@ -841,7 +841,7 @@ create function public.my_study_notifications(result_limit integer default 30)
 returns table(id uuid, study_id uuid, type text, title text, body text, url text, created_at timestamptz, read_at timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   return query
   select notification.id, notification.study_id, notification.type, notification.title,
     notification.body, notification.url, notification.created_at, notification.read_at
@@ -863,7 +863,7 @@ create or replace function public.mark_study_notifications_read(target_notificat
 returns integer language plpgsql security definer set search_path = '' as $$
 declare updated_count integer;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   update public.study_notifications notification set read_at = now()
   where notification.recipient_id = auth.uid() and notification.read_at is null
     and (target_notification is null or notification.id = target_notification);
@@ -877,7 +877,7 @@ create function public.study_daily_champions(target_study uuid)
 returns table(user_id uuid, handle text, nickname text, avatar_url text, solved_count bigint)
 language plpgsql stable security definer set search_path = '' as $$
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   if not exists(select 1 from public.study_members member where member.study_id = target_study and member.user_id = auth.uid()) then return; end if;
   return query
   with member_solves as (
@@ -914,7 +914,7 @@ begin
   if notification_phase = 'reminder' then
     insert into public.study_notifications(study_id, recipient_id, type, title, body, url, deduplication_key)
     select candidate.study_id, candidate.user_id, 'goal_reminder', candidate.room_name,
-      '목표 마감까지 6시간 남았어요. 달성까지 ' || (candidate.goal_count - candidate.solved_count)::text || '문제 남았습니다.',
+      '목표 마감까지 6시간 남았어요. 달성까지 ' || (candidate.goal_count - candidate.solved_count)::text || '문제 남았어요.',
       '/study/' || candidate.study_id::text,
       'goal-reminder:' || candidate.study_id::text || ':' || candidate.user_id::text || ':' || extract(epoch from candidate.period_start)::bigint::text
     from (
@@ -942,7 +942,7 @@ begin
     insert into public.study_notifications(study_id, recipient_id, type, title, body, url, deduplication_key)
     select candidate.study_id, candidate.user_id, 'goal_missed', candidate.room_name,
       '지난 ' || case when candidate.goal_period = 'daily' then '하루' else '주' end ||
-        ' 목표를 달성하지 못했어요. ' || candidate.goal_count::text || '문제 중 ' || candidate.solved_count::text || '문제를 해결했습니다.',
+        ' 목표를 달성하지 못했어요. ' || candidate.goal_count::text || '문제 중 ' || candidate.solved_count::text || '문제를 해결했어요.',
       '/study/' || candidate.study_id::text,
       'goal-missed:' || candidate.study_id::text || ':' || candidate.user_id::text || ':' || extract(epoch from candidate.period_start)::bigint::text
     from (
@@ -1003,7 +1003,7 @@ declare
   safe_page_size integer := greatest(1, least(coalesce(page_size, 12), 50));
   result jsonb;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
 
   search_pattern := '%' || replace(replace(replace(normalized_query, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%';
 
@@ -1089,7 +1089,7 @@ create or replace function public.verify_study_room_password(target_study uuid, 
 returns boolean language plpgsql security definer set search_path = public, extensions as $$
 declare stored_hash text;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   select password_hash into stored_hash from study_rooms where id = target_study and is_private;
   if stored_hash is null or extensions.crypt(provided_password, stored_hash) <> stored_hash then return false; end if;
   insert into study_room_access(study_id, user_id, verified_at) values(target_study, auth.uid(), now())
@@ -1102,10 +1102,10 @@ create or replace function public.join_study_room(target_study uuid)
 returns void language plpgsql security definer set search_path = public as $$
 declare target_room study_rooms;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   select * into target_room from study_rooms where id = target_study;
-  if target_room.id is null then raise exception '존재하지 않는 스터디룸입니다.'; end if;
-  if target_room.is_private and not public.has_study_room_access(target_study) then raise exception '비밀번호 확인이 필요합니다.'; end if;
+  if target_room.id is null then raise exception '존재하지 않는 스터디룸이에요.'; end if;
+  if target_room.is_private and not public.has_study_room_access(target_study) then raise exception '비밀번호 확인이 필요해요.'; end if;
   insert into study_members(study_id, user_id, role) values(target_study, auth.uid(), 'member') on conflict do nothing;
   insert into study_membership_history(study_id, user_id, role) values(target_study, auth.uid(), 'member')
   on conflict (study_id, user_id) where left_at is null do nothing;
@@ -1124,7 +1124,7 @@ declare
   current_user_id uuid := auth.uid();
   target_room public.study_rooms%rowtype;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   if room_name is null or char_length(trim(room_name)) not between 1 and 30 then
     raise exception '스터디룸 이름은 1~30자로 입력해 주세요.' using errcode = '22023';
   end if;
@@ -1137,7 +1137,7 @@ begin
   where id = target_study and owner_id = current_user_id
   for update;
   if target_room.id is null then
-    raise exception '방장만 스터디룸 설정을 변경할 수 있습니다.' using errcode = '42501';
+    raise exception '방장만 스터디룸 설정을 변경할 수 있어요.' using errcode = '42501';
   end if;
   -- 공개에서 비공개로 바꿀 때는 비밀번호가 반드시 필요하고, 비공개를 유지할 때는 주면 새 비밀번호로 바꾼다.
   if room_is_private
@@ -1167,8 +1167,8 @@ $$;
 create or replace function public.delete_study_room(target_study uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not exists(select 1 from study_rooms where id = target_study and owner_id = auth.uid()) then raise exception '방장만 스터디룸을 삭제할 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not exists(select 1 from study_rooms where id = target_study and owner_id = auth.uid()) then raise exception '방장만 스터디룸을 삭제할 수 있어요.'; end if;
   delete from study_rooms where id = target_study and owner_id = auth.uid();
 end;
 $$;
@@ -1176,9 +1176,9 @@ $$;
 create or replace function public.leave_study_room(target_study uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if exists(select 1 from study_rooms where id = target_study and owner_id = auth.uid()) then raise exception '방장은 방을 나갈 수 없습니다. 스터디룸을 삭제해주세요.'; end if;
-  if not exists(select 1 from study_members where study_id = target_study and user_id = auth.uid()) then raise exception '참여 중인 스터디룸이 아닙니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if exists(select 1 from study_rooms where id = target_study and owner_id = auth.uid()) then raise exception '방장은 방을 나갈 수 없어요. 스터디룸을 삭제해 주세요.'; end if;
+  if not exists(select 1 from study_members where study_id = target_study and user_id = auth.uid()) then raise exception '참여 중인 스터디룸이 아니에요.'; end if;
   update study_membership_history set left_at = now()
   where study_id = target_study and user_id = auth.uid() and left_at is null;
   delete from study_members where study_id = target_study and user_id = auth.uid();
@@ -1190,7 +1190,7 @@ returns table(user_id uuid, solved_count bigint)
 language plpgsql security definer set search_path = public as $$
 declare target_period text; target_min_difficulty smallint;
 begin
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 진행 현황을 볼 수 있습니다.'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 진행 현황을 볼 수 있어요.'; end if;
   select goal_period, min_difficulty into target_period, target_min_difficulty from study_rooms where id = target_study;
   return query
   select sm.user_id, count(distinct se.problem_id)::bigint
@@ -1213,7 +1213,7 @@ create function public.create_study_room(room_name text, room_description text, 
 returns uuid language plpgsql security definer set search_path = public as $$
 declare room_id uuid;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   if char_length(trim(room_name)) not between 1 and 30 then raise exception '스터디룸 이름은 1~30자로 입력해 주세요.'; end if;
   if char_length(coalesce(room_description, '')) > 100 then raise exception '소개는 100자 이하로 입력해 주세요.'; end if;
   if room_goal_period not in ('daily', 'weekly') then raise exception '목표 주기를 확인해 주세요.'; end if;
@@ -1243,8 +1243,8 @@ returns table(
 )
 language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 지난 기록을 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 지난 기록을 볼 수 있어요.'; end if;
 
   return query
   with target_room as (
@@ -1306,8 +1306,8 @@ returns table(
 language plpgsql security definer set search_path = public as $$
 declare target_period text;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있어요.'; end if;
 
   select room.goal_period into target_period
   from study_rooms room
@@ -1364,7 +1364,7 @@ declare
   members_json jsonb := '[]'::jsonb;
   progress_json jsonb := '[]'::jsonb;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   select * into target_room from study_rooms where id = target_study;
   if target_room.id is null then return jsonb_build_object('room', null); end if;
   select exists(select 1 from study_members member where member.study_id = target_study and member.user_id = current_user_id) into is_member;
@@ -1413,10 +1413,10 @@ declare
   start_position integer;
   result jsonb;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 지난 기록을 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 지난 기록을 볼 수 있어요.'; end if;
   select room.created_at, room.goal_period, room.min_difficulty into target_room from study_rooms room where room.id = target_study;
-  if target_room.created_at is null then raise exception '존재하지 않는 스터디룸입니다.'; end if;
+  if target_room.created_at is null then raise exception '존재하지 않는 스터디룸이에요.'; end if;
   period_unit := case when target_room.goal_period = 'daily' then 'day' else 'week' end;
   period_step := case when target_room.goal_period = 'daily' then interval '1 day' else interval '1 week' end;
   first_period_local := date_trunc(period_unit, target_room.created_at at time zone 'Asia/Seoul');
@@ -1461,10 +1461,10 @@ declare
   period_start timestamptz;
   period_end timestamptz;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있어요.'; end if;
   select room.goal_period, room.min_difficulty into target_period, target_min_difficulty from study_rooms room where room.id = target_study;
-  if target_period is null then raise exception '존재하지 않는 스터디룸입니다.'; end if;
+  if target_period is null then raise exception '존재하지 않는 스터디룸이에요.'; end if;
   period_start := date_trunc(case when target_period = 'daily' then 'day' else 'week' end, target_period_start at time zone 'Asia/Seoul') at time zone 'Asia/Seoul';
   period_end := (period_start at time zone 'Asia/Seoul' + case when target_period = 'daily' then interval '1 day' else interval '1 week' end) at time zone 'Asia/Seoul';
   if not exists(select 1 from study_membership_history history where history.study_id = target_study and history.user_id = target_user and history.joined_at < period_end and coalesce(history.left_at, 'infinity'::timestamptz) > period_start) then return; end if;
@@ -1490,7 +1490,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare target_user uuid; inserted_id uuid;
 begin
   select user_id into target_user from extension_connections where token_hash = auth_token_hash;
-  if target_user is null then raise exception '유효하지 않은 익스텐션 토큰입니다.' using errcode = '28000'; end if;
+  if target_user is null then raise exception '유효하지 않은 확장 프로그램 토큰이에요.' using errcode = '28000'; end if;
   update extension_connections set last_seen_at = now() where token_hash = auth_token_hash;
   insert into solve_events(user_id, problem_id, title, url, language, problem_type, started_at, duration_seconds, accepted_at)
   values(
@@ -1554,7 +1554,7 @@ create or replace function public.delete_own_account()
 returns void language plpgsql security definer set search_path = '' as $$
 declare target_user uuid := auth.uid();
 begin
-  if target_user is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if target_user is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   delete from public.profiles where id = target_user;
   delete from auth.users where id = target_user;
 end;
@@ -1953,5 +1953,476 @@ revoke execute on function public.dashboard_ranking_page(integer, text) from pub
 grant execute on function public.dashboard_solves_page(integer) to authenticated;
 grant execute on function public.dashboard_solve_summary() to authenticated;
 grant execute on function public.dashboard_ranking_page(integer, text) to authenticated;
+
+-- 아래 두 묶음은 supabase/chat.sql, supabase/study-lounge-read.sql과 같다(운영 DB 정의와 대조함). 새 설치도 채팅과 라운지 안 읽음 표시를 갖게 한다.
+
+-- 1:1·그룹 채팅. 여러 번 실행해도 안전하다.
+
+create table if not exists public.chat_rooms (
+  id uuid primary key default gen_random_uuid(),
+  name text check (name is null or char_length(name) between 1 and 40),
+  is_group boolean not null,
+  direct_key text unique,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  last_message_at timestamptz,
+  constraint chat_rooms_direct_key check ((is_group and direct_key is null) or (not is_group and direct_key is not null))
+);
+
+create table if not exists public.chat_members (
+  room_id uuid not null references public.chat_rooms(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  last_read_at timestamptz not null default now(),
+  -- 나가기는 행을 지우지 않고 left_at을 채운다. Realtime DELETE 이벤트는 RLS 없이 모든 구독자에게 가기 때문이다.
+  left_at timestamptz,
+  primary key (room_id, user_id)
+);
+create index if not exists chat_members_user_id on public.chat_members(user_id);
+
+create table if not exists public.chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  room_id uuid not null references public.chat_rooms(id) on delete cascade,
+  sender_id uuid references public.profiles(id) on delete set null,
+  body text not null check (char_length(body) between 1 and 1000),
+  created_at timestamptz not null default now()
+);
+create index if not exists chat_messages_room_created_at on public.chat_messages(room_id, created_at desc);
+
+-- 클라이언트가 id/created_at을 임의로 넣지 못하게 고정한다.
+create or replace function public.chat_messages_set_defaults()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.id := gen_random_uuid();
+  new.created_at := now();
+  return new;
+end;
+$$;
+drop trigger if exists chat_messages_set_defaults on public.chat_messages;
+create trigger chat_messages_set_defaults
+  before insert on public.chat_messages
+  for each row execute function public.chat_messages_set_defaults();
+
+create or replace function public.chat_messages_touch_room()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.chat_rooms set last_message_at = new.created_at where id = new.room_id;
+  -- 1:1 방을 숨긴 상대는 새 메시지가 오면 다시 보이게 한다.
+  update public.chat_members member set left_at = null
+  from public.chat_rooms room
+  where room.id = new.room_id and not room.is_group
+    and member.room_id = new.room_id and member.left_at is not null;
+  return new;
+end;
+$$;
+drop trigger if exists chat_messages_touch_room on public.chat_messages;
+create trigger chat_messages_touch_room
+  after insert on public.chat_messages
+  for each row execute function public.chat_messages_touch_room();
+
+-- RLS ---------------------------------------------------------------
+
+create or replace function public.is_chat_member(target_room_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.chat_members
+    where room_id = target_room_id and user_id = auth.uid() and left_at is null
+  );
+$$;
+revoke execute on function public.is_chat_member(uuid) from public, anon;
+grant execute on function public.is_chat_member(uuid) to authenticated;
+
+alter table public.chat_rooms enable row level security;
+alter table public.chat_members enable row level security;
+alter table public.chat_messages enable row level security;
+
+drop policy if exists "chat rooms are visible to members" on public.chat_rooms;
+create policy "chat rooms are visible to members" on public.chat_rooms
+  for select to authenticated using (public.is_chat_member(id));
+
+drop policy if exists "chat members are visible to room members" on public.chat_members;
+create policy "chat members are visible to room members" on public.chat_members
+  for select to authenticated using (public.is_chat_member(room_id));
+
+drop policy if exists "chat messages are visible to members" on public.chat_messages;
+create policy "chat messages are visible to members" on public.chat_messages
+  for select to authenticated using (public.is_chat_member(room_id));
+
+drop policy if exists "members send their own chat messages" on public.chat_messages;
+create policy "members send their own chat messages" on public.chat_messages
+  for insert to authenticated with check (sender_id = auth.uid() and public.is_chat_member(room_id));
+
+-- RPC ---------------------------------------------------------------
+
+create or replace function public.chat_display_name(target_user_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(nullif(nickname, ''), handle, '알 수 없음') from public.profiles where id = target_user_id;
+$$;
+revoke execute on function public.chat_display_name(uuid) from public, anon, authenticated;
+
+create or replace function public.create_chat_room(member_ids uuid[], room_name text default null)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  current_user_id uuid := auth.uid();
+  targets uuid[];
+  clean_name text := nullif(btrim(coalesce(room_name, '')), '');
+  room_key text;
+  new_room_id uuid;
+begin
+  if current_user_id is null then
+    raise exception '로그인이 필요해요.' using errcode = '42501';
+  end if;
+
+  select coalesce(array_agg(distinct id), '{}') into targets
+  from unnest(coalesce(member_ids, '{}')) as ids(id)
+  where id is not null and id <> current_user_id;
+
+  if cardinality(targets) = 0 then
+    raise exception '대화 상대를 선택해 주세요.';
+  end if;
+  if cardinality(targets) + 1 > 20 then
+    raise exception '채팅방은 최대 20명까지 참여할 수 있어요.';
+  end if;
+  if exists (
+    select 1 from unnest(targets) as t(id)
+    where not exists (select 1 from public.friendships where user_id = current_user_id and friend_id = t.id)
+  ) then
+    raise exception '친구만 채팅에 초대할 수 있어요.';
+  end if;
+  if char_length(clean_name) > 40 then
+    raise exception '채팅방 이름은 40자까지 입력할 수 있어요.';
+  end if;
+
+  if cardinality(targets) = 1 and clean_name is null then
+    room_key := least(current_user_id, targets[1])::text || ':' || greatest(current_user_id, targets[1])::text;
+    insert into public.chat_rooms (is_group, direct_key, created_by)
+    values (false, room_key, current_user_id)
+    on conflict (direct_key) do update set direct_key = excluded.direct_key
+    returning id into new_room_id;
+    insert into public.chat_members (room_id, user_id)
+    values (new_room_id, current_user_id)
+    on conflict (room_id, user_id) do update set left_at = null;
+    insert into public.chat_members (room_id, user_id)
+    values (new_room_id, targets[1])
+    on conflict do nothing;
+    return new_room_id;
+  end if;
+
+  insert into public.chat_rooms (name, is_group, created_by)
+  values (clean_name, true, current_user_id)
+  returning id into new_room_id;
+  insert into public.chat_members (room_id, user_id)
+  select new_room_id, id from unnest(targets || current_user_id) as ids(id);
+  insert into public.chat_messages (room_id, sender_id, body)
+  values (new_room_id, null, public.chat_display_name(current_user_id) || '님이 채팅방을 만들었어요.');
+  return new_room_id;
+end;
+$$;
+
+create or replace function public.invite_chat_members(target_room_id uuid, member_ids uuid[])
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  current_user_id uuid := auth.uid();
+  targets uuid[];
+  room_is_group boolean;
+  current_count integer;
+begin
+  if current_user_id is null then
+    raise exception '로그인이 필요해요.' using errcode = '42501';
+  end if;
+  if not public.is_chat_member(target_room_id) then
+    raise exception '채팅방 멤버가 아니에요.';
+  end if;
+  select is_group into room_is_group from public.chat_rooms where id = target_room_id for update;
+  if not room_is_group then
+    raise exception '1:1 채팅에는 초대할 수 없어요.';
+  end if;
+
+  select coalesce(array_agg(distinct id), '{}') into targets
+  from unnest(coalesce(member_ids, '{}')) as ids(id)
+  where id is not null
+    and not exists (select 1 from public.chat_members where room_id = target_room_id and user_id = ids.id and left_at is null);
+  if cardinality(targets) = 0 then
+    return;
+  end if;
+  if exists (
+    select 1 from unnest(targets) as t(id)
+    where not exists (select 1 from public.friendships where user_id = current_user_id and friend_id = t.id)
+  ) then
+    raise exception '친구만 채팅에 초대할 수 있어요.';
+  end if;
+  select count(*) into current_count from public.chat_members where room_id = target_room_id and left_at is null;
+  if current_count + cardinality(targets) > 20 then
+    raise exception '채팅방은 최대 20명까지 참여할 수 있어요.';
+  end if;
+
+  insert into public.chat_members (room_id, user_id)
+  select target_room_id, id from unnest(targets) as ids(id)
+  on conflict (room_id, user_id) do update set left_at = null, joined_at = now(), last_read_at = now();
+  insert into public.chat_messages (room_id, sender_id, body)
+  select target_room_id, null,
+    public.chat_display_name(current_user_id) || '님이 '
+    || string_agg(public.chat_display_name(id), '님, ') || '님을 초대했어요.'
+  from unnest(targets) as ids(id);
+end;
+$$;
+
+create or replace function public.leave_chat_room(target_room_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  current_user_id uuid := auth.uid();
+  room_is_group boolean;
+begin
+  if current_user_id is null then
+    raise exception '로그인이 필요해요.' using errcode = '42501';
+  end if;
+  if not public.is_chat_member(target_room_id) then
+    raise exception '채팅방 멤버가 아니에요.';
+  end if;
+  select is_group into room_is_group from public.chat_rooms where id = target_room_id for update;
+
+  if room_is_group then
+    insert into public.chat_messages (room_id, sender_id, body)
+    values (target_room_id, null, public.chat_display_name(current_user_id) || '님이 나갔어요.');
+  end if;
+  update public.chat_members set left_at = now(), last_read_at = now()
+  where room_id = target_room_id and user_id = current_user_id;
+end;
+$$;
+
+create or replace function public.rename_chat_room(target_room_id uuid, room_name text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  current_user_id uuid := auth.uid();
+  clean_name text := nullif(btrim(coalesce(room_name, '')), '');
+begin
+  if current_user_id is null then
+    raise exception '로그인이 필요해요.' using errcode = '42501';
+  end if;
+  if not public.is_chat_member(target_room_id) then
+    raise exception '채팅방 멤버가 아니에요.';
+  end if;
+  if not exists (select 1 from public.chat_rooms where id = target_room_id and is_group) then
+    raise exception '1:1 채팅방은 이름을 바꿀 수 없어요.';
+  end if;
+  if char_length(clean_name) > 40 then
+    raise exception '채팅방 이름은 40자까지 입력할 수 있어요.';
+  end if;
+
+  update public.chat_rooms set name = clean_name where id = target_room_id;
+  insert into public.chat_messages (room_id, sender_id, body)
+  values (target_room_id, null,
+    case when clean_name is null
+      then public.chat_display_name(current_user_id) || '님이 채팅방 이름을 지웠어요.'
+      else public.chat_display_name(current_user_id) || '님이 채팅방 이름을 ''' || clean_name || '''(으)로 바꿨어요.'
+    end);
+end;
+$$;
+
+create or replace function public.mark_chat_read(target_room_id uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.chat_members set last_read_at = now()
+  where room_id = target_room_id and user_id = auth.uid() and left_at is null;
+$$;
+
+create or replace function public.get_chat_rooms()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(room_json order by sort_at desc nulls last, created_at desc), '[]'::jsonb)
+  from (
+    select
+      room.last_message_at as sort_at,
+      room.created_at,
+      jsonb_build_object(
+        'id', room.id,
+        'name', room.name,
+        'is_group', room.is_group,
+        'last_message_at', room.last_message_at,
+        'members', (
+          select jsonb_agg(jsonb_build_object(
+            'id', profile.id,
+            'handle', profile.handle,
+            'nickname', profile.nickname,
+            'avatar_url', profile.avatar_url,
+            'joined_at', member.joined_at,
+            'last_read_at', member.last_read_at
+          ) order by member.joined_at)
+          from public.chat_members member
+          join public.profiles profile on profile.id = member.user_id
+          where member.room_id = room.id and member.left_at is null
+        ),
+        'last_message', (
+          select to_jsonb(message) from (
+            select id, room_id, sender_id, body, created_at
+            from public.chat_messages
+            where room_id = room.id
+            order by created_at desc
+            limit 1
+          ) message
+        ),
+        'unread_count', (
+          select count(*) from public.chat_messages message
+          where message.room_id = room.id
+            and message.created_at > mine.last_read_at
+            and message.sender_id is not null
+            and message.sender_id <> mine.user_id
+        )
+      ) as room_json
+    from public.chat_members mine
+    join public.chat_rooms room on room.id = mine.room_id
+    where mine.user_id = auth.uid()
+      and mine.left_at is null
+      and (room.is_group or room.last_message_at is not null)
+  ) rooms;
+$$;
+
+revoke execute on function public.create_chat_room(uuid[], text) from public, anon;
+revoke execute on function public.invite_chat_members(uuid, uuid[]) from public, anon;
+revoke execute on function public.leave_chat_room(uuid) from public, anon;
+revoke execute on function public.rename_chat_room(uuid, text) from public, anon;
+revoke execute on function public.mark_chat_read(uuid) from public, anon;
+revoke execute on function public.get_chat_rooms() from public, anon;
+revoke execute on function public.chat_messages_touch_room() from public, anon, authenticated;
+revoke execute on function public.chat_messages_set_defaults() from public, anon, authenticated;
+grant execute on function public.create_chat_room(uuid[], text) to authenticated;
+grant execute on function public.invite_chat_members(uuid, uuid[]) to authenticated;
+grant execute on function public.leave_chat_room(uuid) to authenticated;
+grant execute on function public.rename_chat_room(uuid, text) to authenticated;
+grant execute on function public.mark_chat_read(uuid) to authenticated;
+grant execute on function public.get_chat_rooms() to authenticated;
+
+-- Realtime ----------------------------------------------------------
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'chat_messages'
+  ) then
+    alter publication supabase_realtime add table public.chat_messages;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'chat_members'
+  ) then
+    alter publication supabase_realtime add table public.chat_members;
+  end if;
+end;
+$$;
+
+-- 스터디 라운지 안 읽음 표시. 여러 번 실행해도 안전하다.
+
+alter table public.study_members
+  add column if not exists lounge_last_read_at timestamptz not null default now();
+
+create or replace function public.mark_study_lounge_read(target_study uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.study_members set lounge_last_read_at = now()
+  where study_id = target_study and user_id = auth.uid();
+$$;
+
+-- 내가 멤버인 스터디 라운지 목록: 마지막 메시지, 내 안 읽은 수, 멤버 프로필.
+create or replace function public.get_study_lounges()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(lounge_json order by sort_at desc nulls last, joined_at desc), '[]'::jsonb)
+  from (
+    select
+      last_comment.created_at as sort_at,
+      mine.joined_at,
+      jsonb_build_object(
+        'id', room.id,
+        'name', room.name,
+        'emoji', room.emoji,
+        'last_comment', case when last_comment.id is null then null else jsonb_build_object(
+          'id', last_comment.id,
+          'author_id', last_comment.author_id,
+          'message', last_comment.message,
+          'created_at', last_comment.created_at
+        ) end,
+        'unread_count', (
+          select count(*) from public.study_comments comment
+          where comment.study_id = room.id
+            and comment.created_at > mine.lounge_last_read_at
+            and comment.author_id <> mine.user_id
+        ),
+        'members', (
+          select jsonb_agg(jsonb_build_object(
+            'id', profile.id,
+            'handle', profile.handle,
+            'nickname', profile.nickname,
+            'avatar_url', profile.avatar_url
+          ))
+          from public.study_members member
+          join public.profiles profile on profile.id = member.user_id
+          where member.study_id = room.id
+        )
+      ) as lounge_json
+    from public.study_members mine
+    join public.study_rooms room on room.id = mine.study_id
+    left join lateral (
+      select id, author_id, message, created_at
+      from public.study_comments
+      where study_id = room.id
+      order by created_at desc
+      limit 1
+    ) last_comment on true
+    where mine.user_id = auth.uid()
+  ) lounges;
+$$;
+
+revoke execute on function public.mark_study_lounge_read(uuid) from public, anon;
+revoke execute on function public.get_study_lounges() from public, anon;
+grant execute on function public.mark_study_lounge_read(uuid) to authenticated;
+grant execute on function public.get_study_lounges() to authenticated;
 
 commit;

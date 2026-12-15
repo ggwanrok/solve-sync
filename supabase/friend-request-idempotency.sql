@@ -8,7 +8,7 @@ declare
   target_id uuid;
   pending_request public.friend_requests;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   select id into target_id from profiles where handle = regexp_replace(lower(trim(target_handle)), '^@+', '');
   if target_id is null then return jsonb_build_object('status', 'not_found'); end if;
   if target_id = current_user_id then return jsonb_build_object('status', 'self'); end if;
@@ -51,10 +51,10 @@ declare
   current_user_id uuid := auth.uid();
   req friend_requests;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
 
   select * into req from friend_requests where id = request_id and receiver_id = current_user_id and status = 'pending';
-  if req.id is null then raise exception '처리할 수 없는 친구 요청입니다.'; end if;
+  if req.id is null then raise exception '처리할 수 없는 친구 요청이에요.'; end if;
 
   perform pg_advisory_xact_lock(hashtextextended(
     least(req.sender_id::text, req.receiver_id::text) || ':' || greatest(req.sender_id::text, req.receiver_id::text),
@@ -62,7 +62,7 @@ begin
   ));
 
   select * into req from friend_requests where id = request_id and receiver_id = current_user_id and status = 'pending' for update;
-  if req.id is null then raise exception '처리할 수 없는 친구 요청입니다.'; end if;
+  if req.id is null then raise exception '처리할 수 없는 친구 요청이에요.'; end if;
   update friend_requests set status = case when accept then 'accepted' else 'declined' end, responded_at = now() where id = req.id;
   if accept then
     insert into friendships(user_id, friend_id) values(req.sender_id, req.receiver_id),(req.receiver_id, req.sender_id) on conflict do nothing;

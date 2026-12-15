@@ -38,10 +38,10 @@ create or replace function public.join_study_room(target_study uuid)
 returns void language plpgsql security definer set search_path = public as $$
 declare target_room study_rooms;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   select * into target_room from study_rooms where id = target_study;
-  if target_room.id is null then raise exception '존재하지 않는 스터디룸입니다.'; end if;
-  if target_room.is_private and not public.has_study_room_access(target_study) then raise exception '비밀번호 확인이 필요합니다.'; end if;
+  if target_room.id is null then raise exception '존재하지 않는 스터디룸이에요.'; end if;
+  if target_room.is_private and not public.has_study_room_access(target_study) then raise exception '비밀번호 확인이 필요해요.'; end if;
 
   insert into study_members(study_id, user_id, role)
   values(target_study, auth.uid(), 'member')
@@ -56,9 +56,9 @@ $$;
 create or replace function public.leave_study_room(target_study uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if exists(select 1 from study_rooms where id = target_study and owner_id = auth.uid()) then raise exception '방장은 방을 나갈 수 없습니다. 스터디룸을 삭제해주세요.'; end if;
-  if not exists(select 1 from study_members where study_id = target_study and user_id = auth.uid()) then raise exception '참여 중인 스터디룸이 아닙니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if exists(select 1 from study_rooms where id = target_study and owner_id = auth.uid()) then raise exception '방장은 방을 나갈 수 없어요. 스터디룸을 삭제해 주세요.'; end if;
+  if not exists(select 1 from study_members where study_id = target_study and user_id = auth.uid()) then raise exception '참여 중인 스터디룸이 아니에요.'; end if;
 
   update study_membership_history
   set left_at = now()
@@ -78,7 +78,7 @@ create or replace function public.create_study_room(
 returns uuid language plpgsql security definer set search_path = public as $$
 declare room_id uuid;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   if char_length(trim(room_name)) not between 1 and 30 then raise exception '스터디룸 이름은 1~30자로 입력해 주세요.'; end if;
   if char_length(coalesce(room_description, '')) > 100 then raise exception '소개는 100자 이하로 입력해 주세요.'; end if;
   if room_goal_period not in ('daily', 'weekly') then raise exception '목표 주기를 확인해 주세요.'; end if;
@@ -109,8 +109,8 @@ returns table(
 )
 language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 지난 기록을 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 지난 기록을 볼 수 있어요.'; end if;
 
   return query
   with target_room as (

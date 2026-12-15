@@ -15,7 +15,7 @@ set search_path = ''
 as $$
 begin
   if auth.uid() is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if not exists(
     select 1 from public.study_members member

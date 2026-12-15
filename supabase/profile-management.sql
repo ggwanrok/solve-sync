@@ -6,9 +6,9 @@ declare
   current_user_id uuid := auth.uid();
   removed_rows integer;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   if target_user is null or target_user = current_user_id then
-    raise exception '삭제할 친구 정보가 올바르지 않습니다.' using errcode = '22023';
+    raise exception '삭제할 친구 정보가 올바르지 않아요.' using errcode = '22023';
   end if;
 
   delete from public.friendships

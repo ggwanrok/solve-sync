@@ -15,8 +15,8 @@ returns table(
 language plpgsql security definer set search_path = public as $$
 declare target_period text;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있어요.'; end if;
 
   select room.goal_period into target_period
   from study_rooms room

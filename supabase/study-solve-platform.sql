@@ -11,10 +11,10 @@ declare
   period_start timestamptz;
   period_end timestamptz;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있어요.'; end if;
   select room.goal_period, room.min_difficulty into target_period, target_min_difficulty from study_rooms room where room.id = target_study;
-  if target_period is null then raise exception '존재하지 않는 스터디룸입니다.'; end if;
+  if target_period is null then raise exception '존재하지 않는 스터디룸이에요.'; end if;
   period_start := date_trunc(case when target_period = 'daily' then 'day' else 'week' end, target_period_start at time zone 'Asia/Seoul') at time zone 'Asia/Seoul';
   period_end := (period_start at time zone 'Asia/Seoul' + case when target_period = 'daily' then interval '1 day' else interval '1 week' end) at time zone 'Asia/Seoul';
   if not exists(select 1 from study_membership_history history where history.study_id = target_study and history.user_id = target_user and history.joined_at < period_end and coalesce(history.left_at, 'infinity'::timestamptz) > period_start) then return; end if;

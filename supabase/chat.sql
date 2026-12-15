@@ -133,7 +133,7 @@ declare
   new_room_id uuid;
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
 
   select coalesce(array_agg(distinct id), '{}') into targets
@@ -144,16 +144,16 @@ begin
     raise exception '대화 상대를 선택해 주세요.';
   end if;
   if cardinality(targets) + 1 > 20 then
-    raise exception '채팅방은 최대 20명까지 참여할 수 있습니다.';
+    raise exception '채팅방은 최대 20명까지 참여할 수 있어요.';
   end if;
   if exists (
     select 1 from unnest(targets) as t(id)
     where not exists (select 1 from public.friendships where user_id = current_user_id and friend_id = t.id)
   ) then
-    raise exception '친구만 채팅에 초대할 수 있습니다.';
+    raise exception '친구만 채팅에 초대할 수 있어요.';
   end if;
   if char_length(clean_name) > 40 then
-    raise exception '채팅방 이름은 40자까지 입력할 수 있습니다.';
+    raise exception '채팅방 이름은 40자까지 입력할 수 있어요.';
   end if;
 
   if cardinality(targets) = 1 and clean_name is null then
@@ -177,7 +177,7 @@ begin
   insert into public.chat_members (room_id, user_id)
   select new_room_id, id from unnest(targets || current_user_id) as ids(id);
   insert into public.chat_messages (room_id, sender_id, body)
-  values (new_room_id, null, public.chat_display_name(current_user_id) || '님이 채팅방을 만들었습니다.');
+  values (new_room_id, null, public.chat_display_name(current_user_id) || '님이 채팅방을 만들었어요.');
   return new_room_id;
 end;
 $$;
@@ -195,14 +195,14 @@ declare
   current_count integer;
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if not public.is_chat_member(target_room_id) then
-    raise exception '채팅방 멤버가 아닙니다.';
+    raise exception '채팅방 멤버가 아니에요.';
   end if;
   select is_group into room_is_group from public.chat_rooms where id = target_room_id for update;
   if not room_is_group then
-    raise exception '1:1 채팅에는 초대할 수 없습니다.';
+    raise exception '1:1 채팅에는 초대할 수 없어요.';
   end if;
 
   select coalesce(array_agg(distinct id), '{}') into targets
@@ -216,11 +216,11 @@ begin
     select 1 from unnest(targets) as t(id)
     where not exists (select 1 from public.friendships where user_id = current_user_id and friend_id = t.id)
   ) then
-    raise exception '친구만 채팅에 초대할 수 있습니다.';
+    raise exception '친구만 채팅에 초대할 수 있어요.';
   end if;
   select count(*) into current_count from public.chat_members where room_id = target_room_id and left_at is null;
   if current_count + cardinality(targets) > 20 then
-    raise exception '채팅방은 최대 20명까지 참여할 수 있습니다.';
+    raise exception '채팅방은 최대 20명까지 참여할 수 있어요.';
   end if;
 
   insert into public.chat_members (room_id, user_id)
@@ -229,7 +229,7 @@ begin
   insert into public.chat_messages (room_id, sender_id, body)
   select target_room_id, null,
     public.chat_display_name(current_user_id) || '님이 '
-    || string_agg(public.chat_display_name(id), '님, ') || '님을 초대했습니다.'
+    || string_agg(public.chat_display_name(id), '님, ') || '님을 초대했어요.'
   from unnest(targets) as ids(id);
 end;
 $$;
@@ -245,16 +245,16 @@ declare
   room_is_group boolean;
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if not public.is_chat_member(target_room_id) then
-    raise exception '채팅방 멤버가 아닙니다.';
+    raise exception '채팅방 멤버가 아니에요.';
   end if;
   select is_group into room_is_group from public.chat_rooms where id = target_room_id for update;
 
   if room_is_group then
     insert into public.chat_messages (room_id, sender_id, body)
-    values (target_room_id, null, public.chat_display_name(current_user_id) || '님이 나갔습니다.');
+    values (target_room_id, null, public.chat_display_name(current_user_id) || '님이 나갔어요.');
   end if;
   update public.chat_members set left_at = now(), last_read_at = now()
   where room_id = target_room_id and user_id = current_user_id;
@@ -272,24 +272,24 @@ declare
   clean_name text := nullif(btrim(coalesce(room_name, '')), '');
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if not public.is_chat_member(target_room_id) then
-    raise exception '채팅방 멤버가 아닙니다.';
+    raise exception '채팅방 멤버가 아니에요.';
   end if;
   if not exists (select 1 from public.chat_rooms where id = target_room_id and is_group) then
-    raise exception '1:1 채팅방은 이름을 바꿀 수 없습니다.';
+    raise exception '1:1 채팅방은 이름을 바꿀 수 없어요.';
   end if;
   if char_length(clean_name) > 40 then
-    raise exception '채팅방 이름은 40자까지 입력할 수 있습니다.';
+    raise exception '채팅방 이름은 40자까지 입력할 수 있어요.';
   end if;
 
   update public.chat_rooms set name = clean_name where id = target_room_id;
   insert into public.chat_messages (room_id, sender_id, body)
   values (target_room_id, null,
     case when clean_name is null
-      then public.chat_display_name(current_user_id) || '님이 채팅방 이름을 지웠습니다.'
-      else public.chat_display_name(current_user_id) || '님이 채팅방 이름을 ''' || clean_name || '''(으)로 바꿨습니다.'
+      then public.chat_display_name(current_user_id) || '님이 채팅방 이름을 지웠어요.'
+      else public.chat_display_name(current_user_id) || '님이 채팅방 이름을 ''' || clean_name || '''(으)로 바꿨어요.'
     end);
 end;
 $$;

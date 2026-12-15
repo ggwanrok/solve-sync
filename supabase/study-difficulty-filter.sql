@@ -32,7 +32,7 @@ create function public.create_study_room(
 returns uuid language plpgsql security definer set search_path = public as $$
 declare room_id uuid;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   if char_length(trim(room_name)) not between 1 and 30 then raise exception '스터디룸 이름은 1~30자로 입력해 주세요.'; end if;
   if char_length(coalesce(room_description, '')) > 100 then raise exception '소개는 100자 이하로 입력해 주세요.'; end if;
   if room_goal_period not in ('daily', 'weekly') then raise exception '목표 주기를 확인해 주세요.'; end if;
@@ -66,7 +66,7 @@ declare
   safe_page_size integer := greatest(1, least(coalesce(page_size, 12), 50));
   result jsonb;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   search_pattern := '%' || replace(replace(replace(normalized_query, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%';
 
   with matching_rooms as (
@@ -105,7 +105,7 @@ returns table(user_id uuid, solved_count bigint)
 language plpgsql security definer set search_path = public as $$
 declare target_period text; target_min_difficulty smallint;
 begin
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 진행 현황을 볼 수 있습니다.'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 진행 현황을 볼 수 있어요.'; end if;
   select goal_period, min_difficulty into target_period, target_min_difficulty from study_rooms where id = target_study;
   return query
   select member.user_id, count(distinct event.problem_id)::bigint
@@ -136,7 +136,7 @@ declare
   members_json jsonb := '[]'::jsonb;
   progress_json jsonb := '[]'::jsonb;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
   select * into target_room from study_rooms where id = target_study;
   if target_room.id is null then return jsonb_build_object('room', null); end if;
 
@@ -204,11 +204,11 @@ declare
   start_position integer;
   result jsonb;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 지난 기록을 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 지난 기록을 볼 수 있어요.'; end if;
   select room.created_at, room.goal_period, room.min_difficulty into target_room
   from study_rooms room where room.id = target_study;
-  if target_room.created_at is null then raise exception '존재하지 않는 스터디룸입니다.'; end if;
+  if target_room.created_at is null then raise exception '존재하지 않는 스터디룸이에요.'; end if;
 
   period_unit := case when target_room.goal_period = 'daily' then 'day' else 'week' end;
   period_step := case when target_room.goal_period = 'daily' then interval '1 day' else interval '1 week' end;
@@ -259,11 +259,11 @@ declare
   period_start timestamptz;
   period_end timestamptz;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 풀이 상세를 볼 수 있어요.'; end if;
   select room.goal_period, room.min_difficulty into target_period, target_min_difficulty
   from study_rooms room where room.id = target_study;
-  if target_period is null then raise exception '존재하지 않는 스터디룸입니다.'; end if;
+  if target_period is null then raise exception '존재하지 않는 스터디룸이에요.'; end if;
 
   period_start := date_trunc(case when target_period = 'daily' then 'day' else 'week' end, target_period_start at time zone 'Asia/Seoul') at time zone 'Asia/Seoul';
   period_end := (period_start at time zone 'Asia/Seoul' + case when target_period = 'daily' then interval '1 day' else interval '1 week' end) at time zone 'Asia/Seoul';

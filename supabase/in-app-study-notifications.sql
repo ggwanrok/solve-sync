@@ -32,7 +32,7 @@ set search_path = ''
 as $$
 begin
   if auth.uid() is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
 
   return query
@@ -69,7 +69,7 @@ declare
   updated_count integer;
 begin
   if auth.uid() is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
 
   update public.study_notifications notification
@@ -98,7 +98,7 @@ set search_path = ''
 as $$
 begin
   if auth.uid() is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if not exists(
     select 1 from public.study_members member
@@ -145,7 +145,7 @@ begin
     study_id, recipient_id, type, title, body, url, deduplication_key
   )
   select candidate.study_id, candidate.user_id, 'goal_reminder', candidate.room_name,
-    '목표 마감까지 6시간 남았어요. 달성까지 ' || (candidate.goal_count - candidate.solved_count)::text || '문제 남았습니다.',
+    '목표 마감까지 6시간 남았어요. 달성까지 ' || (candidate.goal_count - candidate.solved_count)::text || '문제 남았어요.',
     '/study/' || candidate.study_id::text,
     'goal-reminder:' || candidate.study_id::text || ':' || candidate.user_id::text || ':' || extract(epoch from candidate.period_start)::bigint::text
   from (
@@ -180,7 +180,7 @@ begin
   )
   select candidate.study_id, candidate.user_id, 'goal_missed', candidate.room_name,
     '지난 ' || case when candidate.goal_period = 'daily' then '하루' else '주' end ||
-      ' 목표를 달성하지 못했어요. ' || candidate.goal_count::text || '문제 중 ' || candidate.solved_count::text || '문제를 해결했습니다.',
+      ' 목표를 달성하지 못했어요. ' || candidate.goal_count::text || '문제 중 ' || candidate.solved_count::text || '문제를 해결했어요.',
     '/study/' || candidate.study_id::text,
     'goal-missed:' || candidate.study_id::text || ':' || candidate.user_id::text || ':' || extract(epoch from candidate.period_start)::bigint::text
   from (

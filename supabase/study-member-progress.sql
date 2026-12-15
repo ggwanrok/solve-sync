@@ -6,8 +6,8 @@ set search_path = public
 as $$
 declare target_period text;
 begin
-  if auth.uid() is null then raise exception '로그인이 필요합니다.'; end if;
-  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 진행 현황을 볼 수 있습니다.'; end if;
+  if auth.uid() is null then raise exception '로그인이 필요해요.'; end if;
+  if not public.is_study_member(target_study) then raise exception '스터디 멤버만 진행 현황을 볼 수 있어요.'; end if;
   select goal_period into target_period from study_rooms where id = target_study;
 
   return query

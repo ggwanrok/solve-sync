@@ -9,7 +9,7 @@ set search_path = ''
 as $$
 begin
   if auth.uid() is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if not exists(
     select 1 from public.study_members member
@@ -54,10 +54,10 @@ declare
   notification_url text;
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if target_user is null or target_user = current_user_id then
-    raise exception '자기 자신은 콕 찌를 수 없습니다.' using errcode = '22023';
+    raise exception '자기 자신은 콕 찌를 수 없어요.' using errcode = '22023';
   end if;
 
   perform pg_catalog.pg_advisory_xact_lock(
@@ -72,7 +72,7 @@ begin
   from public.study_rooms room
   where room.id = target_study;
   if target_room.id is null then
-    raise exception '존재하지 않는 스터디룸입니다.';
+    raise exception '존재하지 않는 스터디룸이에요.';
   end if;
 
   select member.notifications_enabled
@@ -80,7 +80,7 @@ begin
   from public.study_members member
   where member.study_id = target_study and member.user_id = current_user_id;
   if not found then
-    raise exception '참여 중인 스터디룸이 아닙니다.';
+    raise exception '참여 중인 스터디룸이 아니에요.';
   end if;
 
   select member.notifications_enabled
@@ -88,16 +88,16 @@ begin
   from public.study_members member
   where member.study_id = target_study and member.user_id = target_user;
   if not found then
-    raise exception '상대방이 이 스터디에 참여하고 있지 않습니다.';
+    raise exception '상대방이 이 스터디에 참여하고 있지 않아요.';
   end if;
   if not sender_enabled or not receiver_enabled then
-    raise exception '서로 이 스터디의 알림을 켜야 콕 찌를 수 있습니다.';
+    raise exception '서로 이 스터디의 알림을 켜야 콕 찌를 수 있어요.';
   end if;
   if not exists(
     select 1 from public.push_subscriptions subscription
     where subscription.user_id = target_user
   ) then
-    raise exception '상대방의 브라우저 알림 연결이 만료되었습니다.';
+    raise exception '상대방의 브라우저 알림 연결이 만료됐어요.';
   end if;
 
   if exists(
@@ -108,7 +108,7 @@ begin
       and notification.recipient_id = target_user
       and notification.created_at > now() - interval '10 minutes'
   ) then
-    raise exception '같은 멤버는 10분에 한 번만 콕 찌를 수 있습니다.';
+    raise exception '같은 멤버는 10분에 한 번만 콕 찌를 수 있어요.';
   end if;
 
   day_start := date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul';
@@ -118,7 +118,7 @@ begin
       and notification.sender_id = current_user_id
       and notification.created_at >= day_start
   ) >= 10 then
-    raise exception '오늘 보낼 수 있는 콕 찌르기를 모두 사용했습니다.';
+    raise exception '오늘 보낼 수 있는 콕 찌르기를 모두 사용했어요.';
   end if;
   if (
     select count(*) from public.study_notifications notification
@@ -126,7 +126,7 @@ begin
       and notification.recipient_id = target_user
       and notification.created_at >= day_start
   ) >= 5 then
-    raise exception '상대방이 오늘 받을 수 있는 콕 찌르기를 모두 받았습니다.';
+    raise exception '상대방이 오늘 받을 수 있는 콕 찌르기를 모두 받았어요.';
   end if;
 
   select coalesce(nullif(trim(profile.nickname), ''), nullif(profile.handle, ''), '스터디원')
@@ -135,7 +135,7 @@ begin
   where profile.id = current_user_id;
 
   notification_title := target_room.name;
-  notification_body := sender_name || '님이 회원님을 콕 찔렀습니다.';
+  notification_body := sender_name || '님이 회원님을 콕 찔렀어요.';
   notification_url := '/study/' || target_study::text;
 
   insert into public.study_notifications(

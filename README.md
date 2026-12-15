@@ -125,6 +125,8 @@ npm install
 
 방장이 스터디룸 이름·설명·공개 여부를 변경할 수 있게 하려면 기존 데이터베이스에 `supabase/study-room-settings.sql`을 실행합니다. 공개 방을 비공개로 바꿀 때만 새 입장 비밀번호가 필요하며, 비공개 방을 공개로 바꾸면 기존 비밀번호와 인증 기록이 폐기됩니다. 새 설치용 `schema.sql`에도 포함되어 있습니다. 비공개를 유지한 채 입장 비밀번호를 바꾸려면 `supabase/study-room-password-change.sql`을 이어서 **실행한 뒤 앱을 배포**합니다. 비밀번호를 바꾸면 기존 비밀번호로 받은 열람 권한도 폐기됩니다.
 
+DB 함수가 보내는 오류, 알림, 채팅 시스템 메시지 문구를 앱 화면과 같은 "~요"로 맞추려면 기존 데이터베이스에 `supabase/db-message-tone.sql`을 실행합니다. 실행하는 순간 DB에 있는 함수 정의에서 문구만 바꿔 다시 만들기 때문에 다른 내용을 덮어쓰지 않고, 여러 번 실행해도 안전합니다. 이미 저장된 알림과 채팅 시스템 메시지는 예전 문구로 남습니다. 새 설치용 `schema.sql`에는 바뀐 문구와 함께 채팅(`chat.sql`)과 라운지 안 읽음 표시(`study-lounge-read.sql`)도 들어 있습니다.
+
 ### 3. Google 로그인 구성
 
 1. Supabase Dashboard의 **Authentication → Providers → Google**에서 Google 공급자를 활성화합니다.

@@ -19,7 +19,7 @@ declare
   safe_page_size integer := greatest(1, least(coalesce(page_size, 12), 50));
   result jsonb;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
 
   search_pattern := '%' || replace(replace(replace(normalized_query, E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%';
 

@@ -17,7 +17,7 @@ declare
   target_room public.study_rooms%rowtype;
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if room_name is null or char_length(trim(room_name)) not between 1 and 30 then
     raise exception '스터디룸 이름은 1~30자로 입력해 주세요.' using errcode = '22023';
@@ -35,7 +35,7 @@ begin
   for update;
 
   if target_room.id is null then
-    raise exception '방장만 스터디룸 설정을 변경할 수 있습니다.' using errcode = '42501';
+    raise exception '방장만 스터디룸 설정을 변경할 수 있어요.' using errcode = '42501';
   end if;
   -- 공개에서 비공개로 바꿀 때는 비밀번호가 반드시 필요하고, 비공개를 유지할 때는 주면 새 비밀번호로 바꾼다.
   if room_is_private

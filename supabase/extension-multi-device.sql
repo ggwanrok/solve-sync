@@ -143,7 +143,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare target_user uuid; inserted_id uuid;
 begin
   select user_id into target_user from extension_connections where token_hash = auth_token_hash;
-  if target_user is null then raise exception '유효하지 않은 익스텐션 토큰입니다.' using errcode = '28000'; end if;
+  if target_user is null then raise exception '유효하지 않은 확장 프로그램 토큰이에요.' using errcode = '28000'; end if;
   update extension_connections set last_seen_at = now() where token_hash = auth_token_hash;
   insert into solve_events(user_id, problem_id, title, url, language, started_at, duration_seconds, accepted_at)
   values(target_user, event_problem_id, left(event_title, 200), event_url, event_language, event_started_at, event_duration_seconds, event_accepted_at)

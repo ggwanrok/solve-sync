@@ -13,13 +13,13 @@ declare
   current_user_id uuid := auth.uid();
 begin
   if current_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '42501';
+    raise exception '로그인이 필요해요.' using errcode = '42501';
   end if;
   if ordered_friend_ids is null
     or coalesce(array_ndims(ordered_friend_ids), 1) <> 1
     or array_position(ordered_friend_ids, null) is not null
     or cardinality(ordered_friend_ids) <> (select count(distinct id) from unnest(ordered_friend_ids) as ids(id)) then
-    raise exception '친구 순서 정보가 올바르지 않습니다.' using errcode = '22023';
+    raise exception '친구 순서 정보가 올바르지 않아요.' using errcode = '22023';
   end if;
 
   -- Serialize saves and removals while changing only the caller's rows.

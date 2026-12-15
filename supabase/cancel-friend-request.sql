@@ -7,7 +7,7 @@ declare
   req public.friend_requests;
   removed_rows integer;
 begin
-  if current_user_id is null then raise exception '로그인이 필요합니다.' using errcode = '42501'; end if;
+  if current_user_id is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
 
   select * into req
   from public.friend_requests
