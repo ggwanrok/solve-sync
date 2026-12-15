@@ -70,6 +70,8 @@
 /* 움직임 곡선은 하나만 쓴다: ease-app 유틸리티와 var(--ease-app). 길이는 :root의 --dur-* 셋. */
 @theme {
   --ease-app: cubic-bezier(0.22, 1, 0.36, 1);
+  /* ease-*를 붙이지 않은 transition-colors 같은 전환도 같은 곡선을 쓴다. */
+  --default-transition-timing-function: var(--ease-app);
 }
 
 :root {
@@ -216,15 +218,6 @@
   }
   .page-container-wide {
     @apply mx-auto flex w-full max-w-7xl flex-col gap-5;
-  }
-  .page-heading {
-    @apply text-[1.75rem] leading-tight font-semibold tracking-[-0.025em] sm:text-[2rem];
-  }
-  .page-description {
-    @apply mt-2 max-w-2xl text-sm leading-6 text-muted-foreground;
-  }
-  .section-title {
-    @apply text-lg font-semibold tracking-[-0.025em];
   }
   .empty-state {
     @apply rounded-xl border border-border/80 bg-card px-6 py-16 text-center;
