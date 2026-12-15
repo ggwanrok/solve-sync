@@ -25,6 +25,7 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
       entries: current.entries.map((solve) => solve.platform === problem.platform && solve.problem_id === problem.problemId ? { ...solve, needsReview } : solve),
     } : current)
   })
+  // 북마크 저장은 그 버튼만 돌게 하고 페이지 넘김은 막지 않는다. 화면 낭독기용 aria-busy에만 함께 반영한다.
   const busy = pending || reviews.pendingKeys.size > 0
   const page = data?.page ?? 1
   const pageTurn = usePageTurn("solves", page)
@@ -81,7 +82,7 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
         </div>
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
         {!data && <Button type="button" variant="outline" className="mt-3 self-center" disabled={pending} aria-busy={pending} onClick={() => loadPage(1)}>다시 시도</Button>}
-        {data && <DashboardPagination page={data.page} totalCount={data.totalCount} pending={busy} label="풀이 기록" onPageChange={loadPage} />}
+        {data && <DashboardPagination page={data.page} totalCount={data.totalCount} pending={pending} label="풀이 기록" onPageChange={loadPage} />}
       </CardContent>
     </Card>
   )
