@@ -165,8 +165,6 @@ export function StudyRoomMembers({
             const pokePending = actions.keys.has(`poke:${member.userId}`)
             const pokedRecently = pokeExpiresAt(member.lastPokedAt, pokeExpirations[member.userId]) > now
             const showPoke = isCurrentUserMember && member.userId !== currentUserId
-            const canPoke = currentUserNotificationsEnabled
-              && member.notificationsEnabled
             const pokeLabel = pokedRecently
               ? "콕 완료"
               : !currentUserNotificationsEnabled || !member.notificationsEnabled
@@ -218,10 +216,13 @@ export function StudyRoomMembers({
                         type="button"
                         size="xs"
                         variant="secondary"
-                        disabled={pokePending || pokedRecently || !canPoke}
+                        // 꺼진 버튼은 눌리지도, 툴팁이 뜨지도 않아 이유를 알 수 없다. 누를 수는 있게 두고 누르면 이유를 알려 준다.
+                        disabled={pokePending}
+                        aria-disabled={pokeDisabledReason ? true : undefined}
                         aria-busy={pokePending}
                         title={pokeDisabledReason}
-                        onClick={() => pokeMember(member)}
+                        className="aria-disabled:opacity-45"
+                        onClick={() => pokeDisabledReason ? toast.info(pokeDisabledReason) : pokeMember(member)}
                       >
                         <BellRing />
                         {pokeLabel}
