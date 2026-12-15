@@ -1,12 +1,13 @@
 "use client"
 
 import { MetaList } from "@/components/meta-list"
-import { ExternalLink } from "lucide-react"
+import { ExternalLink, NotebookPen } from "lucide-react"
+import Link from "next/link"
 import { loadDashboardSolves } from "@/app/dashboard-actions"
 import { DashboardPagination } from "@/components/dashboard-pagination"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import { ProblemReviewButton } from "@/components/problem-review-button"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { APP_TIME_ZONE } from "@/lib/calendar"
 import type { DashboardResult, DashboardSolvesPage } from "@/lib/dashboard"
@@ -47,7 +48,7 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
                   title={solve.title || `문제 ${solve.problem_id}`}
                   needsReview={solve.needsReview}
                   pending={reviews.pendingKeys.has(problemKey(problem))}
-                disabled={pending}
+                  disabled={pending}
                   onClick={() => reviews.toggle(problem, solve.needsReview)}
                 />
                 <a href={solve.url} target="_blank" rel="noreferrer" className="block min-w-0 flex-1 rounded-lg px-3 py-2.5 transition-colors hover:bg-muted/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -59,6 +60,14 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
                   <p className="text-xs text-muted-foreground"><MetaList items={[PLATFORM_LABELS[solve.platform], solve.problem_type === "sql" ? "SQL" : "알고리즘", solve.language, new Date(solve.accepted_at).toLocaleDateString("ko-KR", { timeZone: APP_TIME_ZONE })]} /></p>
                   <span className="sr-only">새 탭에서 문제 열기</span>
                 </a>
+                <Link
+                  href={`/notes?problem=${encodeURIComponent(problemKey(problem))}`}
+                  aria-label={`${solve.title || `문제 ${solve.problem_id}`} 메모 열기`}
+                  title="메모 열기"
+                  className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "shrink-0" })}
+                >
+                  <NotebookPen />
+                </Link>
               </div>
               )
             })}

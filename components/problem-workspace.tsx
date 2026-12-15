@@ -72,10 +72,11 @@ function dateLabel(value: string) {
   }).format(new Date(value))
 }
 
-export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedProblemNote[] }) {
+export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initialProblems: SolvedProblemNote[]; initialProblemKey?: string }) {
+  const linkedProblemId = initialProblemKey ? initialProblems.find((problem) => problemKey(problem) === initialProblemKey)?.id : undefined
   const [tab, setTab] = useState<"notes" | "bookmarks">("notes")
   const [problems, setProblems] = useState(initialProblems)
-  const [selectedId, setSelectedId] = useState(() => filterProblemNotes(initialProblems, "all", "")[0]?.id || "")
+  const [selectedId, setSelectedId] = useState(() => linkedProblemId || filterProblemNotes(initialProblems, "all", "")[0]?.id || "")
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<MemoFilter>("all")
   const [drafts, setDrafts] = useState<Record<string, ProblemMemoFields>>(() => Object.fromEntries(
@@ -87,7 +88,8 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
     setProblems((current) => current.map((problem) => problem.platform === target.platform && problem.problemId === target.problemId ? { ...problem, needsReview } : problem))
   })
   const draftVersions = useRef<Record<string, number>>({})
-  const [mobileEditorOpen, setMobileEditorOpen] = useState(false)
+  // 바로가기로 들어오면 휴대폰에서도 목록 대신 그 문제의 메모를 먼저 보여 준다.
+  const [mobileEditorOpen, setMobileEditorOpen] = useState(Boolean(linkedProblemId))
   const editorHeadingRef = useRef<HTMLHeadingElement>(null)
 
   const [previousProblems, setPreviousProblems] = useState(initialProblems)
