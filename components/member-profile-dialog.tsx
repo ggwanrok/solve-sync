@@ -78,11 +78,12 @@ export function MemberProfileDialog({
             type="button"
             className={triggerClassName}
             onClick={onTriggerClick}
-            aria-label={`${profile.name} 멤버 자세히 보기`}
           />
         }
       >
+        {/* 이름표로 덮어쓰면 순위와 점수가 들리지 않으므로, 행 내용을 그대로 읽히게 하고 끝에 할 일만 덧붙인다. */}
         {children}
+        <span className="sr-only">프로필 보기</span>
       </DialogTrigger>
 
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
