@@ -2,6 +2,8 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
+// 한글 글꼴. 공식 v1.3.9 조각 파일을 유니코드 범위별로 나눠 두어, 화면에 쓰인 글자의 조각만 받는다.
+import '@fontsource-variable/pretendard/dynamic-subset.css'
 import './globals.css'
 
 export const metadata: Metadata = {
