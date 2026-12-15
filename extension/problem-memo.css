@@ -38,7 +38,7 @@ header {
 
 .eyebrow {
   margin: 0 0 6px;
-  color: #138a58;
+  color: #285cc2;
   font-size: 12px;
   font-weight: 750;
   letter-spacing: .02em;
@@ -126,9 +126,9 @@ input {
 
 input:focus,
 textarea:focus {
-  border-color: #52ae81;
+  border-color: #285cc2;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(46, 158, 101, .12);
+  box-shadow: 0 0 0 3px rgba(40, 92, 194, .16);
 }
 
 input::placeholder,
@@ -196,14 +196,14 @@ footer {
 }
 
 .save {
-  border: 1px solid #1b9a62;
-  background: #1b9a62;
+  border: 1px solid #285cc2;
+  background: #285cc2;
   color: #fff;
-  box-shadow: 0 6px 14px rgba(27, 154, 98, .2);
+  box-shadow: 0 6px 14px rgba(40, 92, 194, .2);
 }
 
 .save:hover:not(:disabled) {
-  background: #138a58;
+  background: #1b4ba9;
 }
 
 @media (max-width: 520px) {
