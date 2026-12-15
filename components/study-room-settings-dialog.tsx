@@ -158,7 +158,7 @@ export function StudyRoomSettingsDialog({
                   <span className="block text-xs text-muted-foreground">{isPrivate ? "참여할 때 비밀번호가 필요해요." : "누구나 방 정보를 보고 참여할 수 있어요."}</span>
                 </span>
               </span>
-              <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${isPrivate ? "bg-primary" : "bg-muted"}`}>
+              <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${isPrivate ? "bg-primary" : "bg-foreground/20"}`}>
                 <span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${isPrivate ? "translate-x-6" : "translate-x-1"}`} />
               </span>
             </button>
