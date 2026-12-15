@@ -130,7 +130,7 @@ export function StudyRoomSettingsDialog({
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="study-room-settings-description">방 설명</Label>
+              <Label htmlFor="study-room-settings-description">소개</Label>
               <span className="text-xs tabular-nums text-muted-foreground">{Array.from(description).length}/100</span>
             </div>
             <Input id="study-room-settings-description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={100} placeholder="스터디를 한 줄로 소개해 주세요." />

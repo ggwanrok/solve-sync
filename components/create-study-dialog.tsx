@@ -39,7 +39,7 @@ export function CreateStudyDialog() {
   const handleCreate = async () => {
     if (isPrivate) setPasswordTouched(true)
     if (!name.trim()) {
-      toast.error("스터디룸 이름을 입력해주세요.")
+      toast.error("스터디룸 이름을 입력해 주세요.")
       return
     }
     if (passwordInvalid) {
@@ -79,15 +79,21 @@ export function CreateStudyDialog() {
         </DialogHeader>
 
         <fieldset disabled={pending} className="flex min-w-0 flex-col gap-5 py-2">
+          {/* 이름과 소개 칸은 방 설정 창과 같은 이름, 글자 수 제한, 글자 수 표시를 쓴다. */}
           <div className="flex flex-col gap-2">
-            <Label>스터디룸 이름</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 코테 마스터" />
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="create-study-name">스터디룸 이름</Label>
+              <span className="text-xs tabular-nums text-muted-foreground">{Array.from(name).length}/30</span>
+            </div>
+            <Input id="create-study-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={30} placeholder="예: 코테 마스터" />
           </div>
 
-          {/* Description */}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="desc">소개</Label>
-            <Input id="desc" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="스터디를 한 줄로 소개해주세요." />
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="create-study-description">소개</Label>
+              <span className="text-xs tabular-nums text-muted-foreground">{Array.from(description).length}/100</span>
+            </div>
+            <Input id="create-study-description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={100} placeholder="스터디를 한 줄로 소개해 주세요." />
           </div>
 
           {/* Rule selector */}
