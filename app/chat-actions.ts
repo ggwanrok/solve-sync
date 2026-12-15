@@ -11,7 +11,7 @@ type SendResult = { ok: true; message: ChatMessage } | { ok: false; message: str
 
 export async function sendChatMessage(roomId: string, body: string): Promise<SendResult> {
   const { supabase, user } = await getViewer()
-  if (!user) return { ok: false, message: "로그인이 필요합니다." }
+  if (!user) return { ok: false, message: "로그인이 필요해요." }
   const validated = validateChatMessage(body)
   if (!validated.ok) return validated
 
@@ -22,7 +22,7 @@ export async function sendChatMessage(roomId: string, body: string): Promise<Sen
     .single()
   if (error || !data) {
     console.error("chat message insert failed", { roomId, message: error?.message })
-    return { ok: false, message: "메시지를 보내지 못했습니다." }
+    return { ok: false, message: "메시지를 보내지 못했어요." }
   }
 
   const message = data as ChatMessage

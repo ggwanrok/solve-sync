@@ -360,7 +360,7 @@ export function StudyLounge({
       setHasOlder(page.hasMore)
     } catch (error) {
       preserveScrollHeightRef.current = null
-      toast.error(error instanceof Error ? error.message : "이전 메시지를 불러오지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "이전 메시지를 불러오지 못했어요.")
     } finally {
       loadingOlderRef.current = false
       setLoadingOlder(false)
@@ -485,10 +485,10 @@ export function StudyLounge({
               : <WifiOff className="size-4 shrink-0 text-destructive" />}
             <div className="min-w-0 flex-1">
               <p className={manualReconnectPending ? "text-xs font-medium" : "text-xs font-medium text-destructive"}>
-                {manualReconnectPending ? "실시간 채팅을 재연결하는 중입니다." : "실시간 연결이 끊어졌습니다."}
+                {manualReconnectPending ? "실시간 채팅을 재연결하는 중이에요." : "실시간 연결이 끊어졌어요."}
               </p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                {manualReconnectPending ? "기존 채팅 목록과 입력은 계속 사용할 수 있습니다." : "5초마다 새 메시지를 동기화하고 있습니다."}
+                {manualReconnectPending ? "기존 채팅 목록과 입력은 계속 사용할 수 있어요." : "5초마다 새 메시지를 동기화하고 있어요."}
               </p>
             </div>
             <Button type="button" variant="outline" size="xs" onClick={handleRealtimeReconnect} disabled={manualReconnectPending} aria-busy={manualReconnectPending}>

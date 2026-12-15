@@ -43,19 +43,19 @@ export async function sendFriendRequest(formData: FormData) {
     case "sent":
       revalidatePath("/friends")
       revalidateStudyFrom(formData)
-      return { status, message: "친구 요청을 보냈습니다." }
+      return { status, message: "친구 요청을 보냈어요." }
     case "already_sent":
-      return { status, message: "이미 친구 요청을 보낸 사용자입니다." }
+      return { status, message: "이미 친구 요청을 보낸 사용자예요." }
     case "incoming_pending":
-      return { status, message: "이미 이 사용자에게 받은 요청이 있습니다. 받은 요청에서 수락해 주세요." }
+      return { status, message: "이미 이 사용자에게 받은 요청이 있어요. 받은 요청에서 수락해 주세요." }
     case "already_friends":
-      return { status, message: "이미 친구인 사용자입니다." }
+      return { status, message: "이미 친구인 사용자예요." }
     case "self":
-      return { status, message: "자기 자신에게는 친구 요청을 보낼 수 없습니다." }
+      return { status, message: "자기 자신에게는 친구 요청을 보낼 수 없어요." }
     case "not_found":
-      return { status, message: "해당 아이디의 사용자를 찾을 수 없습니다." }
+      return { status, message: "해당 아이디의 사용자를 찾을 수 없어요." }
     default:
-      return { status: "error" as const, message: "친구 요청 상태를 확인하지 못했습니다." }
+      return { status: "error" as const, message: "친구 요청 상태를 확인하지 못했어요." }
   }
 }
 
@@ -65,7 +65,7 @@ export async function respondFriendRequest(formData: FormData) {
     request_id: String(formData.get("requestId")),
     accept: formData.get("decision") === "accept",
   })
-  if (error) return failure(error, "친구 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+  if (error) return failure(error, "친구 요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/friends")
   revalidatePath("/", "layout")
   revalidateStudyFrom(formData)
@@ -75,15 +75,15 @@ export async function respondFriendRequest(formData: FormData) {
 export async function cancelFriendRequest(requestId: string) {
   const { supabase } = await userClient()
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
-    return { ok: false as const, message: "취소할 친구 요청 정보가 올바르지 않습니다." }
+    return { ok: false as const, message: "취소할 친구 요청 정보가 올바르지 않아요." }
   }
 
   const { data, error } = await supabase.rpc("cancel_friend_request", { request_id: requestId })
   if (error) {
     console.error("friend request cancellation failed", { requestId, code: error.code, message: error.message })
-    return { ok: false as const, message: "친구 요청을 취소하지 못했습니다. 잠시 후 다시 시도해 주세요." }
+    return { ok: false as const, message: "친구 요청을 취소하지 못했어요. 잠시 후 다시 시도해 주세요." }
   }
-  if (!data) return { ok: false as const, message: "이미 처리되었거나 취소할 수 없는 친구 요청입니다." }
+  if (!data) return { ok: false as const, message: "이미 처리되었거나 취소할 수 없는 친구 요청이에요." }
 
   revalidatePath("/friends")
   revalidatePath("/study", "layout")
@@ -93,7 +93,7 @@ export async function cancelFriendRequest(requestId: string) {
 export async function removeFriend(friendId: string) {
   const { supabase, user } = await userClient()
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(friendId)) {
-    return { ok: false as const, message: "삭제할 친구 정보가 올바르지 않습니다." }
+    return { ok: false as const, message: "삭제할 친구 정보가 올바르지 않아요." }
   }
 
   const admin = createAdminClient()
@@ -105,16 +105,16 @@ export async function removeFriend(friendId: string) {
       .or(pairFilter)
     if (error) {
       console.error("friend removal failed", { userId: user.id, friendId, code: error.code, message: error.message })
-      return { ok: false as const, message: "친구를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요." }
+      return { ok: false as const, message: "친구를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요." }
     }
-    if (!count) return { ok: false as const, message: "이미 친구 목록에서 삭제된 사용자입니다." }
+    if (!count) return { ok: false as const, message: "이미 친구 목록에서 삭제된 사용자예요." }
   } else {
     const { data, error } = await supabase.rpc("remove_friend", { target_user: friendId })
     if (error) {
       console.error("remove_friend RPC failed", { userId: user.id, friendId, code: error.code, message: error.message })
-      return { ok: false as const, message: "친구 삭제를 위한 서버 설정이 필요합니다." }
+      return { ok: false as const, message: "친구 삭제를 위한 서버 설정이 필요해요." }
     }
-    if (!data) return { ok: false as const, message: "이미 친구 목록에서 삭제된 사용자입니다." }
+    if (!data) return { ok: false as const, message: "이미 친구 목록에서 삭제된 사용자예요." }
   }
 
   revalidatePath("/friends")
@@ -132,7 +132,7 @@ export async function createStudyRoom(input: { name: string; description: string
     room_min_difficulty: input.minDifficulty,
     room_password: input.password,
   })
-  if (error) return failure(error, "스터디룸을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.")
+  if (error) return failure(error, "스터디룸을 만들지 못했어요. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/study")
   return { ok: true as const }
 }
@@ -145,7 +145,7 @@ export async function addStudyComment(studyId: string, message: string, mentione
     .insert({ study_id: studyId, author_id: user.id, message: normalizedMessage })
     .select("id,study_id,author_id,message,created_at")
     .single()
-  if (error) return failure(error, "메시지를 보내지 못했습니다. 잠시 후 다시 시도해 주세요.")
+  if (error) return failure(error, "메시지를 보내지 못했어요. 잠시 후 다시 시도해 주세요.")
 
   await notifyStudyCommentMentions({
     studyId,
@@ -302,8 +302,8 @@ export async function verifyStudyRoomPassword(studyId: string, password: string)
     target_study: studyId,
     provided_password: password,
   })
-  if (error) return failure(error, "비밀번호를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.")
-  if (!data) return { ok: false as const, message: "비밀번호가 올바르지 않습니다." }
+  if (error) return failure(error, "비밀번호를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.")
+  if (!data) return { ok: false as const, message: "비밀번호가 올바르지 않아요." }
   revalidatePath(`/study/${studyId}`)
   return { ok: true as const }
 }
@@ -311,7 +311,7 @@ export async function verifyStudyRoomPassword(studyId: string, password: string)
 export async function joinStudyRoom(studyId: string) {
   const { supabase } = await userClient()
   const { error } = await supabase.rpc("join_study_room", { target_study: studyId })
-  if (error) return failure(error, "스터디룸에 참여하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+  if (error) return failure(error, "스터디룸에 참여하지 못했어요. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/study")
   revalidatePath(`/study/${studyId}`)
   return { ok: true as const }
@@ -320,14 +320,14 @@ export async function joinStudyRoom(studyId: string) {
 export async function completeGettingStartedGuide() {
   const { supabase, user } = await userClient()
   const { error } = await supabase.from("profiles").update({ guide_completed_at: new Date().toISOString() }).eq("id", user.id)
-  if (error) return failure(error, "안내 완료 상태를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+  if (error) return failure(error, "안내 완료 상태를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/")
   return { ok: true as const }
 }
 
 export async function saveProblemMemo(input: ProblemMemoInput) {
   const normalized = normalizeProblemMemoInput(input)
-  if (!normalized) return { ok: false as const, message: "저장할 문제 정보가 올바르지 않습니다." }
+  if (!normalized) return { ok: false as const, message: "저장할 문제 정보가 올바르지 않아요." }
 
   const { supabase, user } = await userClient()
   const { data: solve, error: solveError } = await supabase
@@ -337,7 +337,7 @@ export async function saveProblemMemo(input: ProblemMemoInput) {
     .eq("platform", normalized.platform)
     .eq("problem_id", normalized.problemId)
     .maybeSingle()
-  if (solveError || !solve) return { ok: false as const, message: "내가 풀이한 문제에서만 메모를 작성할 수 있습니다." }
+  if (solveError || !solve) return { ok: false as const, message: "내가 풀이한 문제에서만 메모를 작성할 수 있어요." }
 
   const updatedAt = new Date().toISOString()
   const { error } = await supabase.from("problem_memos").upsert({
@@ -353,7 +353,7 @@ export async function saveProblemMemo(input: ProblemMemoInput) {
   }, { onConflict: "user_id,platform,problem_id" })
   if (error) {
     console.error("problem memo save failed", { userId: user.id, problemId: normalized.problemId, code: error.code, message: error.message })
-    return { ok: false as const, message: "메모를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." }
+    return { ok: false as const, message: "메모를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." }
   }
 
   revalidatePath("/notes")
@@ -363,7 +363,7 @@ export async function saveProblemMemo(input: ProblemMemoInput) {
 export async function deleteStudyRoom(studyId: string) {
   const { supabase } = await userClient()
   const { error } = await supabase.rpc("delete_study_room", { target_study: studyId })
-  if (error) return failure(error, "스터디룸을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+  if (error) return failure(error, "스터디룸을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/study")
   return { ok: true as const }
 }
@@ -371,7 +371,7 @@ export async function deleteStudyRoom(studyId: string) {
 export async function leaveStudyRoom(studyId: string) {
   const { supabase } = await userClient()
   const { error } = await supabase.rpc("leave_study_room", { target_study: studyId })
-  if (error) return failure(error, "스터디룸에서 나가지 못했습니다. 잠시 후 다시 시도해 주세요.")
+  if (error) return failure(error, "스터디룸에서 나가지 못했어요. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/study")
   revalidatePath(`/study/${studyId}`)
   return { ok: true as const }

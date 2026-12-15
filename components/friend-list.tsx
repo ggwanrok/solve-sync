@@ -41,7 +41,7 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
     const next = moveFriend(order, id, targetId)
     setDraft(next)
     const profile = byId.get(id)?.profile
-    setAnnouncement(`${profile?.nickname || profile?.handle || "친구"}님을 ${next.indexOf(id) + 1}번째로 이동했습니다.`)
+    setAnnouncement(`${profile?.nickname || profile?.handle || "친구"}님을 ${next.indexOf(id) + 1}번째로 이동했어요.`)
   }
 
   function startDrag(event: PointerEvent<HTMLButtonElement>, id: string) {
@@ -79,10 +79,10 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
           return
         }
         setEditing(false)
-        setAnnouncement("친구 순서를 저장했습니다.")
-        toast.success("친구 순서를 저장했습니다.")
+        setAnnouncement("친구 순서를 저장했어요.")
+        toast.success("친구 순서를 저장했어요.")
       } catch {
-        toast.error("친구 순서를 저장하지 못했습니다. 다시 시도해 주세요.")
+        toast.error("친구 순서를 저장하지 못했어요. 다시 시도해 주세요.")
       }
     })
   }
@@ -96,7 +96,7 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
         </div>
         {editing ? (
           <div className="flex items-center gap-2">
-            <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => { setEditing(false); setAnnouncement("순서 편집을 취소했습니다.") }}>취소</Button>
+            <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => { setEditing(false); setAnnouncement("순서 편집을 취소했어요.") }}>취소</Button>
             <Button type="button" size="sm" disabled={pending || !changed || !!draggedId || !canReorder} aria-busy={pending} onClick={save}>
               순서 저장
             </Button>
@@ -108,12 +108,12 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
       <CardContent>
         <p className="sr-only" role="status">{announcement}</p>
         {loadError ? (
-          <p role="alert" className="py-12 text-center text-sm text-muted-foreground">친구 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>
+          <p role="alert" className="py-12 text-center text-sm text-muted-foreground">친구 목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>
         ) : !friends.length ? (
           <p className="py-12 text-center text-sm text-muted-foreground">아직 친구가 없어요. @아이디로 첫 친구를 추가해보세요.</p>
         ) : editing ? (
           <>
-            <p id="friend-order-help" className="mb-4 text-xs leading-5 text-muted-foreground">왼쪽 손잡이를 드래그하거나 화살표 버튼으로 순서를 바꾸세요. 저장한 순서는 내 계정에만 적용됩니다.</p>
+            <p id="friend-order-help" className="mb-4 text-xs leading-5 text-muted-foreground">왼쪽 손잡이를 드래그하거나 화살표 버튼으로 순서를 바꾸세요. 저장한 순서는 내 계정에만 적용돼요.</p>
             <ol ref={listRef} className="space-y-2" aria-label="친구 순서 편집" aria-describedby="friend-order-help" aria-busy={pending}>
               {order.map((id, index) => {
                 const { profile } = byId.get(id)!

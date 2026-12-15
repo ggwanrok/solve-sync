@@ -90,13 +90,13 @@ export function StudyRoomSettingsDialog({
           toast.error(result.message)
           return
         }
-        toast.success("스터디룸 설정을 저장했습니다.")
+        toast.success("스터디룸 설정을 저장했어요.")
         setOpen(false)
         setPassword("")
         setPasswordTouched(false)
         router.refresh()
       } catch {
-        toast.error("스터디룸 설정을 저장하지 못했습니다. 다시 시도해 주세요.")
+        toast.error("스터디룸 설정을 저장하지 못했어요. 다시 시도해 주세요.")
       }
     })
   }
@@ -116,7 +116,7 @@ export function StudyRoomSettingsDialog({
       <DialogContent showCloseButton={!pending} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>스터디룸 설정</DialogTitle>
-          <DialogDescription>방 이름과 소개, 공개 여부, 입장 비밀번호만 변경할 수 있습니다. 목표와 난이도는 기존 기록을 위해 유지됩니다.</DialogDescription>
+          <DialogDescription>방 이름과 소개, 공개 여부, 입장 비밀번호만 변경할 수 있어요. 목표와 난이도는 기존 기록을 위해 유지돼요.</DialogDescription>
         </DialogHeader>
 
         <fieldset disabled={pending} className="flex min-w-0 flex-col gap-5 py-1">
@@ -155,7 +155,7 @@ export function StudyRoomSettingsDialog({
                 </span>
                 <span>
                   <span className="block text-sm font-medium">{isPrivate ? "비공개 스터디룸" : "공개 스터디룸"}</span>
-                  <span className="block text-xs text-muted-foreground">{isPrivate ? "참여할 때 비밀번호가 필요합니다." : "누구나 방 정보를 보고 참여할 수 있습니다."}</span>
+                  <span className="block text-xs text-muted-foreground">{isPrivate ? "참여할 때 비밀번호가 필요해요." : "누구나 방 정보를 보고 참여할 수 있어요."}</span>
                 </span>
               </span>
               <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${isPrivate ? "bg-primary" : "bg-muted"}`}>
@@ -184,8 +184,8 @@ export function StudyRoomSettingsDialog({
                 {showPasswordError && <p id="study-room-settings-password-error" role="alert" className="text-xs text-destructive">비밀번호는 8~50자로 입력해 주세요.</p>}
               </div>
             )}
-            {initialIsPrivate && isPrivate && <p className="text-xs text-muted-foreground">비워 두면 기존 비밀번호를 그대로 씁니다. 바꾸면 기존 비밀번호로 둘러보던 사람은 새 비밀번호를 다시 입력해야 합니다.</p>}
-            {initialIsPrivate && !isPrivate && <p className="text-xs text-muted-foreground">공개로 저장하면 기존 입장 비밀번호가 폐기됩니다.</p>}
+            {initialIsPrivate && isPrivate && <p className="text-xs text-muted-foreground">비워 두면 기존 비밀번호를 그대로 써요. 바꾸면 기존 비밀번호로 둘러보던 사람은 새 비밀번호를 다시 입력해야 해요.</p>}
+            {initialIsPrivate && !isPrivate && <p className="text-xs text-muted-foreground">공개로 저장하면 기존 입장 비밀번호가 폐기돼요.</p>}
           </div>
         </fieldset>
 

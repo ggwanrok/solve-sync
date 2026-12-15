@@ -102,7 +102,7 @@ export function StudyRoomMembers({
         toast.error(result.message)
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "친구 요청을 보내지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "친구 요청을 보내지 못했어요.")
     } finally {
       actions.finish(`friend:${member.userId}`)
     }
@@ -122,10 +122,10 @@ export function StudyRoomMembers({
         return
       }
       setStatuses((current) => ({ ...current, [member.userId]: "friend" }))
-      toast.success(`${memberName(member.profile)}님과 친구가 되었습니다.`)
+      toast.success(`${memberName(member.profile)}님과 친구가 되었어요.`)
       router.refresh()
     } catch {
-      toast.error("친구 요청을 수락하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+      toast.error("친구 요청을 수락하지 못했어요. 잠시 후 다시 시도해 주세요.")
     } finally {
       actions.finish(`friend:${member.userId}`)
     }
@@ -139,12 +139,12 @@ export function StudyRoomMembers({
     try {
       const response = await authenticatedFetch(`/api/studies/${studyId}/members/${member.userId}/poke`, { method: "POST" })
       const result = await response.json() as { error?: string }
-      if (!response.ok) return toast.error(result.error || "콕 찌르기 알림을 보내지 못했습니다.")
+      if (!response.ok) return toast.error(result.error || "콕 찌르기 알림을 보내지 못했어요.")
 
       setPokeExpirations((current) => ({ ...current, [member.userId]: Date.now() + POKE_COOLDOWN_MS }))
       toast.success(`${memberName(member.profile)}님을 콕 찔렀어요.`)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "콕 찌르기 알림을 보내지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "콕 찌르기 알림을 보내지 못했어요.")
     } finally {
       actions.finish(`poke:${member.userId}`)
     }

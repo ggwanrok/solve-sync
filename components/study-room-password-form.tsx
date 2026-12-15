@@ -31,10 +31,10 @@ export function StudyRoomPasswordForm({ studyId, roomName }: { studyId: string; 
                 toast.error(result.message)
                 return
               }
-              toast.success("비밀번호가 확인되었습니다.")
+              toast.success("비밀번호가 확인되었어요.")
               router.refresh()
             } catch {
-              toast.error("비밀번호를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+              toast.error("비밀번호를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.")
             }
           })
         }}>

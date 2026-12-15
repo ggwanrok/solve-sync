@@ -11,23 +11,23 @@ const extensionByType: Record<string, string> = {
 export async function POST(request: Request) {
   const contentLength = Number(request.headers.get("content-length") || 0)
   if (contentLength > PROFILE_IMAGE_MAX_BYTES + 256 * 1024) {
-    return NextResponse.json({ error: "압축된 프로필 사진은 500KB 이하여야 합니다." }, { status: 413 })
+    return NextResponse.json({ error: "압축된 프로필 사진은 500KB 이하여야 해요." }, { status: 413 })
   }
 
   const { supabase, accessToken } = await createRequestClient(request)
   const { data: { user } } = await supabase.auth.getUser(accessToken)
-  if (!user) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 })
 
   let formData: FormData
   try {
     formData = await request.formData()
   } catch {
-    return NextResponse.json({ error: "올바른 이미지 파일이 필요합니다." }, { status: 400 })
+    return NextResponse.json({ error: "올바른 이미지 파일이 필요해요." }, { status: 400 })
   }
 
   const avatar = formData.get("avatar")
   if (!(avatar instanceof File) || !isSupportedProfileImage(avatar)) {
-    return NextResponse.json({ error: "JPG, PNG, WebP 형식의 500KB 이하 이미지가 필요합니다." }, { status: 400 })
+    return NextResponse.json({ error: "JPG, PNG, WebP 형식의 500KB 이하 이미지가 필요해요." }, { status: 400 })
   }
 
   const signature = new Uint8Array(await avatar.slice(0, 12).arrayBuffer())
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   })
   if (uploadError) {
     console.error("profile avatar upload failed", { userId: user.id, message: uploadError.message })
-    return NextResponse.json({ error: "프로필 사진을 업로드하지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "프로필 사진을 업로드하지 못했어요." }, { status: 500 })
   }
 
   const { data: publicUrlData } = bucket.getPublicUrl(storagePath)
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   if (profileError) {
     await bucket.remove([storagePath])
     console.error("profile avatar url update failed", { userId: user.id, code: profileError.code, message: profileError.message })
-    return NextResponse.json({ error: "프로필 사진을 적용하지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "프로필 사진을 적용하지 못했어요." }, { status: 500 })
   }
 
   const { data: avatarFiles, error: listError } = await bucket.list(user.id, { limit: 100 })

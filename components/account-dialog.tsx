@@ -64,14 +64,14 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
         body: JSON.stringify({ nickname, bio }),
       })
       const result = await response.json() as { error?: string; nickname?: string; bio?: string }
-      if (!response.ok || !result.nickname) return toast.error(result.error || "프로필을 변경하지 못했습니다.")
+      if (!response.ok || !result.nickname) return toast.error(result.error || "프로필을 변경하지 못했어요.")
       setSavedProfile({ nickname: result.nickname, bio: result.bio || "" })
       setNickname(result.nickname)
       setBio(result.bio || "")
-      toast.success("프로필을 변경했습니다.")
+      toast.success("프로필을 변경했어요.")
       router.refresh()
     } catch {
-      toast.error("프로필을 변경하지 못했습니다.")
+      toast.error("프로필을 변경하지 못했어요.")
     } finally {
       actions.finish("profile")
     }
@@ -88,13 +88,13 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
       })
       const result = await response.json() as { error?: string; problemMemoPromptEnabled?: boolean }
       if (!response.ok || typeof result.problemMemoPromptEnabled !== "boolean") {
-        return toast.error(result.error || "개인 설정을 변경하지 못했습니다.")
+        return toast.error(result.error || "개인 설정을 변경하지 못했어요.")
       }
       setProblemMemoPromptEnabled(result.problemMemoPromptEnabled)
-      toast.success(result.problemMemoPromptEnabled ? "풀이 성공 후 문제 메모를 엽니다." : "문제 메모 자동 열기를 껐습니다.")
+      toast.success(result.problemMemoPromptEnabled ? "풀이 성공 후 문제 메모를 열어요." : "문제 메모 자동 열기를 껐어요.")
       router.refresh()
     } catch {
-      toast.error("개인 설정을 변경하지 못했습니다.")
+      toast.error("개인 설정을 변경하지 못했어요.")
     } finally {
       actions.finish("preferences")
     }
@@ -118,15 +118,15 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
       const response = await authenticatedFetch("/api/account/avatar", { method: "POST", body: formData })
       const result = await response.json() as { error?: string; avatarUrl?: string }
       if (!response.ok || !result.avatarUrl) {
-        toast.error(result.error || "프로필 사진을 업로드하지 못했습니다.")
+        toast.error(result.error || "프로필 사진을 업로드하지 못했어요.")
         return false
       }
       setAvatarUrl(result.avatarUrl)
-      toast.success("프로필 사진을 변경했습니다.")
+      toast.success("프로필 사진을 변경했어요.")
       router.refresh()
       return true
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "프로필 사진을 업로드하지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "프로필 사진을 업로드하지 못했어요.")
       return false
     } finally {
       actions.finish("avatar")
@@ -147,14 +147,14 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
         body: JSON.stringify({ installationId }),
       })
       const result = await response.json()
-      if (!response.ok) return toast.error(result.error || "기기 연결을 해제하지 못했습니다.")
+      if (!response.ok) return toast.error(result.error || "기기 연결을 해제하지 못했어요.")
       const device = devices?.find((device) => device.installationId === installationId)
       if (device) setRevokedDevices((current) => ({ ...current, [installationId]: device.connectedAt }))
       setConfirmDevice(null)
-      toast.success("선택한 기기의 연결을 해제했습니다.")
+      toast.success("선택한 기기의 연결을 해제했어요.")
       recheck()
     } catch {
-      toast.error("기기 연결을 해제하지 못했습니다.")
+      toast.error("기기 연결을 해제하지 못했어요.")
     } finally {
       actions.finish(`device:${installationId}`)
     }
@@ -168,11 +168,11 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
       const body = await response.text()
       let result: { error?: string } = {}
       try { result = body ? JSON.parse(body) : {} } catch { /* Vercel timeout/error page */ }
-      if (!response.ok) return toast.error(result.error || "탈퇴 처리에 실패했습니다.")
+      if (!response.ok) return toast.error(result.error || "탈퇴 처리에 실패했어요.")
       await createClient().auth.signOut({ scope: "local" })
       window.location.replace("/login")
     } catch {
-      toast.error("탈퇴 요청을 완료하지 못했습니다. 네트워크 상태를 확인해 주세요.")
+      toast.error("탈퇴 요청을 완료하지 못했어요. 네트워크 상태를 확인해 주세요.")
     } finally {
       actions.finish("delete")
     }
@@ -185,7 +185,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
       if (error) throw error
       window.location.replace("/auth/signout")
     } catch {
-      toast.error("로그아웃하지 못했습니다. 다시 시도해 주세요.")
+      toast.error("로그아웃하지 못했어요. 다시 시도해 주세요.")
       actions.finish("logout")
     }
   }
@@ -233,7 +233,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
                 disabled={savingProfile}
                 required
               />
-              <p className="text-[11px] text-muted-foreground">친구와 스터디룸에 표시되는 2~20자의 이름입니다.</p>
+              <p className="text-[11px] text-muted-foreground">친구와 스터디룸에 표시되는 2~20자의 이름이에요.</p>
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-3">
@@ -248,7 +248,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
                 placeholder="나를 한 줄로 소개해 주세요."
                 disabled={savingProfile}
               />
-              <p className="text-[11px] text-muted-foreground">작성한 소개는 전체 랭킹의 닉네임 아래에 표시됩니다.</p>
+              <p className="text-[11px] text-muted-foreground">작성한 소개는 전체 랭킹의 닉네임 아래에 표시돼요.</p>
             </div>
             <div className="flex justify-end">
               <Button
@@ -303,7 +303,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium">{registeredExtensionDevicesLabel(visibleDevices?.length ?? null)}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">다른 브라우저에서 연결한 기기도 포함됩니다. 계정당 최대 {MAX_EXTENSION_CONNECTIONS}개까지 등록할 수 있습니다.</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">다른 브라우저에서 연결한 기기도 포함돼요. 계정당 최대 {MAX_EXTENSION_CONNECTIONS}개까지 등록할 수 있어요.</p>
             </div>
             <MonitorSmartphone className="size-5 shrink-0 text-muted-foreground" />
           </div>
@@ -311,7 +311,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
           <ExtensionBrowserStatusPanel className="mt-3" />
 
           {devices === null ? (
-            <p className="mt-3 rounded-xl bg-card p-3 text-xs text-muted-foreground">등록된 기기를 불러오지 못했습니다. 다시 확인을 눌러 주세요.</p>
+            <p className="mt-3 rounded-xl bg-card p-3 text-xs text-muted-foreground">등록된 기기를 불러오지 못했어요. 다시 확인을 눌러 주세요.</p>
           ) : visibleDevices?.length ? (
             <div className="mt-3 space-y-2">
               {visibleDevices.map((device) => (
@@ -340,7 +340,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
               ))}
             </div>
           ) : (
-            <p className="mt-3 rounded-xl bg-card p-3 text-center text-xs text-muted-foreground">계정에 등록된 기기가 없습니다.</p>
+            <p className="mt-3 rounded-xl bg-card p-3 text-center text-xs text-muted-foreground">계정에 등록된 기기가 없어요.</p>
           )}
         </div>
 

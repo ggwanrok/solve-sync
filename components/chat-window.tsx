@@ -104,14 +104,14 @@ export function ChatWindow({
       await onLoadOlder()
     } catch (error) {
       heightBeforeOlderRef.current = null
-      toast.error(error instanceof Error ? error.message : "이전 메시지를 불러오지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "이전 메시지를 불러오지 못했어요.")
     } finally {
       setLoadingOlder(false)
     }
   }
 
   async function deliver(pendingId: string, body: string) {
-    const result = await sendChatMessage(room.id, body).catch(() => ({ ok: false as const, message: "메시지를 보내지 못했습니다." }))
+    const result = await sendChatMessage(room.id, body).catch(() => ({ ok: false as const, message: "메시지를 보내지 못했어요." }))
     if (result.ok) {
       setPending((current) => current.filter((item) => item.id !== pendingId))
       onSent(result.message)
@@ -147,7 +147,7 @@ export function ChatWindow({
       await runRpc("rename_chat_room", { target_room_id: room.id, room_name: normalizeChatRoomName(nameDraft) })
       setRenaming(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "채팅방 이름을 바꾸지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "채팅방 이름을 바꾸지 못했어요.")
     }
   }
 
@@ -158,7 +158,7 @@ export function ChatWindow({
         setConfirmLeave(false)
         onLeft()
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "채팅방을 나가지 못했습니다.")
+        toast.error(error instanceof Error ? error.message : "채팅방을 나가지 못했어요.")
       }
     })
   }

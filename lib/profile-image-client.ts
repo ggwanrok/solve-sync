@@ -44,13 +44,13 @@ export type ProfileImageCrop = {
 export async function optimizeProfileImage(file: File, crop?: ProfileImageCrop) {
   const decoded = await decodeImage(file)
   try {
-    if (!decoded.width || !decoded.height) throw new Error("이미지 크기를 확인할 수 없습니다.")
+    if (!decoded.width || !decoded.height) throw new Error("이미지 크기를 확인할 수 없어요.")
 
     const canvas = document.createElement("canvas")
     canvas.width = PROFILE_IMAGE_DIMENSION
     canvas.height = PROFILE_IMAGE_DIMENSION
     const context = canvas.getContext("2d")
-    if (!context) throw new Error("이미지를 처리할 수 없습니다.")
+    if (!context) throw new Error("이미지를 처리할 수 없어요.")
 
     const viewportSize = crop?.viewportSize || 1
     const zoom = Math.max(1, crop?.zoom || 1)
@@ -88,7 +88,7 @@ export async function optimizeProfileImage(file: File, crop?: ProfileImageCrop) 
       }
     }
 
-    throw new Error("이미지를 500KB 이하로 압축하지 못했습니다.")
+    throw new Error("이미지를 500KB 이하로 압축하지 못했어요.")
   } finally {
     decoded.dispose()
   }

@@ -129,7 +129,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
       event.preventDefault()
       event.stopPropagation()
     }
-    setLeaveWarning("저장하지 않은 메모가 있어요. 이동하면 사라집니다. 이동할까요?")
+    setLeaveWarning("저장하지 않은 메모가 있어요. 이동하면 사라져요. 이동할까요?")
     window.addEventListener("beforeunload", warnUnload)
     document.addEventListener("click", confirmLinkLeave, true)
     return () => {
@@ -188,9 +188,9 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
         if (!hasNewEdits) next.delete(selected.id)
         return next
       })
-      toast.success("문제 메모를 저장했습니다.")
+      toast.success("문제 메모를 저장했어요.")
     } catch {
-      toast.error("메모를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+      toast.error("메모를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
     } finally {
       saves.finish(selected.id)
     }
@@ -210,7 +210,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
             <Card>
               <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
                 <div className="flex size-14 items-center justify-center rounded-2xl bg-muted"><NotebookPen className="size-7 text-muted-foreground" /></div>
-                <div><p className="font-semibold">아직 기록된 풀이가 없습니다</p><p className="mt-1 text-sm text-muted-foreground">프로그래머스 연동 후 문제를 풀면 이곳에서 바로 메모할 수 있어요.</p></div>
+                <div><p className="font-semibold">아직 기록된 풀이가 없어요</p><p className="mt-1 text-sm text-muted-foreground">프로그래머스 연동 후 문제를 풀면 이곳에서 바로 메모할 수 있어요.</p></div>
                 <Button render={<Link href="/programmers" />} nativeButton={false}>프로그래머스 연동하기</Button>
               </CardContent>
             </Card>
@@ -250,7 +250,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                         </div>
                       ))}
                     </div>
-                  ) : <p className="py-10 text-center text-xs text-muted-foreground">조건에 맞는 문제가 없습니다.</p>}
+                  ) : <p className="py-10 text-center text-xs text-muted-foreground">조건에 맞는 문제가 없어요.</p>}
                 </CardContent>
               </Card>
 
@@ -326,7 +326,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                       </div>
 
                       <div className="flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-start gap-2 text-xs text-muted-foreground"><Lightbulb className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" /><span>한 문제당 하나의 메모가 유지되며, 다시 저장하면 기존 메모가 수정됩니다.</span></div>
+                        <div className="flex items-start gap-2 text-xs text-muted-foreground"><Lightbulb className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" /><span>한 문제당 하나의 메모가 유지되며, 다시 저장하면 기존 메모가 수정돼요.</span></div>
                         <Button type="button" onClick={save} disabled={!dirtyIds.has(selected.id) || saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="hidden sm:min-w-28 md:inline-flex">
                           {dirtyIds.has(selected.id) ? <><NotebookPen />저장</> : <><Check />저장</>}
                         </Button>

@@ -65,7 +65,7 @@ export default async function StudyListPage({
     }),
     membershipOrderPromise,
   ])
-  if (error) throw new Error(`스터디룸 목록을 불러오지 못했습니다: ${error.message}`)
+  if (error) throw new Error(`스터디룸 목록을 불러오지 못했어요: ${error.message}`)
 
   const membershipRows = (membershipOrderData || []) as MembershipOrderRow[]
   const compareDefaultOrder = (first: MembershipOrderRow, second: MembershipOrderRow) =>
@@ -129,7 +129,7 @@ export default async function StudyListPage({
         toolbarStart={<StudyDirectoryViewToggle joinedHref={joinedHref} allHref={allHref} joinedOnly={joinedOnly} />}
         toolbarEnd={<CreateStudyDialog />}
       >
-        {query && <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">‘{query}’</span>에 해당하는 스터디룸입니다.</p>}
+        {query && <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">‘{query}’</span>에 해당하는 스터디룸이에요.</p>}
       </StudyRoomGrid>
 
       {studyRooms.length === 0 && (
@@ -138,10 +138,10 @@ export default async function StudyListPage({
           {/* 다음 행동(모두 둘러보기, 스터디룸 만들기, 필터 초기화)은 바로 위 도구 막대에 있으므로 버튼을 겹쳐 두지 않고 가리키기만 한다. */}
           <p className="text-sm font-medium">
             {hasSearchFilters
-              ? "검색 결과가 없습니다."
+              ? "검색 결과가 없어요."
               : joinedOnly
-                ? "참여 중인 스터디룸이 없습니다."
-                : "아직 열린 스터디룸이 없습니다."}
+                ? "참여 중인 스터디룸이 없어요."
+                : "아직 열린 스터디룸이 없어요."}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {hasSearchFilters

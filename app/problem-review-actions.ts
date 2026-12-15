@@ -6,11 +6,11 @@ import { getViewer } from "@/lib/server/viewer"
 
 export async function setProblemReview({ platform, problemId }: ProblemRef, needsReview: boolean) {
   if (!isProblemPlatform(platform) || typeof problemId !== "string" || !/^\d{1,100}$/.test(problemId) || typeof needsReview !== "boolean") {
-    return { ok: false as const, message: "복습할 문제 정보가 올바르지 않습니다." }
+    return { ok: false as const, message: "복습할 문제 정보가 올바르지 않아요." }
   }
 
   const { supabase, user } = await getViewer()
-  if (!user) return { ok: false as const, message: "로그인이 필요합니다." }
+  if (!user) return { ok: false as const, message: "로그인이 필요해요." }
 
   // 복합 외래 키와 RLS가 본인의 풀이만 지정하도록 제한한다.
   const { error } = needsReview
@@ -24,7 +24,7 @@ export async function setProblemReview({ platform, problemId }: ProblemRef, need
 
   if (error) {
     console.error("problem review save failed", { platform, problemId, code: error.code })
-    return { ok: false as const, message: "북마크를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." }
+    return { ok: false as const, message: "북마크를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." }
   }
 
   revalidatePath("/")

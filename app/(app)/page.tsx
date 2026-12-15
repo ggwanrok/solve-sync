@@ -22,7 +22,7 @@ export default async function DashboardPage() {
   return (
     <div className="page-container">
       {!profile?.guide_completed_at && <GettingStartedGuide deviceConnected={(extensions?.length ?? 0) > 0} />}
-      {!summary && <p role="alert" className="text-sm text-destructive">학습 통계를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>}
+      {!summary && <p role="alert" className="text-sm text-destructive">학습 통계를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>}
       <DashboardRankings
         initialResult={rankingResult}
         viewerId={user.id}

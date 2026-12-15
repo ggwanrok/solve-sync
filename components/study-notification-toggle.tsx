@@ -39,10 +39,10 @@ function pushSetupError(error: unknown) {
       return new Error("브라우저 설정에서 이 사이트의 알림을 허용해 주세요.")
     }
     if (error.name === "InvalidStateError" || error.name === "AbortError") {
-      return new Error("브라우저 알림을 준비하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+      return new Error("브라우저 알림을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.")
     }
   }
-  return error instanceof Error ? error : new Error("브라우저 알림을 연결하지 못했습니다.")
+  return error instanceof Error ? error : new Error("브라우저 알림을 연결하지 못했어요.")
 }
 
 async function errorMessage(response: Response, fallback: string) {
@@ -100,16 +100,16 @@ function systemNotificationGuide() {
 
 async function connectThisBrowser() {
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    throw new Error("이 브라우저는 웹 푸시 알림을 지원하지 않습니다.")
+    throw new Error("이 브라우저는 웹 푸시 알림을 지원하지 않아요.")
   }
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-  if (!publicKey) throw new Error("웹 푸시 공개 키가 설정되지 않았습니다.")
+  if (!publicKey) throw new Error("웹 푸시 공개 키가 설정되지 않았어요.")
 
   const permission = Notification.permission === "granted"
     ? "granted"
     : await Notification.requestPermission()
   if (permission !== "granted") {
-    throw new Error("브라우저 알림 권한을 허용해야 스터디 알림을 켤 수 있습니다.")
+    throw new Error("브라우저 알림 권한을 허용해야 스터디 알림을 켤 수 있어요.")
   }
 
   const expectedKey = applicationServerKey(publicKey)
@@ -139,7 +139,7 @@ async function connectThisBrowser() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(subscription.toJSON()),
   })
-  if (!response.ok) throw new Error(await errorMessage(response, "브라우저 알림을 연결하지 못했습니다."))
+  if (!response.ok) throw new Error(await errorMessage(response, "브라우저 알림을 연결하지 못했어요."))
   return subscription
 }
 
@@ -186,10 +186,10 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ enabled: nextEnabled }),
     })
-    if (!response.ok) throw new Error(await errorMessage(response, "스터디 알림 설정을 변경하지 못했습니다."))
+    if (!response.ok) throw new Error(await errorMessage(response, "스터디 알림 설정을 변경하지 못했어요."))
 
     setEnabled(nextEnabled)
-    toast.success(nextEnabled ? "이 스터디의 알림을 켰습니다." : "이 스터디의 알림을 껐습니다.")
+    toast.success(nextEnabled ? "이 스터디의 알림을 켰어요." : "이 스터디의 알림을 껐어요.")
     router.refresh()
   }
 
@@ -210,7 +210,7 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
     try {
       await updateStudyNotifications(!enabled)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "스터디 알림 설정을 변경하지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "스터디 알림 설정을 변경하지 못했어요.")
     } finally {
       finishPending()
     }
@@ -230,13 +230,13 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
           forgetVerifiedBrowser()
           await subscription.unsubscribe()
         }
-        throw new Error(await errorMessage(response, "테스트 알림을 보내지 못했습니다."))
+        throw new Error(await errorMessage(response, "테스트 알림을 보내지 못했어요."))
       }
 
       setTestedSubscription(subscription)
       setSetupStage("confirm")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "테스트 알림을 보내지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "테스트 알림을 보내지 못했어요.")
     } finally {
       finishSetup()
     }
@@ -249,10 +249,10 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
       rememberVerifiedBrowser(testedSubscription)
       setBrowserConnection("connected")
       if (!enabled) await updateStudyNotifications(true)
-      else toast.success("이 브라우저에 스터디 알림을 연결했습니다.")
+      else toast.success("이 브라우저에 스터디 알림을 연결했어요.")
       setSetupOpen(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "스터디 알림을 켜지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "스터디 알림을 켜지 못했어요.")
     } finally {
       finishSetup()
     }

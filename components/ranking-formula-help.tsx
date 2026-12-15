@@ -20,7 +20,7 @@ export function RankingFormulaHelp() {
           <Popover.Popup className="w-[min(22rem,calc(100vw-2rem))] origin-(--transform-origin) rounded-2xl bg-popover p-4 text-popover-foreground shadow-overlay ring-1 ring-foreground/[0.065] outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
             <Popover.Title className="text-sm font-semibold">랭킹 점수 산출 방식</Popover.Title>
             <Popover.Description className="mt-1.5 text-xs leading-5 text-muted-foreground">
-              알고리즘과 SQL에 같은 산식을 각각 적용하고, 유형별 점수로 순위를 따로 계산합니다.
+              알고리즘과 SQL에 같은 산식을 각각 적용하고, 유형별 점수로 순위를 따로 계산해요.
             </Popover.Description>
             <div className="my-3 h-px bg-border" />
             <div className="space-y-2 text-xs leading-5">
@@ -45,7 +45,7 @@ export function RankingFormulaHelp() {
               <p className="rounded-lg bg-muted px-3 py-2 font-mono text-[11px]">
                 유형별 점수 = 난이도 점수 + 풀이 보너스
               </p>
-              <p className="text-[11px] text-muted-foreground">점수가 같으면 해당 유형의 풀이 수, 핸들 순으로 정렬합니다.</p>
+              <p className="text-[11px] text-muted-foreground">점수가 같으면 해당 유형의 풀이 수, 핸들 순으로 정렬해요.</p>
             </div>
           </Popover.Popup>
         </Popover.Positioner>

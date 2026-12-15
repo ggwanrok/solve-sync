@@ -21,11 +21,11 @@ export async function POST(request: Request) {
       forwardedHost: request.headers.get("x-forwarded-host"),
       referer: request.headers.get("referer"),
     })
-    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 })
+    return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 })
   }
   const token = randomBytes(32).toString("base64url")
   const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았습니다." }, { status: 503 })
+  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았어요." }, { status: 503 })
   const { error } = await admin.from("extension_connections").insert({
     user_id: user.id,
     installation_id: randomUUID(),
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     if (isExtensionConnectionLimitError(error)) {
       return NextResponse.json({ error: EXTENSION_CONNECTION_LIMIT_MESSAGE }, { status: 409 })
     }
-    return NextResponse.json({ error: "연동 토큰을 만들지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "연동 토큰을 만들지 못했어요." }, { status: 500 })
   }
   return NextResponse.json({ token })
 }
@@ -49,7 +49,7 @@ export async function DELETE(request: Request) {
   if (!user) {
     const cookieStore = await cookies()
     console.error("extension disconnect auth failed", { code: userError?.code, message: userError?.message, cookieNames: cookieStore.getAll().map(({ name }) => name) })
-    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 })
+    return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 })
   }
   const { error } = await supabase.from("extension_connections").delete().eq("user_id", user.id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

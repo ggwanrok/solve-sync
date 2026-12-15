@@ -155,7 +155,7 @@ export function CreateStudyDialog() {
           <div className="flex flex-col gap-2">
             <Label>공개 설정</Label>
             <button type="button" onClick={() => { setIsPrivate((value) => !value); setPassword(""); setPasswordTouched(false) }} className="flex items-center justify-between rounded-2xl bg-muted/55 p-4 text-left transition-colors hover:bg-muted">
-              <div><p className="text-sm font-medium">비공개 스터디룸</p><p className="text-xs text-muted-foreground">참여할 때 비밀번호가 필요합니다.</p></div>
+              <div><p className="text-sm font-medium">비공개 스터디룸</p><p className="text-xs text-muted-foreground">참여할 때 비밀번호가 필요해요.</p></div>
               <span className={`relative h-6 w-11 rounded-full transition-colors ${isPrivate ? "bg-primary" : "bg-muted"}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${isPrivate ? "translate-x-6" : "translate-x-1"}`} /></span>
             </button>
             {isPrivate && (

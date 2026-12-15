@@ -48,7 +48,7 @@ export function FriendRequestForm() {
         .then(async (response) => {
           const result = await response.json() as { error?: string; profiles?: SearchProfile[] }
           if (controller.signal.aborted) return
-          if (!response.ok) throw new Error(result.error || "아이디를 검색하지 못했습니다.")
+          if (!response.ok) throw new Error(result.error || "아이디를 검색하지 못했어요.")
           setResults(result.profiles || [])
           setSearchStatus("done")
         })
@@ -56,7 +56,7 @@ export function FriendRequestForm() {
           if (controller.signal.aborted) return
           setResults([])
           setSearchStatus("done")
-          toast.error(error instanceof Error ? error.message : "아이디를 검색하지 못했습니다.")
+          toast.error(error instanceof Error ? error.message : "아이디를 검색하지 못했어요.")
         })
     }, 250)
 
@@ -86,7 +86,7 @@ export function FriendRequestForm() {
         toast.error(result.message)
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "친구 요청을 보내지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "친구 요청을 보내지 못했어요.")
     } finally {
       setPendingHandle(null)
       request.finish()
@@ -161,7 +161,7 @@ export function FriendRequestForm() {
               })}
             </ul>
           ) : (
-            <p className="px-4 py-5 text-center text-sm text-muted-foreground">일치하는 아이디가 없습니다.</p>
+            <p className="px-4 py-5 text-center text-sm text-muted-foreground">일치하는 아이디가 없어요.</p>
           )}
         </div>
       )}

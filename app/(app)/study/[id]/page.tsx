@@ -21,7 +21,7 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
   const { id } = await params
   const { supabase, user } = await getViewer()
   const { data, error } = await supabase.rpc("study_room_detail", { target_study: id })
-  if (error) throw new Error(`스터디룸 정보를 불러오지 못했습니다: ${error.message}`)
+  if (error) throw new Error(`스터디룸 정보를 불러오지 못했어요: ${error.message}`)
   const detail = data as unknown as StudyRoomDetailData
   const room = detail?.room
   if (!room) notFound()
@@ -44,7 +44,7 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
       supabase.from("friend_requests").select("id,sender_id").eq("receiver_id", user.id).eq("status", "pending").in("sender_id", otherMemberIds),
     ])
     const relationshipError = friendships.error || outgoingRequests.error || incomingRequests.error
-    if (relationshipError) throw new Error(`참가자 친구 상태를 불러오지 못했습니다: ${relationshipError.message}`)
+    if (relationshipError) throw new Error(`참가자 친구 상태를 불러오지 못했어요: ${relationshipError.message}`)
 
     for (const friendship of friendships.data || []) friendIds.add(friendship.friend_id)
     for (const request of outgoingRequests.data || []) outgoingRequestIds.set(request.receiver_id, request.id)
@@ -57,7 +57,7 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
       supabase.rpc("study_daily_champions", { target_study: id }),
     ])
     const { data: settings, error: settingsError } = settingsResult
-    if (settingsError) throw new Error(`스터디 알림 설정을 불러오지 못했습니다: ${settingsError.message}`)
+    if (settingsError) throw new Error(`스터디 알림 설정을 불러오지 못했어요: ${settingsError.message}`)
     for (const setting of settings || []) {
       notificationSettings.set(setting.user_id, {
         enabled: Boolean(setting.notifications_enabled),
@@ -140,7 +140,7 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
         <div className="lg:col-span-2"><StudyProgress studyId={id} goalPeriod={room.goalPeriod} goalCount={room.goalCount} currentMembers={currentProgressMembers} currentPeriod={detail.currentPeriod} canViewProgress={isMember} /></div>
         <div className="flex flex-col gap-6">
           <StudyRoomMembers studyId={id} members={membersWithFriendStatus} currentUserId={user!.id} isCurrentUserMember={isMember} currentUserNotificationsEnabled={currentUserNotificationsEnabled} />
-          {isMember ? <StudyLounge studyId={id} currentUserId={user!.id} memberProfiles={memberProfiles} /> : <Card className="h-fit"><CardContent className="p-5 text-center"><p className="text-sm font-medium">스터디 라운지는 멤버 전용입니다.</p><p className="mt-1 text-xs text-muted-foreground">참여하면 멤버들과 메시지를 나눌 수 있어요.</p></CardContent></Card>}
+          {isMember ? <StudyLounge studyId={id} currentUserId={user!.id} memberProfiles={memberProfiles} /> : <Card className="h-fit"><CardContent className="p-5 text-center"><p className="text-sm font-medium">스터디 라운지는 멤버 전용이에요.</p><p className="mt-1 text-xs text-muted-foreground">참여하면 멤버들과 메시지를 나눌 수 있어요.</p></CardContent></Card>}
         </div>
       </div>
     </div>

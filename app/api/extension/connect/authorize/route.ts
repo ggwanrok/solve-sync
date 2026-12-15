@@ -20,13 +20,13 @@ const hash = (value: string) => createHash("sha256").update(value).digest("base6
 export async function POST(request: Request) {
   const { supabase, accessToken } = await createRequestClient(request)
   const { data: { user } } = await supabase.auth.getUser(accessToken)
-  if (!user) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 })
 
   let input: Record<string, unknown>
   try {
     input = await request.json()
   } catch {
-    return NextResponse.json({ error: "올바른 요청이 필요합니다." }, { status: 400 })
+    return NextResponse.json({ error: "올바른 요청이 필요해요." }, { status: 400 })
   }
 
   const installationId = input.installationId
@@ -35,11 +35,11 @@ export async function POST(request: Request) {
   const state = input.state
   const codeChallenge = input.codeChallenge
   if (!isValidInstallationId(installationId) || !deviceName || !redirect || !isValidState(state) || !isValidCodeChallenge(codeChallenge)) {
-    return NextResponse.json({ error: "유효하지 않은 기기 연결 요청입니다." }, { status: 400 })
+    return NextResponse.json({ error: "유효하지 않은 기기 연결 요청이에요." }, { status: 400 })
   }
 
   const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았습니다." }, { status: 503 })
+  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았어요." }, { status: 503 })
 
   const { data: connections, error: connectionError } = await admin
     .from("extension_connections")
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     .eq("user_id", user.id)
   if (connectionError) {
     console.error("extension connection limit check failed", connectionError)
-    return NextResponse.json({ error: "연결된 기기를 확인하지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "연결된 기기를 확인하지 못했어요." }, { status: 500 })
   }
   if (!canConnectExtensionInstallation((connections || []).map((connection) => connection.installation_id), installationId)) {
     return NextResponse.json({ error: EXTENSION_CONNECTION_LIMIT_MESSAGE }, { status: 409 })
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
   })
   if (error) {
     console.error("extension connection authorization failed", error)
-    return NextResponse.json({ error: "기기 연결을 승인하지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "기기 연결을 승인하지 못했어요." }, { status: 500 })
   }
 
   const callbackUrl = new URL(redirect.url)

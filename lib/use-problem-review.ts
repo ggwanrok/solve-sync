@@ -19,9 +19,9 @@ export function useProblemReview(onSaved: (problem: ProblemRef, needsReview: boo
         return
       }
       onSaved(problem, result.needsReview)
-      toast.success(result.needsReview ? "북마크에 추가했습니다." : "북마크를 해제했습니다.")
+      toast.success(result.needsReview ? "북마크에 추가했어요." : "북마크를 해제했어요.")
     } catch {
-      toast.error("북마크를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+      toast.error("북마크를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
     } finally {
       pending.finish(key)
     }

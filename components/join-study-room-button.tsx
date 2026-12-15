@@ -19,10 +19,10 @@ export function JoinStudyRoomButton({ studyId }: { studyId: string }) {
             toast.error(result.message)
             return
           }
-          toast.success("스터디룸에 참여했습니다.")
+          toast.success("스터디룸에 참여했어요.")
           router.refresh()
         } catch {
-          toast.error("스터디룸에 참여하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+          toast.error("스터디룸에 참여하지 못했어요. 잠시 후 다시 시도해 주세요.")
         }
       })}><UserPlus className="size-4" />참여하기</Button>
   )

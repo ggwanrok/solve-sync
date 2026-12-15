@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button"
 
 const steps = [
   { icon: Chrome, title: "확장 프로그램 열기", description: "Chrome 도구 모음에서 SolveSync 확장 프로그램을 열고 ‘SolveSync 계정 연결’을 누르세요." },
-  { icon: LogIn, title: "로그인하고 기기 승인", description: "열린 화면에서 Google로 로그인한 뒤 이 기기 연결을 승인하세요. 토큰을 복사하거나 붙여 넣을 필요가 없습니다." },
-  { icon: SearchCheck, title: "연동 확인", description: "프로그래머스에서 문제를 제출하면 대시보드에 풀이 기록이 쌓입니다. 여러 PC는 각 PC에서 한 번씩 같은 방식으로 연결하세요." },
+  { icon: LogIn, title: "로그인하고 기기 승인", description: "열린 화면에서 Google로 로그인한 뒤 이 기기 연결을 승인하세요. 토큰을 복사하거나 붙여 넣을 필요가 없어요." },
+  { icon: SearchCheck, title: "연동 확인", description: "프로그래머스에서 문제를 제출하면 대시보드에 풀이 기록이 쌓여요. 여러 PC는 각 PC에서 한 번씩 같은 방식으로 연결하세요." },
 ]
 
 // "나중에 하기"는 저장하지 않고 이 탭에서만 닫는다. 브라우저를 다시 열면 안내가 다시 뜬다.
@@ -41,7 +41,7 @@ export function GettingStartedGuide({ deviceConnected }: { deviceConnected: bool
       setOpen(false)
       router.refresh()
     } catch {
-      toast.error("안내 완료 상태를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+      toast.error("안내 완료 상태를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
     } finally {
       finishPending()
     }

@@ -134,7 +134,7 @@ function ProblemList({ id, problems, open, loading }: { id: string; problems: St
               ))}
             </ul>
           ) : (
-            <p className="py-2 text-xs text-muted-foreground">이 기간에 카운트된 문제가 없습니다.</p>
+            <p className="py-2 text-xs text-muted-foreground">이 기간에 카운트된 문제가 없어요.</p>
           )}
         </div>
       </div>
@@ -405,7 +405,7 @@ export function StudyProgress({
       setOpenHistoryMembers(new Set())
     } catch (error) {
       // 첫 페이지 실패는 아래 "다시 시도" 카드로 보여 준다. 이미 목록이 있으면 그대로 두고 토스트만 띄운다.
-      if (historyLoaded) toast.error(error instanceof Error ? error.message : "지난 기록을 불러오지 못했습니다.")
+      if (historyLoaded) toast.error(error instanceof Error ? error.message : "지난 기록을 불러오지 못했어요.")
     } finally {
       historyRequestRef.current = false
       setLoadingHistory(false)
@@ -535,7 +535,7 @@ export function StudyProgress({
         </div>
         <Card>
           <CardContent className="p-5 text-center">
-            <p className="text-sm font-medium">풀이현황은 멤버 전용입니다.</p>
+            <p className="text-sm font-medium">풀이현황은 멤버 전용이에요.</p>
             <p className="mt-1 text-xs text-muted-foreground">참여하면 멤버별 풀이와 지난 기록을 볼 수 있어요.</p>
           </CardContent>
         </Card>
@@ -607,7 +607,7 @@ export function StudyProgress({
                 <History className="mb-3 size-7 text-muted-foreground/50" />
                 <p className="text-sm font-medium">아직 지난 기록이 없어요</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {goalPeriod === "daily" ? "하루가 끝나면 일별 기록이 쌓입니다." : "이번 주가 끝나면 주차별 기록이 쌓입니다."}
+                  {goalPeriod === "daily" ? "하루가 끝나면 일별 기록이 쌓여요." : "이번 주가 끝나면 주차별 기록이 쌓여요."}
                 </p>
               </CardContent>
             </Card>

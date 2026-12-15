@@ -190,7 +190,7 @@ export function DashboardRankings({ initialResult, viewerId, friendIds, summary,
         setData(result.data)
         setRankingType(nextType)
       } catch {
-        setError("랭킹을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")
+        setError("랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.")
       }
     })
   }
@@ -280,7 +280,7 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, friendId
                 }) : data ? (
                   <div className="flex min-h-64 flex-col items-center justify-center rounded-xl bg-muted/45 px-6 text-center">
                     <Trophy className="mb-3 size-8 text-muted-foreground/55" />
-                    <p className="text-sm font-medium">아직 집계된 랭킹이 없습니다.</p>
+                    <p className="text-sm font-medium">아직 집계된 랭킹이 없어요.</p>
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">첫 풀이가 기록되면 랭킹이 시작돼요.</p>
                   </div>
                 ) : null}

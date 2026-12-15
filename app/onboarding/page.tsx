@@ -36,10 +36,10 @@ export default function OnboardingPage() {
       const { data, error } = await createClient().rpc("is_handle_available", { desired_handle: normalizedHandle })
       if (error) throw error
       setCheckedHandle(data ? normalizedHandle : null)
-      setAvailabilityMessage(data ? "사용할 수 있는 아이디입니다." : "이미 사용 중인 아이디입니다.")
+      setAvailabilityMessage(data ? "사용할 수 있는 아이디예요." : "이미 사용 중인 아이디예요.")
     } catch (error) {
       setCheckedHandle(null)
-      setAvailabilityMessage(error instanceof Error ? error.message : "사용 가능 여부를 확인하지 못했습니다.")
+      setAvailabilityMessage(error instanceof Error ? error.message : "사용 가능 여부를 확인하지 못했어요.")
     } finally {
       finishChecking()
     }
@@ -54,7 +54,7 @@ export default function OnboardingPage() {
         if (error) throw error
         router.replace("/")
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "아이디를 설정하지 못했습니다.")
+        toast.error(error instanceof Error ? error.message : "아이디를 설정하지 못했어요.")
       }
     })
   }
@@ -66,7 +66,7 @@ export default function OnboardingPage() {
         <div className="mt-8">
           <h1 className="text-2xl font-semibold tracking-[-0.035em]">사용할 아이디를 설정해 주세요</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            친구 검색에 사용하는 고유한 아이디이며, 생성 후에는 변경할 수 없습니다.
+            친구 검색에 사용하는 고유한 아이디이며, 생성 후에는 변경할 수 없어요.
           </p>
         </div>
         <form onSubmit={submit} className="mt-7 flex flex-col gap-4">

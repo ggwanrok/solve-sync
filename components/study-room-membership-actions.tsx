@@ -29,11 +29,11 @@ export function StudyRoomMembershipActions({ studyId, isOwner, isMember }: { stu
           toast.error(result.message)
           return
         }
-        toast.success(isOwner ? "스터디룸을 삭제했습니다." : "스터디룸에서 나왔습니다.")
+        toast.success(isOwner ? "스터디룸을 삭제했어요." : "스터디룸에서 나왔어요.")
         router.push("/study")
         router.refresh()
       } catch {
-        toast.error(`${label}에 실패했습니다. 잠시 후 다시 시도해 주세요.`)
+        toast.error(`${label}에 실패했어요. 잠시 후 다시 시도해 주세요.`)
       }
     })
   }

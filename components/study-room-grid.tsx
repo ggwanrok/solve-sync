@@ -79,7 +79,7 @@ export function StudyRoomGrid({
     const next = moveStudyRoom(order, id, targetId)
     setDraft(next)
     const room = roomById.get(id)
-    setAnnouncement(`${room?.name || "스터디룸"}을 ${next.indexOf(id) + 1}번째로 이동했습니다.`)
+    setAnnouncement(`${room?.name || "스터디룸"}을 ${next.indexOf(id) + 1}번째로 이동했어요.`)
   }
 
   function startDrag(event: PointerEvent<HTMLButtonElement>, id: string) {
@@ -118,10 +118,10 @@ export function StudyRoomGrid({
         }
         setSavedOrder(order)
         setEditing(false)
-        setAnnouncement("스터디룸 배치를 저장했습니다.")
-        toast.success("스터디룸 배치를 저장했습니다.")
+        setAnnouncement("스터디룸 배치를 저장했어요.")
+        toast.success("스터디룸 배치를 저장했어요.")
       } catch {
-        toast.error("스터디룸 배치를 저장하지 못했습니다. 다시 시도해 주세요.")
+        toast.error("스터디룸 배치를 저장하지 못했어요. 다시 시도해 주세요.")
       }
     })
   }
@@ -141,12 +141,12 @@ export function StudyRoomGrid({
               disabled={pending || !!draggedId}
               onClick={() => {
                 setDraft(reconcileStudyRoomOrder(joinedRoomIds, defaultJoinedRoomIds))
-                setAnnouncement("스터디룸 배치를 기본 순서로 되돌렸습니다. 저장하면 적용됩니다.")
+                setAnnouncement("스터디룸 배치를 기본 순서로 되돌렸어요. 저장하면 적용돼요.")
               }}
             >
               <RotateCcw />초기화
             </Button>
-            <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => { setEditing(false); setAnnouncement("배치 편집을 취소했습니다.") }}>취소</Button>
+            <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => { setEditing(false); setAnnouncement("배치 편집을 취소했어요.") }}>취소</Button>
             <Button type="button" size="sm" disabled={pending || !changed || !!draggedId} aria-busy={pending} onClick={save}>
               배치 저장
             </Button>
@@ -165,7 +165,7 @@ export function StudyRoomGrid({
 
       {editing && (
         <p id="study-room-order-help" className="text-xs leading-5 text-muted-foreground">
-          손잡이를 드래그하거나 화살표로 위치를 바꾸세요. 저장한 배치는 내 계정에만 적용됩니다.
+          손잡이를 드래그하거나 화살표로 위치를 바꾸세요. 저장한 배치는 내 계정에만 적용돼요.
         </p>
       )}
 

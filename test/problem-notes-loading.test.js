@@ -68,6 +68,6 @@ test("1000개를 넘는 풀이에서도 오래된 복습 문제와 메모를 빠
 test("조회 실패를 미작성이나 복습 미지정으로 처리하지 않는다", async () => {
   const { loadProblemNotes } = await import("../lib/server/problem-notes.ts")
   for (const table of ["solve_events", "problem_memos", "problem_reviews"]) {
-    await assert.rejects(loadProblemNotes(fixtureClient(table), "viewer"), /불러오지 못했습니다/)
+    await assert.rejects(loadProblemNotes(fixtureClient(table), "viewer"), /불러오지 못했어요/)
   }
 })

@@ -12,13 +12,13 @@ async function viewer(request: Request) {
 
 export async function PATCH(request: Request) {
   const { supabase, user } = await viewer(request)
-  if (!user) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 })
 
   let input: Record<string, unknown>
   try {
     input = await request.json()
   } catch {
-    return NextResponse.json({ error: "올바른 요청이 필요합니다." }, { status: 400 })
+    return NextResponse.json({ error: "올바른 요청이 필요해요." }, { status: 400 })
   }
 
   const nickname = normalizeNickname(input.nickname)
@@ -38,7 +38,7 @@ export async function PATCH(request: Request) {
     .single()
   if (error) {
     console.error("profile update failed", { userId: user.id, code: error.code, message: error.message })
-    return NextResponse.json({ error: "프로필을 변경하지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "프로필을 변경하지 못했어요." }, { status: 500 })
   }
   return NextResponse.json({ nickname: data.nickname, bio: data.bio })
 }
@@ -48,7 +48,7 @@ export async function DELETE(request: Request) {
   if (userError || !user) {
     const cookieStore = await cookies()
     console.error("account auth failed", { code: userError?.code, message: userError?.message, cookieNames: cookieStore.getAll().map(({ name }) => name) })
-    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 })
+    return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 })
   }
 
   const { data: avatarFiles, error: avatarListError } = await supabase.storage.from("avatars").list(user.id, { limit: 100 })
@@ -64,7 +64,7 @@ export async function DELETE(request: Request) {
   const { error } = await supabase.rpc("delete_own_account")
   if (error) {
     console.error("delete_own_account failed", { code: error.code, details: error.details, hint: error.hint, message: error.message })
-    return NextResponse.json({ error: "계정을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요." }, { status: 500 })
+    return NextResponse.json({ error: "계정을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요." }, { status: 500 })
   }
 
   const response = NextResponse.json({ ok: true })

@@ -48,7 +48,7 @@ export function ProfileImageCropDialog({
       })
       .catch(() => {
         if (active) {
-          toast.error("이미지를 불러오지 못했습니다.")
+          toast.error("이미지를 불러오지 못했어요.")
           onCancel()
         }
       })
@@ -108,7 +108,7 @@ export function ProfileImageCropDialog({
       })
       if (await onApply(optimizedFile)) onCancel()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "이미지를 처리하지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "이미지를 처리하지 못했어요.")
     } finally {
       finishPending()
     }

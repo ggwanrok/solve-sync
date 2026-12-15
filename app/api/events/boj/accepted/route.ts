@@ -15,25 +15,25 @@ const hash = (value: string) => createHash("sha256").update(value).digest("base6
 export async function POST(request: Request) {
   const authorization = request.headers.get("authorization") || ""
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : ""
-  if (!token) return NextResponse.json({ error: "연동 토큰이 필요합니다." }, { status: 401 })
+  if (!token) return NextResponse.json({ error: "연동 토큰이 필요해요." }, { status: 401 })
 
   let input: Record<string, unknown>
   try {
     input = await request.json()
   } catch {
-    return NextResponse.json({ error: "올바른 JSON 요청이 필요합니다." }, { status: 400 })
+    return NextResponse.json({ error: "올바른 JSON 요청이 필요해요." }, { status: 400 })
   }
 
   const problemId = String(input.problemId || "")
-  if (!/^\d{1,6}$/.test(problemId)) return NextResponse.json({ error: "유효한 문제 번호가 필요합니다." }, { status: 400 })
+  if (!/^\d{1,6}$/.test(problemId)) return NextResponse.json({ error: "유효한 문제 번호가 필요해요." }, { status: 400 })
   const language = typeof input.language === "string" && input.language.trim() ? input.language.trim().slice(0, 40) : null
   const acceptedAt = input.acceptedAt ? new Date(String(input.acceptedAt)) : new Date()
   if (Number.isNaN(acceptedAt.getTime()) || acceptedAt.getTime() > Date.now() + 5 * 60_000) {
-    return NextResponse.json({ error: "유효한 정답 시각이 필요합니다." }, { status: 400 })
+    return NextResponse.json({ error: "유효한 정답 시각이 필요해요." }, { status: 400 })
   }
 
   const secretKey = process.env.SUPABASE_SECRET_KEY
-  if (!secretKey) return NextResponse.json({ error: "서버 설정이 완료되지 않았습니다." }, { status: 503 })
+  if (!secretKey) return NextResponse.json({ error: "서버 설정이 완료되지 않았어요." }, { status: 503 })
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
@@ -42,8 +42,8 @@ export async function POST(request: Request) {
     .select("user_id")
     .eq("token_hash", hash(token))
     .maybeSingle()
-  if (connectionError) return NextResponse.json({ error: "연동 정보를 확인하지 못했습니다." }, { status: 500 })
-  if (!connection) return NextResponse.json({ error: "유효하지 않은 연동 토큰입니다." }, { status: 401 })
+  if (connectionError) return NextResponse.json({ error: "연동 정보를 확인하지 못했어요." }, { status: 500 })
+  if (!connection) return NextResponse.json({ error: "유효하지 않은 연동 토큰이에요." }, { status: 401 })
 
   // 조회 실패 시 티어 없이(0점, 풀이 수 보너스만) 저장하고, 같은 문제가 다시 들어오면 아래에서 티어를 채운다.
   const problem = await lookupBojProblem(problemId)
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     }, { onConflict: "user_id,platform,problem_id", ignoreDuplicates: true })
     .select("id")
     .maybeSingle()
-  if (error) return NextResponse.json({ error: "풀이 기록을 저장하지 못했습니다." }, { status: 500 })
+  if (error) return NextResponse.json({ error: "풀이 기록을 저장하지 못했어요." }, { status: 500 })
 
   // 이미 저장된 풀이인데 예전에 티어 조회가 실패했다면, 이번에 받은 티어로 채운다.
   if (!event && tier != null) {

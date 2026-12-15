@@ -28,10 +28,10 @@ export function RespondFriendRequestButtons({ requestId }: { requestId: string }
           return
         }
         setCompleted(true)
-        toast.success(nextDecision === "accept" ? "친구 요청을 수락했습니다." : "친구 요청을 거절했습니다.")
+        toast.success(nextDecision === "accept" ? "친구 요청을 수락했어요." : "친구 요청을 거절했어요.")
         router.refresh()
       } catch {
-        toast.error("친구 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+        toast.error("친구 요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.")
       }
     })
   }

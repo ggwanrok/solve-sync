@@ -10,25 +10,25 @@ export const runtime = "nodejs"
 export async function POST(request: Request) {
   const { supabase, accessToken } = await createRequestClient(request)
   const { data: { user } } = await supabase.auth.getUser(accessToken)
-  if (!user) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 })
   if (!isWebPushConfigured()) {
-    return NextResponse.json({ error: "웹 푸시 서버 설정이 완료되지 않았습니다." }, { status: 503 })
+    return NextResponse.json({ error: "웹 푸시 서버 설정이 완료되지 않았어요." }, { status: 503 })
   }
 
   let input: { endpoint?: unknown }
   try {
     input = await request.json()
   } catch {
-    return NextResponse.json({ error: "테스트할 브라우저 알림 정보가 필요합니다." }, { status: 400 })
+    return NextResponse.json({ error: "테스트할 브라우저 알림 정보가 필요해요." }, { status: 400 })
   }
 
   const endpoint = typeof input.endpoint === "string" ? input.endpoint.trim() : ""
   if (endpoint.length > 4096 || !isAllowedPushEndpoint(endpoint)) {
-    return NextResponse.json({ error: "유효한 브라우저 알림 연결이 아닙니다." }, { status: 400 })
+    return NextResponse.json({ error: "유효한 브라우저 알림 연결이 아니에요." }, { status: 400 })
   }
 
   const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았습니다." }, { status: 503 })
+  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았어요." }, { status: 503 })
 
   const { data, error } = await admin
     .from("push_subscriptions")
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     .maybeSingle()
   if (error) {
     console.error("push test subscription lookup failed", { userId: user.id, code: error.code, message: error.message })
-    return NextResponse.json({ error: "브라우저 알림 연결을 확인하지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "브라우저 알림 연결을 확인하지 못했어요." }, { status: 500 })
   }
   if (!data) return NextResponse.json({ error: "브라우저 알림을 다시 연결해 주세요." }, { status: 404 })
 
@@ -63,13 +63,13 @@ export async function POST(request: Request) {
           error: cleanupError instanceof Error ? cleanupError.message : "unknown",
         })
       }
-      return NextResponse.json({ error: "브라우저 알림 연결이 만료됐습니다. 다시 테스트해 주세요." }, { status: 410 })
+      return NextResponse.json({ error: "브라우저 알림 연결이 만료됐어요. 다시 테스트해 주세요." }, { status: 410 })
     }
 
     console.error("push test delivery failed", {
       userId: user.id,
       error: pushError instanceof Error ? pushError.message : "unknown",
     })
-    return NextResponse.json({ error: "테스트 알림을 보내지 못했습니다. 잠시 후 다시 시도해 주세요." }, { status: 502 })
+    return NextResponse.json({ error: "테스트 알림을 보내지 못했어요. 잠시 후 다시 시도해 주세요." }, { status: 502 })
   }
 }

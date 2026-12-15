@@ -88,7 +88,7 @@ export function MemberProfileDialog({
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader className="sr-only">
           <DialogTitle>{profile.name} 멤버 자세히 보기</DialogTitle>
-          <DialogDescription>{profile.name}님의 프로필과 풀이 현황입니다.</DialogDescription>
+          <DialogDescription>{profile.name}님의 프로필과 풀이 현황이에요.</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col items-center rounded-2xl bg-muted/60 px-5 py-7 text-center sm:flex-row sm:text-left">
@@ -131,7 +131,7 @@ export function MemberProfileDialog({
                     else toast.info(result.message)
                     if (result.status === "sent" || result.status === "already_sent") setRequested(true)
                   } catch {
-                    toast.error("친구 요청을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.")
+                    toast.error("친구 요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.")
                   }
                 })}
               >

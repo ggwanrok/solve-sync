@@ -15,29 +15,29 @@ type SubscriptionInput = {
 export async function POST(request: Request) {
   const { supabase, accessToken } = await createRequestClient(request)
   const { data: { user } } = await supabase.auth.getUser(accessToken)
-  if (!user) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 })
 
   let input: SubscriptionInput
   try {
     input = await request.json()
   } catch {
-    return NextResponse.json({ error: "올바른 푸시 구독 정보가 필요합니다." }, { status: 400 })
+    return NextResponse.json({ error: "올바른 푸시 구독 정보가 필요해요." }, { status: 400 })
   }
 
   const endpoint = typeof input.endpoint === "string" ? input.endpoint.trim() : ""
   const p256dh = typeof input.keys?.p256dh === "string" ? input.keys.p256dh.trim() : ""
   const auth = typeof input.keys?.auth === "string" ? input.keys.auth.trim() : ""
   if (endpoint.length > 4096 || !isAllowedPushEndpoint(endpoint) || !isPushEncryptionKey(p256dh) || !isPushEncryptionKey(auth)) {
-    return NextResponse.json({ error: "유효한 푸시 구독 정보가 필요합니다." }, { status: 400 })
+    return NextResponse.json({ error: "유효한 푸시 구독 정보가 필요해요." }, { status: 400 })
   }
 
   const expirationTime = input.expirationTime == null ? null : Number(input.expirationTime)
   if (expirationTime != null && (!Number.isFinite(expirationTime) || expirationTime <= Date.now())) {
-    return NextResponse.json({ error: "만료된 푸시 구독입니다." }, { status: 400 })
+    return NextResponse.json({ error: "만료된 푸시 구독이에요." }, { status: 400 })
   }
 
   const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았습니다." }, { status: 503 })
+  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았어요." }, { status: 503 })
 
   const { data: previousSubscription } = await admin
     .from("push_subscriptions")
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   }, { onConflict: "endpoint" })
   if (error) {
     console.error("push subscription save failed", { userId: user.id, code: error.code, message: error.message })
-    return NextResponse.json({ error: "브라우저 알림을 연결하지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "브라우저 알림을 연결하지 못했어요." }, { status: 500 })
   }
 
   if (previousSubscription?.user_id && previousSubscription.user_id !== user.id) {

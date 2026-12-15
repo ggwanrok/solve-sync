@@ -19,13 +19,13 @@ type PokeNotification = {
 export async function POST(request: Request, { params }: { params: Promise<{ id: string; memberId: string }> }) {
   const { id, memberId } = await params
   if (!UUID_PATTERN.test(id) || !UUID_PATTERN.test(memberId)) {
-    return NextResponse.json({ error: "유효한 스터디 멤버가 아닙니다." }, { status: 400 })
+    return NextResponse.json({ error: "유효한 스터디 멤버가 아니에요." }, { status: 400 })
   }
 
   const { supabase, accessToken } = await createRequestClient(request)
   const { data: { user } } = await supabase.auth.getUser(accessToken)
-  if (!user) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 })
-  if (!isWebPushConfigured()) return NextResponse.json({ error: "웹 푸시 서버 설정이 완료되지 않았습니다." }, { status: 503 })
+  if (!user) return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 })
+  if (!isWebPushConfigured()) return NextResponse.json({ error: "웹 푸시 서버 설정이 완료되지 않았어요." }, { status: 503 })
 
   const { data, error } = await supabase.rpc("create_study_poke", {
     target_study: id,
@@ -35,7 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const notification = data as PokeNotification
   const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았습니다." }, { status: 503 })
+  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았어요." }, { status: 503 })
 
   try {
     const delivery = await deliverPushToUser(admin, notification.recipientId, {
@@ -47,7 +47,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     })
     if (delivery.sentCount === 0) {
       await admin.from("study_notifications").delete().eq("id", notification.id)
-      return NextResponse.json({ error: "상대방에게 알림을 전달하지 못했습니다. 잠시 후 다시 시도해 주세요." }, { status: 502 })
+      return NextResponse.json({ error: "상대방에게 알림을 전달하지 못했어요. 잠시 후 다시 시도해 주세요." }, { status: 502 })
     }
 
     const { error: updateError } = await admin
@@ -59,6 +59,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   } catch (pushError) {
     await admin.from("study_notifications").delete().eq("id", notification.id)
     console.error("study poke delivery failed", { notificationId: notification.id, error: pushError instanceof Error ? pushError.message : "unknown" })
-    return NextResponse.json({ error: "콕 찌르기 알림을 보내지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "콕 찌르기 알림을 보내지 못했어요." }, { status: 500 })
   }
 }

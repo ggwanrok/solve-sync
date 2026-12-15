@@ -38,15 +38,15 @@ export type ExtensionBrowserStatus =
 export const extensionBrowserStatusCopy: Record<ExtensionBrowserStatus, { label: string; description: string }> = {
   checking: {
     label: "확인 중",
-    description: "현재 브라우저의 확장 프로그램이 이 계정에 연결되어 있는지 확인하고 있습니다.",
+    description: "현재 브라우저의 확장 프로그램이 이 계정에 연결되어 있는지 확인하고 있어요.",
   },
   connected: {
     label: "연결됨",
-    description: "현재 브라우저의 SolveSync 확장 프로그램이 이 계정에 연결되어 있습니다.",
+    description: "현재 브라우저의 SolveSync 확장 프로그램이 이 계정에 연결되어 있어요.",
   },
   "different-account": {
     label: "다른 계정에 연결됨",
-    description: "확장 프로그램이 다른 계정에 연결되어 있습니다. SolveSync 확장 프로그램을 열어 연결을 해제한 뒤 이 계정으로 다시 연결해 주세요.",
+    description: "확장 프로그램이 다른 계정에 연결되어 있어요. SolveSync 확장 프로그램을 열어 연결을 해제한 뒤 이 계정으로 다시 연결해 주세요.",
   },
   disconnected: {
     label: "연결 필요",
@@ -54,19 +54,19 @@ export const extensionBrowserStatusCopy: Record<ExtensionBrowserStatus, { label:
   },
   "reconnect-required": {
     label: "다시 연결 필요",
-    description: "기존 연결을 사용할 수 없습니다. SolveSync 확장 프로그램을 열고 ‘계정 다시 연결’을 눌러 주세요.",
+    description: "기존 연결을 사용할 수 없어요. SolveSync 확장 프로그램을 열고 ‘계정 다시 연결’을 눌러 주세요.",
   },
   "not-detected": {
     label: "확인할 수 없음",
-    description: "이 브라우저에서 확장 프로그램을 감지하지 못했습니다. 데스크톱 Chrome에서 SolveSync 확장 프로그램을 열어 연결 상태를 확인해 주세요.",
+    description: "이 브라우저에서 확장 프로그램을 감지하지 못했어요. 데스크톱 Chrome에서 SolveSync 확장 프로그램을 열어 연결 상태를 확인해 주세요.",
   },
   timeout: {
     label: "응답 지연",
-    description: "응답이 늦어 연결 상태를 확인하지 못했습니다. 잠시 후 다시 확인해 주세요.",
+    description: "응답이 늦어 연결 상태를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.",
   },
   unavailable: {
     label: "확인할 수 없음",
-    description: "연결 상태를 확인하지 못했습니다. 네트워크 연결을 확인한 뒤 다시 확인해 주세요.",
+    description: "연결 상태를 확인하지 못했어요. 네트워크 연결을 확인한 뒤 다시 확인해 주세요.",
   },
 }
 

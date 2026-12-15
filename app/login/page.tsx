@@ -53,7 +53,7 @@ export default function LoginPage() {
       if (error) throw error
     } catch (error) {
       finish()
-      toast.error(error instanceof Error ? error.message : "로그인 화면을 열지 못했습니다.")
+      toast.error(error instanceof Error ? error.message : "로그인 화면을 열지 못했어요.")
     }
   }
 

@@ -40,14 +40,14 @@ export function unreadReaderCount(
 export function validateChatMessage(body: string): { ok: true; body: string } | { ok: false; message: string } {
   const trimmed = body.trim()
   if (!trimmed) return { ok: false, message: "메시지를 입력해 주세요." }
-  if (trimmed.length > CHAT_MESSAGE_MAX) return { ok: false, message: "메시지는 1000자까지 보낼 수 있습니다." }
+  if (trimmed.length > CHAT_MESSAGE_MAX) return { ok: false, message: "메시지는 1000자까지 보낼 수 있어요." }
   return { ok: true, body: trimmed }
 }
 
 export function normalizeChatRoomName(name: string | null | undefined): string | null {
   const trimmed = name?.trim() || ""
   if (!trimmed) return null
-  if (trimmed.length > CHAT_ROOM_NAME_MAX) throw new Error("채팅방 이름은 40자까지 입력할 수 있습니다.")
+  if (trimmed.length > CHAT_ROOM_NAME_MAX) throw new Error("채팅방 이름은 40자까지 입력할 수 있어요.")
   return trimmed
 }
 

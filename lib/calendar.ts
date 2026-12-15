@@ -14,7 +14,7 @@ export function dayKey(date: Date) {
   const month = parts.find((part) => part.type === "month")?.value
   const day = parts.find((part) => part.type === "day")?.value
 
-  if (!year || !month || !day) throw new Error("날짜를 변환할 수 없습니다.")
+  if (!year || !month || !day) throw new Error("날짜를 변환할 수 없어요.")
   return `${year}-${month}-${day}`
 }
 

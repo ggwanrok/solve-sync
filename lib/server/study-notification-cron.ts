@@ -20,19 +20,19 @@ export async function deliverScheduledStudyNotifications(
 ) {
   const cronSecret = process.env.CRON_SECRET
   if (!cronSecret || request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: "허용되지 않은 요청입니다." }, { status: 401 })
+    return NextResponse.json({ error: "허용되지 않은 요청이에요." }, { status: 401 })
   }
   if (!isWebPushConfigured()) {
-    return NextResponse.json({ error: "웹 푸시 서버 설정이 완료되지 않았습니다." }, { status: 503 })
+    return NextResponse.json({ error: "웹 푸시 서버 설정이 완료되지 않았어요." }, { status: 503 })
   }
 
   const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았습니다." }, { status: 503 })
+  if (!admin) return NextResponse.json({ error: "서버 설정이 완료되지 않았어요." }, { status: 503 })
 
   const { data, error } = await admin.rpc("claim_study_notifications", { notification_phase: phase })
   if (error) {
     console.error("scheduled study notification claim failed", { phase, code: error.code, message: error.message })
-    return NextResponse.json({ error: "스터디 알림 대상을 계산하지 못했습니다." }, { status: 500 })
+    return NextResponse.json({ error: "스터디 알림 대상을 계산하지 못했어요." }, { status: 500 })
   }
 
   const notifications = (data || []) as ClaimedNotification[]

@@ -146,7 +146,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     const { data, error } = await query.order("created_at", { ascending: false }).limit(PAGE_SIZE)
     if (error) {
       if (!before) setMessageLoadFailed((current) => ({ ...current, [roomId]: true }))
-      throw new Error("메시지를 불러오지 못했습니다.")
+      throw new Error("메시지를 불러오지 못했어요.")
     }
     const page = ((data || []) as ChatMessage[]).reverse()
     setMessageLoadFailed((current) => current[roomId] ? { ...current, [roomId]: false } : current)
@@ -363,7 +363,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   }, [markFresh, openRoom, reloadRooms, viewerId])
 
   useEffect(() => onOpenChat((friend) => {
-    void createRoom([friend], null).catch((error) => toast.error(error instanceof Error ? error.message : "대화를 열지 못했습니다."))
+    void createRoom([friend], null).catch((error) => toast.error(error instanceof Error ? error.message : "대화를 열지 못했어요."))
   }), [createRoom])
 
   // 내가 보낸 메시지는 실시간 이벤트를 기다리지 않고 바로 목록에 반영한다.

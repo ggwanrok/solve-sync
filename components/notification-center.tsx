@@ -46,7 +46,7 @@ async function markRead(id?: string) {
   })
   if (!response.ok) {
     const result = await response.json().catch(() => null) as { error?: string } | null
-    throw new Error(result?.error || "알림을 읽음 처리하지 못했습니다.")
+    throw new Error(result?.error || "알림을 읽음 처리하지 못했어요.")
   }
 }
 
@@ -81,7 +81,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
         setOpen(false)
         router.push(item.url)
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "알림을 읽음 처리하지 못했습니다.")
+        toast.error(error instanceof Error ? error.message : "알림을 읽음 처리하지 못했어요.")
       } finally {
         setPendingItemId(null)
       }
@@ -96,7 +96,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
         await markRead()
         router.refresh()
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "알림을 읽음 처리하지 못했습니다.")
+        toast.error(error instanceof Error ? error.message : "알림을 읽음 처리하지 못했어요.")
       }
     })
   }

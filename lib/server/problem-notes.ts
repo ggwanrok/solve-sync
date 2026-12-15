@@ -11,7 +11,7 @@ export async function loadProblemNotes(supabase: SupabaseClient, userId: string)
       .eq("user_id", userId)
       .order("accepted_at", { ascending: false }).order("id", { ascending: false })
       .range(offset, offset + pageSize - 1)
-    if (solveError) throw new Error("풀이 목록을 불러오지 못했습니다.", { cause: solveError })
+    if (solveError) throw new Error("풀이 목록을 불러오지 못했어요.", { cause: solveError })
     if (!solves?.length) break
 
     const problemIds = solves.map((solve) => solve.problem_id)
@@ -23,7 +23,7 @@ export async function loadProblemNotes(supabase: SupabaseClient, userId: string)
         .eq("user_id", userId).in("problem_id", problemIds),
     ])
     if (memos.error || reviews.error) {
-      throw new Error("문제 메모와 북마크를 불러오지 못했습니다.", { cause: memos.error || reviews.error })
+      throw new Error("문제 메모와 북마크를 불러오지 못했어요.", { cause: memos.error || reviews.error })
     }
     // 같은 번호라도 플랫폼이 다르면 다른 문제다.
     const keyOf = (row: { platform: string; problem_id: string }) => `${row.platform}:${row.problem_id}`

@@ -34,10 +34,10 @@ export function FriendCard({ friend, contributions }: { friend: FriendCardProfil
           toast.error(result.message)
           return
         }
-        toast.success(`${name}님을 친구 목록에서 삭제했습니다.`)
+        toast.success(`${name}님을 친구 목록에서 삭제했어요.`)
         router.refresh()
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "친구를 삭제하지 못했습니다.")
+        toast.error(error instanceof Error ? error.message : "친구를 삭제하지 못했어요.")
       }
     })
   }

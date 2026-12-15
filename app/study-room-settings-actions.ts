@@ -6,7 +6,7 @@ import { normalizeStudyRoomSettings } from "@/lib/study-room-settings"
 
 export async function updateStudyRoomSettings(input: unknown) {
   const { supabase, user } = await getViewer()
-  if (!user) return { ok: false as const, message: "로그인이 필요합니다." }
+  if (!user) return { ok: false as const, message: "로그인이 필요해요." }
 
   const settings = normalizeStudyRoomSettings(input)
   if (!settings) return { ok: false as const, message: "스터디룸 설정을 확인해 주세요." }
@@ -20,7 +20,7 @@ export async function updateStudyRoomSettings(input: unknown) {
   })
   if (error) {
     console.error("study room settings update failed", { userId: user.id, studyId: settings.studyId, code: error.code, message: error.message })
-    return { ok: false as const, message: error.message || "스터디룸 설정을 저장하지 못했습니다." }
+    return { ok: false as const, message: error.message || "스터디룸 설정을 저장하지 못했어요." }
   }
 
   revalidatePath("/study")

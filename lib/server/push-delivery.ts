@@ -17,14 +17,14 @@ export async function disableStudyNotificationsWithoutSubscriptions(admin: Supab
     .from("push_subscriptions")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
-  if (error) throw new Error(`푸시 구독 상태를 확인하지 못했습니다: ${error.message}`)
+  if (error) throw new Error(`푸시 구독 상태를 확인하지 못했어요: ${error.message}`)
   if ((count || 0) > 0) return
 
   const { error: updateError } = await admin
     .from("study_members")
     .update({ notifications_enabled: false })
     .eq("user_id", userId)
-  if (updateError) throw new Error(`스터디 알림 설정을 정리하지 못했습니다: ${updateError.message}`)
+  if (updateError) throw new Error(`스터디 알림 설정을 정리하지 못했어요: ${updateError.message}`)
 }
 
 export async function deliverPushToUser(
@@ -36,7 +36,7 @@ export async function deliverPushToUser(
     .from("push_subscriptions")
     .select("endpoint,p256dh,auth,expiration_time")
     .eq("user_id", userId)
-  if (error) throw new Error(`푸시 구독을 조회하지 못했습니다: ${error.message}`)
+  if (error) throw new Error(`푸시 구독을 조회하지 못했어요: ${error.message}`)
 
   const subscriptions = (data || []) as StoredPushSubscription[]
   const expiredEndpoints: string[] = []

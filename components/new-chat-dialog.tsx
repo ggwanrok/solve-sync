@@ -91,7 +91,7 @@ export function NewChatDialog({
       await onSubmit((friends || []).filter((friend) => selected.includes(friend.id)), name.trim() || null)
       close()
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "요청을 처리하지 못했습니다.")
+      setError(submitError instanceof Error ? submitError.message : "요청을 처리하지 못했어요.")
     } finally {
       setPending(false)
     }

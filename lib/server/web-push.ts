@@ -30,7 +30,7 @@ export function isWebPushConfigured() {
 
 export async function sendWebPush(subscription: StoredPushSubscription, payload: WebPushPayload) {
   const config = webPushConfig()
-  if (!config) throw new Error("웹 푸시 서버 설정이 완료되지 않았습니다.")
+  if (!config) throw new Error("웹 푸시 서버 설정이 완료되지 않았어요.")
 
   return webpush.sendNotification(
     {
