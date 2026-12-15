@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { sendFriendRequest } from "@/app/actions"
 import { DASHBOARD_RANKING_LABELS, type DashboardRankingType } from "@/lib/dashboard"
-import { BarChart3, Crown, MessageCircle, Sprout, Trophy, UserPlus } from "lucide-react"
+import { BarChart3, Crown, MessageCircle, UserPlus } from "lucide-react"
 import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { DifficultyBadge } from "@/components/difficulty-badge"
 import { bojTierRangeLabel } from "@/lib/problem-platform"
@@ -144,9 +144,6 @@ export function MemberProfileDialog({
         {ranking && (
           <div className="rounded-2xl bg-muted/45 p-4">
             <div className="mb-4 flex items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-muted-foreground">
-                <Trophy className="size-4.5" aria-hidden="true" />
-              </span>
               <div>
                 <p className="font-medium">랭킹 현황</p>
                 <p className="text-xs text-muted-foreground">{DASHBOARD_RANKING_LABELS[rankingType]} 풀이 기록을 바탕으로 한 점수</p>
@@ -210,9 +207,6 @@ export function MemberProfileDialog({
           <div className="rounded-2xl bg-muted/45 p-4">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-muted-foreground">
-                  <Sprout className="size-4.5" aria-hidden="true" />
-                </span>
                 <div>
                   <p className="font-medium">잔디 현황</p>
                   <p className="text-xs text-muted-foreground">최근 16주 학습 강도</p>
