@@ -41,9 +41,6 @@ export function HoloSurface({ className, tilt = 1, children }: { className?: str
     >
       <div className={cn("holo-inner", className)}>
         <div className="holo-sheen" />
-        <span aria-hidden="true" className="holo-spark top-5 right-8" />
-        <span aria-hidden="true" className="holo-spark top-13 right-16 [animation-delay:0.8s]" />
-        <span aria-hidden="true" className="holo-spark top-18 right-5 [animation-delay:1.6s]" />
         {children}
       </div>
     </motion.div>
@@ -51,13 +48,10 @@ export function HoloSurface({ className, tilt = 1, children }: { className?: str
 }
 
 // 상위 3위의 순위 칸.
-export function PodiumHoloCard({ rank, label, children }: { rank: PodiumRank; label: ReactNode; children: ReactNode }) {
+export function PodiumHoloCard({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <HoloSurface className="px-4.5 py-4">
-      <div className="relative flex items-center justify-between gap-3">
-        <span className="text-xs text-muted-foreground">{label}</span>
-        <span className="holo-text text-[11px] font-semibold tracking-[0.12em]">TOP {rank}</span>
-      </div>
+      <p className="relative text-xs text-muted-foreground">{label}</p>
       <div className="relative mt-1.5 flex items-baseline gap-1.5">{children}</div>
     </HoloSurface>
   )
@@ -68,7 +62,7 @@ export function PodiumHoloBadge({ rank }: { rank: PodiumRank }) {
   return (
     <span className="holo-frame inline-flex size-7.5 rounded-[9px] p-[1.5px] shadow-none" role="img" aria-label={`${rank}위`}>
       <span className="holo-inner flex size-full items-center justify-center rounded-[7.5px]">
-        <span className="holo-text relative text-sm font-semibold tabular-nums">{rank}</span>
+        <span className="relative text-sm font-semibold tabular-nums">{rank}</span>
       </span>
     </span>
   )

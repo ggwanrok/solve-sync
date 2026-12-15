@@ -130,8 +130,8 @@ function RankingSummaryCard({ ranking, summary, rankingType }: { ranking: Viewer
         <div className="grid grid-cols-2 gap-x-6 gap-y-6">
           {/* 1~3위는 순위 칸만 홀로그램 카드로 바뀐다 */}
           {podiumRank ? (
-            <PodiumHoloCard rank={podiumRank} label={`${label} 순위`}>
-              <span className="holo-text text-5xl leading-none font-extrabold">{podiumRank}</span>
+            <PodiumHoloCard label={`${label} 순위`}>
+              <span className="text-5xl leading-none font-extrabold">{podiumRank}</span>
               <span className="text-sm text-muted-foreground">위</span>
             </PodiumHoloCard>
           ) : (

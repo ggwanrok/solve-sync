@@ -263,26 +263,14 @@
   }
 }
 
-/* 상위 3위 홀로그램. 1~3위 모두 같은 펄 무지개 하나를 쓴다. */
-@property --holo-angle {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 0deg;
-}
-@keyframes holo-rotate { to { --holo-angle: 360deg; } }
-@keyframes holo-flow { to { background-position: 200% 0; } }
-@keyframes holo-twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.6); }
-  50% { opacity: 1; transform: scale(1); }
-}
+/* 상위 3위 홀로 카드. 1~3위 모두 같은 펄 무지개 하나를 쓴다.
+   반복 움직임 없이 멈춘 채로 두고, 마우스를 올렸을 때만 기울고 광택이 따라온다(podium-holo.tsx). */
 :root {
-  --holo-foil: conic-gradient(from var(--holo-angle), #ff8fd8, #ffd88f, #8fffc7, #8fd8ff, #c69bff, #ff8fd8);
-  --holo-ink: linear-gradient(90deg, #e64fb4, #e8a21c, #1fb37a, #2b8fe0, #8b5cf6, #e64fb4);
+  --holo-foil: conic-gradient(from 210deg, #ff8fd8, #ffd88f, #8fffc7, #8fd8ff, #c69bff, #ff8fd8);
   --holo-pearl: linear-gradient(135deg, #fdfbff 0%, #f4f8ff 35%, #fbf5ff 65%, #f6fffb 100%);
   --holo-sheen-blend: multiply;
 }
 .dark {
-  --holo-ink: linear-gradient(90deg, #ff8fd8, #ffd88f, #8fffc7, #8fd8ff, #c69bff, #ff8fd8);
   --holo-pearl: linear-gradient(135deg, #22202b 0%, #1b2030 35%, #241d2c 65%, #1a2622 100%);
   --holo-sheen-blend: screen;
 }
@@ -291,8 +279,6 @@
   .holo-frame {
     @apply relative rounded-[16px] p-0.5;
     background: var(--holo-foil);
-    animation: holo-rotate 5s linear infinite;
-    box-shadow: 0 10px 30px -12px rgb(139 92 246 / 0.35);
   }
   .holo-inner {
     @apply relative overflow-hidden rounded-[14px];
@@ -309,24 +295,6 @@
     background-size: 260% 100%;
     background-position: var(--holo-x, 30%) 0;
     mix-blend-mode: var(--holo-sheen-blend);
-    transition: background-position 0.2s ease-out;
-  }
-  .holo-text {
-    background-image: var(--holo-ink);
-    background-size: 200% 100%;
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    animation: holo-flow 3s linear infinite;
-  }
-  .holo-spark {
-    @apply pointer-events-none absolute size-2;
-    background-image: var(--holo-ink);
-    background-size: 300% 100%;
-    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-    animation: holo-twinkle 2.4s ease-in-out infinite;
-  }
-  @media (forced-colors: active) {
-    .holo-text { background-image: none; color: CanvasText; }
+    transition: background-position var(--dur-move) var(--ease-app);
   }
 }
