@@ -278,7 +278,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
               onClick={toggleProblemMemoPrompt}
               disabled={savingPreferences}
               className={cn(
-                "relative h-7 w-12 shrink-0 rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-wait disabled:opacity-60",
+                "relative h-7 w-12 shrink-0 rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-60",
                 problemMemoPromptEnabled ? "bg-primary" : "bg-muted-foreground/30",
               )}
             >

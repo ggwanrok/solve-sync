@@ -296,7 +296,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                                 onChange={(value) => updateDraft(field.key, value)}
                               />
                             ) : (
-                              <textarea id={`memo-${field.key}`} rows={field.rows} value={draft[field.key]} maxLength={field.maxLength} onChange={(event) => updateDraft(field.key, event.target.value)} placeholder={field.placeholder} spellCheck className="w-full resize-y rounded-xl border border-transparent bg-muted/45 px-3.5 py-3 text-sm leading-6 outline-none ring-1 ring-foreground/[0.075] placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/45 dark:bg-input/30" />
+                              <textarea id={`memo-${field.key}`} rows={field.rows} value={draft[field.key]} maxLength={field.maxLength} onChange={(event) => updateDraft(field.key, event.target.value)} placeholder={field.placeholder} spellCheck className="w-full resize-y rounded-xl border border-transparent bg-muted/45 px-3.5 py-3 text-sm leading-6 outline-none ring-1 ring-foreground/[0.075] placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/30" />
                             )}
                           </div>
                         ))}

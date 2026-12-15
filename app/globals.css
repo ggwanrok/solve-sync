@@ -28,6 +28,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-strong: var(--destructive-strong);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -92,6 +93,8 @@
   --accent: oklch(0.935 0 0);
   --accent-foreground: oklch(0.22 0 0);
   --destructive: oklch(0.58 0.21 25);
+  /* 연한 빨강 바탕(버튼, 배지, 배너) 위 글자. 바탕 위에서도 대비 4.5:1을 넘게 한 단계 진하게 */
+  --destructive-strong: oklch(0.5 0.19 25);
   --success: oklch(0.58 0.145 156);
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.72 0.16 65);
@@ -148,6 +151,7 @@
   --accent: oklch(0.3 0 0);
   --accent-foreground: oklch(0.95 0 0);
   --destructive: oklch(0.66 0.2 25);
+  --destructive-strong: oklch(0.76 0.14 25);
   --success: oklch(0.72 0.16 157);
   --success-foreground: oklch(0.16 0 0);
   --warning: oklch(0.78 0.15 70);
@@ -185,7 +189,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   /* 스크롤 막대 자리를 늘 둔다. 짧은 화면이나 다이얼로그 스크롤 잠금에서 본문이 옆으로 흔들리지 않게.
      scrollbar-gutter는 Chrome에서 루트에 적용되지 않아 overflow-y를 쓴다. base-ui 스크롤 잠금은 이 값을 인식한다. */

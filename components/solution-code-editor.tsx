@@ -174,7 +174,7 @@ export function SolutionCodeEditor({
       ref={hostRef}
       data-language-mode={mode || "text"}
       className={cn(
-        "overflow-hidden rounded-xl border border-transparent bg-muted/45 outline-none ring-1 ring-foreground/[0.075] focus-within:ring-2 focus-within:ring-ring/45 dark:bg-input/30",
+        "overflow-hidden rounded-xl border border-transparent bg-muted/45 outline-none ring-1 ring-foreground/[0.075] focus-within:ring-2 focus-within:ring-ring dark:bg-input/30",
         className,
       )}
     />

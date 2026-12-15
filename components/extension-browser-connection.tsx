@@ -146,7 +146,7 @@ export function ExtensionConnectionMenu() {
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       {/* 확장 프로그램을 쓸 수 없는 터치 기기(휴대폰)에서는 감지되지 않는 게 정상이라 빨간 경고를 띄우지 않는다. */}
-      <Popover.Trigger aria-label={label} className={cn(status === "not-detected" && "pointer-coarse:hidden", "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35")}>
+      <Popover.Trigger aria-label={label} className={cn(status === "not-detected" && "pointer-coarse:hidden", "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring")}>
         <span aria-hidden="true" className={cn("grass-dot", dotClass)} />
         <span role="status" aria-live="polite">{shortLabel}</span>
       </Popover.Trigger>

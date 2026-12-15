@@ -482,9 +482,9 @@ export function StudyLounge({
           <div className="mb-4 flex shrink-0 items-center gap-3 rounded-xl bg-destructive/5 p-3 ring-1 ring-destructive/15" role="status">
             {manualReconnectPending
               ? <LoaderCircle className="size-4 shrink-0 animate-spin text-muted-foreground" />
-              : <WifiOff className="size-4 shrink-0 text-destructive" />}
+              : <WifiOff className="size-4 shrink-0 text-destructive-strong" />}
             <div className="min-w-0 flex-1">
-              <p className={manualReconnectPending ? "text-xs font-medium" : "text-xs font-medium text-destructive"}>
+              <p className={manualReconnectPending ? "text-xs font-medium" : "text-xs font-medium text-destructive-strong"}>
                 {manualReconnectPending ? "실시간 채팅을 재연결하는 중이에요." : "실시간 연결이 끊어졌어요."}
               </p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
