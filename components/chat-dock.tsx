@@ -73,6 +73,8 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   const [panelOpen, setPanelOpen] = useState(false)
   const [newChatOpen, setNewChatOpen] = useState(false)
   const [desktop, setDesktop] = useState(true)
+  // 다른 브라우저 탭에 가 있으면 대화창이 열려 있어도 본 것이 아니다(읽음 처리, 안 읽음 수).
+  const [pageVisible, setPageVisible] = useState(true)
   // 목록에 새로 들어온 방은 잠깐 미끄러져 들어오며 강조한다.
   const [freshIds, setFreshIds] = useState<string[]>([])
   const roomsRef = useRef(rooms)
@@ -151,6 +153,19 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     setDraftRooms((current) => current[roomId] ? { ...current, [roomId]: patch(current[roomId]) } : current)
   }, [])
 
+  useEffect(() => {
+    const update = () => {
+      const visible = document.visibilityState === "visible"
+      setPageVisible(visible)
+      const active = activeRef.current
+      if (visible && active.kind === "chat" && active.id && active.shown && panelOpenRef.current) {
+        patchRoom(active.id, (room) => ({ ...room, unread_count: 0 }))
+      }
+    }
+    document.addEventListener("visibilitychange", update)
+    return () => document.removeEventListener("visibilitychange", update)
+  }, [patchRoom])
+
   const removeRoom = useCallback((roomId: string) => {
     setRooms((current) => current.filter((room) => room.id !== roomId))
     setDraftRooms((current) => {
@@ -215,7 +230,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       if (!message.sender_id || !roomsRef.current.some((room) => room.id === message.room_id)) {
         void reloadRooms()
       } else {
-        const viewing = activeRef.current.id === message.room_id && activeRef.current.shown && panelOpenRef.current
+        const viewing = activeRef.current.id === message.room_id && activeRef.current.shown && panelOpenRef.current && document.visibilityState === "visible"
         const counts = Boolean(message.sender_id) && message.sender_id !== viewerId && !viewing
         setRooms((current) => {
           const target = current.find((room) => room.id === message.room_id)
@@ -455,7 +470,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       viewerId={viewerId}
       messages={messagesByRoom[activeRoom.id] || []}
       hasOlder={hasOlderByRoom[activeRoom.id] ?? false}
-      visible={windowShown && panelOpen}
+      visible={windowShown && panelOpen && pageVisible}
       onClose={closeWindow}
       onLoadOlder={() => fetchMessages(activeRoom.id, messagesByRoom[activeRoom.id]?.[0]?.created_at)}
       onSent={recordSentMessage}

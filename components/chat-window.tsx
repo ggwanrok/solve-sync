@@ -59,6 +59,8 @@ export function ChatWindow({
   const scrollRef = useRef<HTMLDivElement>(null)
   const lastIdRef = useRef<string | null>(null)
   const heightBeforeOlderRef = useRef<number | null>(null)
+  // 위로 올려 이전 대화를 읽는 중이면 새 메시지가 와도 맨 아래로 끌어내리지 않는다.
+  const nearBottomRef = useRef(true)
   const title = chatRoomTitle(room, viewerId)
   const membersById = new Map(room.members.map((member) => [member.id, member]))
   const lastMessageId = messages.at(-1)?.id ?? null
@@ -78,10 +80,11 @@ export function ChatWindow({
       element.scrollTop += element.scrollHeight - heightBeforeOlderRef.current
       heightBeforeOlderRef.current = null
     } else if (lastIdRef.current !== lastMessageId || pending.length > 0) {
-      element.scrollTop = element.scrollHeight
+      const mine = messages.at(-1)?.sender_id === viewerId
+      if (lastIdRef.current === null || nearBottomRef.current || mine || pending.length > 0) element.scrollTop = element.scrollHeight
     }
     lastIdRef.current = lastMessageId
-  }, [lastMessageId, messages.length, pending.length])
+  }, [lastMessageId, messages, pending.length, viewerId])
 
   async function loadOlder() {
     const element = scrollRef.current
@@ -196,7 +199,11 @@ export function ChatWindow({
         </div>
       )}
 
-      <div ref={scrollRef} onScroll={() => void loadOlder()} className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-3">
+      <div ref={scrollRef} onScroll={(event) => {
+        const element = event.currentTarget
+        nearBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80
+        void loadOlder()
+      }} className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-3">
         {loadingOlder && <LoaderCircle className="mx-auto size-4 animate-spin text-muted-foreground" />}
         {messages.length === 0 && pending.length === 0 && (
           <p className="m-auto text-center text-xs text-muted-foreground">첫 메시지를 보내보세요.</p>

@@ -81,9 +81,9 @@ export function FriendRequestForm() {
     }
   }
 
+  // 입력란의 Enter는 검색만 한다(검색은 입력하는 대로 돈다). 요청은 버튼을 눌렀을 때만 보낸다.
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (normalizedHandle) void requestFriend(normalizedHandle)
   }
 
   function updateQuery(value: string) {
@@ -113,7 +113,7 @@ export function FriendRequestForm() {
             required
           />
         </div>
-        <Button type="submit" className="gap-2" disabled={!normalizedHandle || pendingHandle !== null} aria-busy={pendingHandle !== null && pendingHandle === normalizedHandle}>
+        <Button type="button" className="gap-2" disabled={!normalizedHandle || pendingHandle !== null} aria-busy={pendingHandle !== null && pendingHandle === normalizedHandle} onClick={() => void requestFriend(normalizedHandle)}>
           <UserPlus className="size-4" />
           친구 추가
         </Button>
