@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useActionTransition } from "@/lib/use-pending-action"
 import { authenticatedFetch } from "@/lib/authenticated-fetch"
+import { confirmLeave } from "@/lib/leave-guard"
 import type { StudyNotification, StudyNotificationInbox, StudyNotificationType } from "@/lib/study-notification"
 import { cn } from "@/lib/utils"
 
@@ -68,6 +69,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
   )
 
   function openNotification(item: StudyNotification) {
+    if (!confirmLeave()) return
     run(async () => {
       setPendingItemId(item.id)
       try {

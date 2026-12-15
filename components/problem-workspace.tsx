@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import { toast } from "sonner"
+import { confirmLeave, setLeaveWarning } from "@/lib/leave-guard"
 import { usePendingActions } from "@/lib/use-pending-action"
 import { saveProblemMemo } from "@/app/actions"
 import { Badge } from "@/components/ui/badge"
@@ -108,7 +109,7 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
     ])))
   }
 
-  // 저장하지 않은 메모가 있으면 새로고침, 창 닫기(beforeunload)와 앱 안 링크 이동을 한 번 확인한다.
+  // 저장하지 않은 메모가 있으면 새로고침, 창 닫기(beforeunload), 앱 안 링크와 알림 이동을 한 번 확인한다.
   const hasUnsaved = dirtyIds.size > 0
   useEffect(() => {
     if (!hasUnsaved) return
@@ -116,21 +117,23 @@ export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedP
       event.preventDefault()
       event.returnValue = ""
     }
-    function confirmLeave(event: MouseEvent) {
+    function confirmLinkLeave(event: MouseEvent) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null
       if (!link || link.target === "_blank") return
       const url = new URL(link.href, window.location.href)
       if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return
-      if (window.confirm("저장하지 않은 메모가 있어요. 이동하면 사라집니다. 이동할까요?")) return
+      if (confirmLeave()) return
       event.preventDefault()
       event.stopPropagation()
     }
+    setLeaveWarning("저장하지 않은 메모가 있어요. 이동하면 사라집니다. 이동할까요?")
     window.addEventListener("beforeunload", warnUnload)
-    document.addEventListener("click", confirmLeave, true)
+    document.addEventListener("click", confirmLinkLeave, true)
     return () => {
+      setLeaveWarning(null)
       window.removeEventListener("beforeunload", warnUnload)
-      document.removeEventListener("click", confirmLeave, true)
+      document.removeEventListener("click", confirmLinkLeave, true)
     }
   }, [hasUnsaved])
 

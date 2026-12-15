@@ -47,12 +47,7 @@ export default function OnboardingPage() {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
-    if (checking) return
-    // 아직 확인하지 않은 아이디에서 Enter를 누르면 중복 확인부터 한다.
-    if (!isAvailable) {
-      void checkAvailability()
-      return
-    }
+    if (checking || !isAvailable) return
     runSubmit(async () => {
       try {
         const { error } = await createClient().rpc("claim_handle", { desired_handle: normalizedHandle })
@@ -83,6 +78,12 @@ export default function OnboardingPage() {
                   id="handle"
                   readOnly={checking || pending}
                   value={handle}
+                  // 확정 버튼이 꺼져 있으면 브라우저가 Enter 제출을 막으므로, 확인 전 Enter는 여기서 중복 확인으로 돌린다.
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" || event.nativeEvent.isComposing || isAvailable) return
+                    event.preventDefault()
+                    void checkAvailability()
+                  }}
                   onChange={(event) => {
                     setHandle(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))
                     setCheckedHandle(null)
