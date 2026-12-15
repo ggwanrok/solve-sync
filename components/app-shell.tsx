@@ -47,11 +47,12 @@ function NavLinks({ pendingFriendRequestCount }: { pendingFriendRequestCount: nu
             href={item.href}
             aria-current={active ? "page" : undefined}
             prefetch
+            // 칸이 머리 줄 높이만큼 길어서 바탕을 칠하면 큰 판이 뜬다. 커서를 올리면 글자색만 바꾼다.
             className={cn(
               "flex h-full items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold transition-colors sm:px-3",
               active
                 ? "text-foreground"
-                : "text-muted-foreground hover:bg-muted/65 hover:text-foreground",
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             <NavLabel active={active}>{item.label}</NavLabel>
