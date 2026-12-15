@@ -92,7 +92,7 @@ export function ExtensionConnectCard({ request, signedIn, accountLabel }: { requ
 
       {signedIn ? (
         <div className="mt-5 space-y-3">
-          <div className="flex items-center gap-2 text-sm text-primary">
+          <div className="flex items-center gap-2 text-sm text-success">
             <CheckCircle2 className="size-4" />
             {accountLabel ? `${accountLabel} 계정으로 로그인했어요.` : "SolveSync 로그인이 확인되었어요."}
           </div>

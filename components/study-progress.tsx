@@ -162,7 +162,7 @@ function MemberProgressCard({
         </div>
         {showProgress && (
           <>
-            <span className={`text-xs font-medium ${member.solvedCount >= goalCount ? "text-primary" : "text-muted-foreground"}`}>
+            <span className={`text-xs font-medium ${member.solvedCount >= goalCount ? "text-success" : "text-muted-foreground"}`}>
               {member.solvedCount >= goalCount ? "달성" : `${percent}%`}
             </span>
             <ChevronDown className={cn("size-4 text-muted-foreground transition-transform duration-200 ease-app", open && "rotate-180")} aria-hidden="true" />
@@ -241,7 +241,7 @@ function HistoryMemberRow({
         </div>
         <div className="flex items-center gap-2 text-right">
           <div>
-            <p className={`text-sm font-semibold ${achieved ? "text-primary" : ""}`}>{member.solvedCount} / {goalCount}</p>
+            <p className={`text-sm font-semibold ${achieved ? "text-success" : ""}`}>{member.solvedCount} / {goalCount}</p>
             <p className="text-[11px] text-muted-foreground">{achieved ? "목표 달성" : `${percent}%`}</p>
           </div>
           <ChevronDown className={cn("size-4 text-muted-foreground transition-transform duration-200 ease-app", open && "rotate-180")} aria-hidden="true" />

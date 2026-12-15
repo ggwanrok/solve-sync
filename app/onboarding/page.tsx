@@ -101,7 +101,7 @@ export default function OnboardingPage() {
               </Button>
             </div>
             {/* 도움말 자리 한 칸에 확인 결과를 바꿔 끼워 아래 버튼이 밀리지 않게 한다. */}
-            <p role="status" className={`flex min-h-4 items-center gap-1 text-xs ${!availabilityMessage ? "text-muted-foreground" : isAvailable ? "text-primary" : "text-destructive"}`}>
+            <p role="status" className={`flex min-h-4 items-center gap-1 text-xs ${!availabilityMessage ? "text-muted-foreground" : isAvailable ? "text-success" : "text-destructive"}`}>
               {availabilityMessage && isAvailable && <Check className="size-3.5" />}
               {availabilityMessage || "영문 소문자, 숫자, 밑줄 3~20자"}
             </p>

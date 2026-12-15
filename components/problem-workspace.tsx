@@ -217,7 +217,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                             onClick={() => selectProblem(problem.id)}
                             className="group flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
-                            <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", problem.memo ? "bg-card text-primary" : "bg-muted text-muted-foreground")}>{problem.memo ? <Check className="size-3.5" /> : <NotebookPen className="size-3.5" />}</span>
+                            <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", problem.memo ? "bg-card text-success" : "bg-muted text-muted-foreground")}>{problem.memo ? <Check className="size-3.5" /> : <NotebookPen className="size-3.5" />}</span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-medium">{problem.title}</span>
                               <span className="mt-0.5 block truncate text-[11px] text-muted-foreground"><MetaList items={[PLATFORM_LABELS[problem.platform], problem.language || "언어 미확인", formatDate(problem.acceptedAt), dirtyIds.has(problem.id) && "저장 전"]} /></span>

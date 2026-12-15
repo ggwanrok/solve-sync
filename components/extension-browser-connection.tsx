@@ -113,7 +113,7 @@ export function ExtensionBrowserBadge({ status, showScope = true, className }: {
 
   return (
     <Badge variant="outline" className={cn("gap-1.5", className)} title={copy.description}>
-      <Icon className={cn("size-3.5 shrink-0", status === "checking" && "animate-spin", status === "connected" ? "text-primary" : "text-muted-foreground")} />
+      <Icon className={cn("size-3.5 shrink-0", status === "checking" && "animate-spin", status === "connected" ? "text-success" : "text-muted-foreground")} />
       {showScope ? `현재 브라우저: ${copy.label}` : copy.label}
     </Badge>
   )
@@ -125,9 +125,9 @@ export function ExtensionBrowserIndicator({ className }: { className?: string })
   const connected = status === "connected"
   return (
     <span role="status" className={cn("flex flex-wrap items-center gap-1.5 px-1 text-xs text-muted-foreground", className)} title={copy.description}>
-      <span aria-hidden="true" className={cn("grass-dot", connected && "bg-primary")} />
+      <span aria-hidden="true" className={cn("grass-dot", connected && "bg-success")} />
       <span>현재 브라우저</span>
-      <span className={cn("font-medium", connected && "text-primary")}>{copy.label}</span>
+      <span className={cn("font-medium", connected && "text-success")}>{copy.label}</span>
     </span>
   )
 }
@@ -141,7 +141,7 @@ export function ExtensionConnectionMenu() {
       ? "현재 브라우저 연결됨"
       : "현재 브라우저 연결 안 됨"
   const shortLabel = status === "checking" ? "연결 중" : status === "connected" ? "연결됨" : "연결 안 됨"
-  const dotClass = status === "checking" ? "bg-warning" : status === "connected" ? "bg-primary" : "bg-destructive/80"
+  const dotClass = status === "checking" ? "bg-warning" : status === "connected" ? "bg-success" : "bg-destructive/80"
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
