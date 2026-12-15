@@ -40,6 +40,7 @@ import {
   type SolvedProblemNote,
 } from "@/lib/problem-memo"
 import { cn } from "@/lib/utils"
+import { formatDate } from "@/lib/date-format"
 
 const fieldDescriptions: Array<{
   key: Exclude<keyof ProblemMemoFields, "algorithmTags">
@@ -61,14 +62,6 @@ function initialDraft(problem: SolvedProblemNote): ProblemMemoFields {
   return fields
 }
 
-function dateLabel(value: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(new Date(value))
-}
 
 export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initialProblems: SolvedProblemNote[]; initialProblemKey?: string }) {
   const linkedProblemId = initialProblemKey ? initialProblems.find((problem) => problemKey(problem) === initialProblemKey)?.id : undefined
@@ -241,7 +234,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                             <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", problem.memo ? "bg-card text-primary" : "bg-muted text-muted-foreground")}>{problem.memo ? <Check className="size-3.5" /> : <NotebookPen className="size-3.5" />}</span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-medium">{problem.title}</span>
-                              <span className="mt-0.5 block truncate text-[11px] text-muted-foreground"><MetaList items={[PLATFORM_LABELS[problem.platform], problem.language || "언어 미확인", dateLabel(problem.acceptedAt), dirtyIds.has(problem.id) && "저장 전"]} /></span>
+                              <span className="mt-0.5 block truncate text-[11px] text-muted-foreground"><MetaList items={[PLATFORM_LABELS[problem.platform], problem.language || "언어 미확인", formatDate(problem.acceptedAt), dirtyIds.has(problem.id) && "저장 전"]} /></span>
                             </span>
                           </button>
                           <ProblemReviewButton compact title={problem.title} needsReview={problem.needsReview} pending={reviews.pendingKeys.has(problemKey(problem))} onClick={() => reviews.toggle(problem, problem.needsReview)} />
@@ -272,7 +265,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                           {selected.language && <Badge variant="outline">{selected.language}</Badge>}
                         </div>
                         <h2 ref={editorHeadingRef} tabIndex={-1} className="mt-3 text-xl font-semibold tracking-tight outline-none sm:text-2xl">{selected.title}</h2>
-                        <p className="mt-1 text-xs text-muted-foreground"><MetaList items={[`${dateLabel(selected.acceptedAt)} 해결`, `문제 #${selected.problemId}`]} /></p>
+                        <p className="mt-1 text-xs text-muted-foreground"><MetaList items={[`${formatDate(selected.acceptedAt)} 해결`, `문제 #${selected.problemId}`]} /></p>
                       </div>
                       <div className="flex shrink-0 flex-wrap gap-2">
                         <ProblemReviewButton title={selected.title} needsReview={selected.needsReview} pending={reviews.pendingKeys.has(problemKey(selected))} onClick={() => reviews.toggle(selected, selected.needsReview)} />
@@ -287,7 +280,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                         <div>
                           <CardTitle>풀이 기록</CardTitle>
                         </div>
-                        {selected.memo && <Badge variant="outline">최근 수정 {dateLabel(selected.memo.updatedAt)}</Badge>}
+                        {selected.memo && <Badge variant="outline">최근 수정 {formatDate(selected.memo.updatedAt)}</Badge>}
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-6">

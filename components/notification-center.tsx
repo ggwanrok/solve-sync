@@ -16,6 +16,7 @@ import { authenticatedFetch } from "@/lib/authenticated-fetch"
 import { confirmLeave } from "@/lib/leave-guard"
 import type { StudyNotification, StudyNotificationInbox, StudyNotificationType } from "@/lib/study-notification"
 import { cn } from "@/lib/utils"
+import { formatMonthDay } from "@/lib/date-format"
 
 const notificationIcon: Record<StudyNotificationType, typeof Bell> = {
   goal_reminder: BellRing,
@@ -35,7 +36,7 @@ function relativeDate(value: string) {
   if (hours < 24) return `${hours}시간 전`
   const days = Math.floor(hours / 24)
   if (days < 7) return `${days}일 전`
-  return new Date(value).toLocaleDateString("ko-KR", { month: "short", day: "numeric" })
+  return formatMonthDay(value)
 }
 
 async function markRead(id?: string) {

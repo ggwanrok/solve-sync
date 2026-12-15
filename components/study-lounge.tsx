@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { splitStudyMentionText, studyMentionQuery, type StudyMentionCandidate } from "@/lib/study-mentions"
-import { formatStudyRoomTime } from "@/lib/study-room-time"
+import { formatMonthDayTime } from "@/lib/date-format"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/utils/supabase/client"
 
@@ -522,7 +522,7 @@ export function StudyLounge({
                   <div className={cn("min-w-0 max-w-[calc(100%-2.5rem)]", isCurrentUser && "text-right")}>
                     <div className={cn("flex items-baseline gap-2", isCurrentUser && "flex-row-reverse")}>
                       <p className="truncate text-xs font-medium">{isCurrentUser ? "나" : name}</p>
-                      <time className="shrink-0 text-[10px] text-muted-foreground" dateTime={comment.created_at}>{formatStudyRoomTime(comment.created_at)}</time>
+                      <time className="shrink-0 text-[10px] text-muted-foreground" dateTime={comment.created_at}>{formatMonthDayTime(comment.created_at)}</time>
                     </div>
                     <p
                       id={`study-comment-${comment.id}`}

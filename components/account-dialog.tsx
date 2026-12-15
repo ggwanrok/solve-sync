@@ -19,6 +19,7 @@ import { registeredExtensionDevicesLabel, type ExtensionDevice } from "@/lib/ext
 import { isSupportedProfileImage, NICKNAME_MAX_LENGTH, PROFILE_BIO_MAX_LENGTH, PROFILE_IMAGE_INPUT_MAX_BYTES } from "@/lib/profile"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/utils/supabase/client"
+import { formatDateTime } from "@/lib/date-format"
 
 export type AccountUser = {
   id: string
@@ -30,9 +31,6 @@ export type AccountUser = {
   extensionDevices: ExtensionDevice[] | null
 }
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })
-}
 
 export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser; open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter()
@@ -319,7 +317,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{device.deviceName}</p>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      {device.lastSeenAt ? `마지막 동기화 ${formatDate(device.lastSeenAt)}` : `연결 ${formatDate(device.connectedAt)}`}
+                      {device.lastSeenAt ? `마지막 동기화 ${formatDateTime(device.lastSeenAt)}` : `연결 ${formatDateTime(device.connectedAt)}`}
                     </p>
                   </div>
                   <ConfirmPopover

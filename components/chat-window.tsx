@@ -23,12 +23,10 @@ import {
 import { useActionTransition } from "@/lib/use-pending-action"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/utils/supabase/client"
+import { formatTime } from "@/lib/date-format"
 
 type PendingMessage = { id: string; body: string; failed: boolean }
 
-function messageTime(value: string) {
-  return new Date(value).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })
-}
 
 export function ChatWindow({
   room,
@@ -258,7 +256,7 @@ export function ChatWindow({
                   </p>
                   <span className={cn("flex shrink-0 flex-col text-[10px] leading-tight text-muted-foreground", mine ? "items-end" : "items-start")}>
                     {unreadReaders > 0 && <span className="font-semibold text-primary">{unreadReaders}</span>}
-                    {messageTime(message.created_at)}
+                    {formatTime(message.created_at)}
                   </span>
                 </div>
               </div>

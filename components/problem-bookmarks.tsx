@@ -9,9 +9,9 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { APP_TIME_ZONE } from "@/lib/calendar"
 import { filterBookmarkedProblems, type SolvedProblemNote } from "@/lib/problem-memo"
 import { PLATFORM_LABELS, problemKey, type ProblemRef } from "@/lib/problem-platform"
+import { formatDate } from "@/lib/date-format"
 
 export function ProblemBookmarks({ problems, pendingKeys, onToggle, onOpenMemo }: {
   problems: SolvedProblemNote[]
@@ -45,7 +45,7 @@ export function ProblemBookmarks({ problems, pendingKeys, onToggle, onOpenMemo }
                     <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} />
                     <Badge variant="outline">{PLATFORM_LABELS[problem.platform]}</Badge>
                     <Badge variant="outline">{problem.problemType === "sql" ? "SQL" : "알고리즘"}</Badge>
-                    <span className="text-xs text-muted-foreground"><MetaList items={[problem.language, new Date(problem.acceptedAt).toLocaleDateString("ko-KR", { timeZone: APP_TIME_ZONE })]} /></span>
+                    <span className="text-xs text-muted-foreground"><MetaList items={[problem.language, formatDate(problem.acceptedAt)]} /></span>
                   </span>
                   <span className="sr-only">새 탭에서 문제 열기</span>
                 </a>

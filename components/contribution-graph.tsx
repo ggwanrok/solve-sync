@@ -3,9 +3,9 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import type { ProblemPlatform } from "@/lib/problem-platform"
-import { APP_TIME_ZONE } from "@/lib/calendar"
 import { contributionIntensity } from "@/lib/difficulty"
 import { cn } from "@/lib/utils"
+import { formatDate } from "@/lib/date-format"
 
 const levelClass = ["bg-grass-0", "bg-grass-1", "bg-grass-2", "bg-grass-3", "bg-grass-4", "bg-grass-5", "bg-grass-6"]
 const weekdayLabels = ["월", "화", "수", "목", "금", "토", "일"]
@@ -49,12 +49,7 @@ function monthLabel(week: Array<ContributionDay | null>, weekIndex: number) {
 }
 
 function displayDate(date: string) {
-  return new Date(`${date}T00:00:00+09:00`).toLocaleDateString("ko-KR", {
-    timeZone: APP_TIME_ZONE,
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  })
+  return formatDate(`${date}T00:00:00+09:00`)
 }
 
 export function ContributionGraph({ data, compact = false }: { data: ContributionDay[]; compact?: boolean }) {

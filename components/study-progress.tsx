@@ -18,6 +18,7 @@ import { problemTypeFromLanguage, type ProblemType } from "@/lib/problem-type"
 import type { StudyHistoryPageData, StudyPeriodProblemRow } from "@/lib/study-room-data"
 import { PLATFORM_LABELS, type ProblemPlatform } from "@/lib/problem-platform"
 import { createClient } from "@/utils/supabase/client"
+import { formatMonthDay, formatMonthDayTime } from "@/lib/date-format"
 
 export type StudyProgressProfile = {
   handle: string
@@ -63,19 +64,6 @@ type HistoryPeriod = {
 
 type HistoryOrder = "newest" | "oldest"
 
-const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
-  timeZone: "Asia/Seoul",
-  month: "numeric",
-  day: "numeric",
-})
-
-const solvedAtFormatter = new Intl.DateTimeFormat("ko-KR", {
-  timeZone: "Asia/Seoul",
-  month: "numeric",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-})
 
 function displayName(profile: StudyProgressProfile | null) {
   return profile?.nickname || profile?.handle || "멤버"
@@ -83,10 +71,10 @@ function displayName(profile: StudyProgressProfile | null) {
 
 function periodDateLabel(period: HistoryPeriod, goalPeriod: "daily" | "weekly") {
   const start = new Date(period.periodStart)
-  if (goalPeriod === "daily") return dateFormatter.format(start)
+  if (goalPeriod === "daily") return formatMonthDay(start)
 
   const inclusiveEnd = new Date(new Date(period.periodEnd).getTime() - 1)
-  return `${dateFormatter.format(start)} – ${dateFormatter.format(inclusiveEnd)}`
+  return `${formatMonthDay(start)} – ${formatMonthDay(inclusiveEnd)}`
 }
 
 // problems가 null이면 불러오기에 실패한 것이다. 빈 배열("카운트된 문제가 없습니다")과 구분한다.
@@ -124,7 +112,7 @@ function ProblemList({ id, problems, open, loading }: { id: string; problems: St
                         <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} />
                       </div>
                       <p className="text-[11px] text-muted-foreground">
-                        <MetaList items={[PLATFORM_LABELS[problem.platform], problem.problemType === "sql" ? "SQL" : "알고리즘", solvedAtFormatter.format(new Date(problem.acceptedAt)), problem.language]} />
+                        <MetaList items={[PLATFORM_LABELS[problem.platform], problem.problemType === "sql" ? "SQL" : "알고리즘", formatMonthDayTime(problem.acceptedAt), problem.language]} />
                       </p>
                     </div>
                     <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />

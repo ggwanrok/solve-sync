@@ -9,13 +9,13 @@ import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import { ProblemReviewButton } from "@/components/problem-review-button"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { APP_TIME_ZONE } from "@/lib/calendar"
 import type { DashboardResult, DashboardSolvesPage } from "@/lib/dashboard"
 import { useDashboardPage } from "@/lib/use-dashboard-page"
 import { PLATFORM_LABELS, problemKey } from "@/lib/problem-platform"
 import { useProblemReview } from "@/lib/use-problem-review"
 import { usePageTurn } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import { formatDate } from "@/lib/date-format"
 
 export function DashboardSolvesCard({ initialResult }: { initialResult: DashboardResult<DashboardSolvesPage> }) {
   const { data, setData, error, pending, loadPage } = useDashboardPage(initialResult, loadDashboardSolves)
@@ -57,7 +57,7 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
                     <ProblemDifficultyBadge difficulty={solve.difficulty} platform={solve.platform} tier={solve.tier} />
                     <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   </div>
-                  <p className="text-xs text-muted-foreground"><MetaList items={[PLATFORM_LABELS[solve.platform], solve.problem_type === "sql" ? "SQL" : "알고리즘", solve.language, new Date(solve.accepted_at).toLocaleDateString("ko-KR", { timeZone: APP_TIME_ZONE })]} /></p>
+                  <p className="text-xs text-muted-foreground"><MetaList items={[PLATFORM_LABELS[solve.platform], solve.problem_type === "sql" ? "SQL" : "알고리즘", solve.language, formatDate(solve.accepted_at)]} /></p>
                   <span className="sr-only">새 탭에서 문제 열기</span>
                 </a>
                 <Link
