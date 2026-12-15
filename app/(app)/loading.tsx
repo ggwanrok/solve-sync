@@ -1,33 +1,23 @@
-function LoadingBlock({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded-xl bg-muted ${className}`} />
-}
+import { PageSkeleton, SkeletonBlock, SkeletonCard } from "@/components/page-skeleton"
 
-export default function AppPageLoading() {
+// 대시보드 배치: 나의 기록 카드, 그 아래 랭킹과 풀이 기록 두 칸.
+export default function DashboardLoading() {
   return (
-    <div
-      className="page-container loading-delayed"
-      role="status"
-      aria-label="페이지 불러오는 중"
-    >
-      <div className="space-y-2">
-        <LoadingBlock className="h-8 w-32" />
-        <LoadingBlock className="h-4 w-full max-w-sm" />
-      </div>
-
-      <LoadingBlock className="h-11 w-full" />
-
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div key={index} className="space-y-4 rounded-2xl bg-card p-5 shadow-sm ring-1 ring-foreground/[0.055]">
-            <LoadingBlock className="h-5 w-2/3" />
-            <div className="space-y-2">
-              <LoadingBlock className="h-4 w-full" />
-              <LoadingBlock className="h-4 w-4/5" />
-            </div>
-            <LoadingBlock className="h-10 w-full" />
-          </div>
+    <PageSkeleton>
+      <SkeletonCard>
+        <SkeletonBlock className="h-5 w-20" />
+        <div className="grid grid-cols-2 gap-6 lg:w-1/2">
+          {Array.from({ length: 4 }, (_, index) => <SkeletonBlock key={index} className="h-14" />)}
+        </div>
+      </SkeletonCard>
+      <div className="grid gap-6 lg:grid-cols-2">
+        {Array.from({ length: 2 }, (_, card) => (
+          <SkeletonCard key={card}>
+            <SkeletonBlock className="h-5 w-20" />
+            {Array.from({ length: 10 }, (_, row) => <SkeletonBlock key={row} className="h-12" />)}
+          </SkeletonCard>
         ))}
       </div>
-    </div>
+    </PageSkeleton>
   )
 }
