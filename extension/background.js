@@ -551,10 +551,13 @@ async function getSyncStatus() {
 }
 
 // 서버가 받지 않은 풀이(형식 오류 등)는 다시 보내도 같다. 사용자가 확인한 뒤 목록에서 지운다.
+// 다른 큐 작업과 같은 잠금 안에서 지운다(그 순간 기록된 풀이를 덮어쓰지 않게). 상태는 잠금 밖에서 읽는다(readQueue가 잠금을 다시 잡는다).
 async function clearRejected() {
-  const data = await chrome.storage.local.get({ [QUEUE_KEY]: [] });
-  const queue = normalizeQueue(data[QUEUE_KEY]).filter((item) => item.status !== 'rejected');
-  await chrome.storage.local.set({ [QUEUE_KEY]: queue });
+  await withQueueLock(async () => {
+    const data = await chrome.storage.local.get({ [QUEUE_KEY]: [] });
+    const queue = normalizeQueue(data[QUEUE_KEY]).filter((item) => item.status !== 'rejected');
+    await chrome.storage.local.set({ [QUEUE_KEY]: queue });
+  });
   return getSyncStatus();
 }
 

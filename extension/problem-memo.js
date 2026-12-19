@@ -45,6 +45,7 @@ function render(payload) {
     control.addEventListener('input', updateCounter);
     updateCounter();
   }
+  initialDraft = currentDraft();
   form.elements.namedItem('algorithmTags').focus();
 }
 
@@ -62,7 +63,10 @@ async function load() {
 
 // 쓴 내용이 있으면 닫기 전에 한 번 묻는다. 웹의 문제 메모와 같이 말없이 사라지지 않게 한다.
 let saved = false;
-const hasDraft = () => fields.some((field) => form.elements.namedItem(field.key)?.value.trim());
+// 저장해 둔 메모를 미리 채워 열 수 있으므로, 연 뒤에 고친 게 있을 때만 "작성 중"으로 본다.
+let initialDraft = '';
+const currentDraft = () => fields.map((field) => form.elements.namedItem(field.key)?.value ?? '').join('\u0000');
+const hasDraft = () => currentDraft() !== initialDraft;
 cancelButton.addEventListener('click', () => {
   if (hasDraft() && !confirm('작성한 내용이 사라져요. 닫을까요?')) return;
   saved = true;
@@ -79,7 +83,7 @@ form.addEventListener('submit', async (event) => {
 
   saveButton.disabled = true;
   cancelButton.disabled = true;
-  saveButton.textContent = '저장 중...';
+  saveButton.textContent = '저장 중';
   status.classList.remove('error');
   status.textContent = '문제 메모를 저장하고 있어요.';
 
