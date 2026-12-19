@@ -216,7 +216,12 @@ function connectAccount() {
         return result;
       })
       .catch(async (error) => {
-        await updateSyncState({ lastError: { message: `계정 연결 실패: ${error.message}`, at: new Date().toISOString() } });
+        // 연결 창을 닫거나 거부한 것은 사용자가 고른 일이라 오류 배지와 최근 오류를 남기지 않는다.
+        const message = error instanceof Error ? error.message : String(error);
+        if (message === '기기 연결을 취소했어요.' || /did not approve|cancel|closed/i.test(message)) {
+          throw new Error('연결을 취소했어요.');
+        }
+        await updateSyncState({ lastError: { message: `계정 연결 실패: ${message}`, at: new Date().toISOString() } });
         await chrome.action.setBadgeBackgroundColor({ color: '#d92d20' });
         await chrome.action.setBadgeText({ text: '!' });
         throw error;
@@ -407,6 +412,11 @@ async function markFailure(item, error) {
     lastError: { message, statusCode, at: new Date().toISOString() },
     authRequired,
   });
+  // 연결이 없거나 끊겨서 보관만 하는 중이면 아이콘에 "!"를 띄워 팝업을 열어 보게 한다. 팝업을 열면 지운다.
+  if (authRequired) {
+    await chrome.action.setBadgeBackgroundColor({ color: '#d92d20' });
+    await chrome.action.setBadgeText({ text: '!' });
+  }
 
   return { authRequired, rejected };
 }
@@ -528,11 +538,24 @@ async function getSyncStatus() {
     connection: data[CONNECTION_KEY] || null,
     pendingCount: queue.filter((item) => item.status !== 'rejected').length,
     rejectedCount: queue.filter((item) => item.status === 'rejected').length,
+    rejected: queue.filter((item) => item.status === 'rejected').map((item) => ({
+      id: item.id,
+      title: item.event?.title || `문제 ${item.event?.problemId || ''}`.trim(),
+      message: item.lastError?.message || '',
+    })),
     authRequired: queue.some((item) => item.status === 'auth-required') || Boolean(state.authRequired),
     lastSuccessAt: state.lastSuccessAt || null,
     lastAttemptAt: state.lastAttemptAt || null,
     lastError: state.lastError || null,
   };
+}
+
+// 서버가 받지 않은 풀이(형식 오류 등)는 다시 보내도 같다. 사용자가 확인한 뒤 목록에서 지운다.
+async function clearRejected() {
+  const data = await chrome.storage.local.get({ [QUEUE_KEY]: [] });
+  const queue = normalizeQueue(data[QUEUE_KEY]).filter((item) => item.status !== 'rejected');
+  await chrome.storage.local.set({ [QUEUE_KEY]: queue });
+  return getSyncStatus();
 }
 
 async function ensureRetryAlarm() {
@@ -555,6 +578,21 @@ chrome.runtime.onMessage.addListener((message, _sender, respond) => {
 
   if (message.type === 'GET_SYNC_STATUS') {
     getSyncStatus().then(respond).catch((error) => respond({ error: error.message }));
+    return true;
+  }
+
+  // 팝업을 열 때 서버에 연결이 아직 유효한지 물어본 뒤 상태를 돌려준다(다른 PC에서 해제된 연결이 "연결됨"으로 남지 않게).
+  if (message.type === 'REFRESH_SYNC_STATUS') {
+    getExternalConnectionStatus()
+      .catch(() => null)
+      .then(() => getSyncStatus())
+      .then(respond)
+      .catch((error) => respond({ error: error.message }));
+    return true;
+  }
+
+  if (message.type === 'CLEAR_REJECTED') {
+    clearRejected().then(respond).catch((error) => respond({ error: error.message }));
     return true;
   }
 

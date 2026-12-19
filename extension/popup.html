@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>솔브싱크</title>
+    <title>SolveSync</title>
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
@@ -12,7 +12,7 @@
         <span class="logo" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h4l2 5 4-10 2 5h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
-        <strong>솔브싱크</strong>
+        <strong>SolveSync</strong>
       </header>
 
       <section aria-live="polite">
@@ -20,13 +20,17 @@
         <p id="detail" class="detail"></p>
         <p id="queueStatus" class="detail" hidden></p>
         <p id="lastError" class="error" hidden></p>
+        <div id="rejected" class="rejected" hidden>
+          <ul id="rejectedList"></ul>
+          <button id="clearRejected" class="link" type="button">확인했어요, 목록에서 지우기</button>
+        </div>
       </section>
 
       <button id="connectAccount" type="button" hidden>계정 연결</button>
       <button id="syncNow" type="button" hidden>지금 동기화</button>
 
       <footer>
-        <button id="openHomepage" class="link" type="button">솔브싱크 열기</button>
+        <button id="openHomepage" class="link" type="button">SolveSync 열기</button>
         <button id="disconnectAccount" class="link danger" type="button" hidden>이 기기 연결 해제</button>
       </footer>
     </main>

@@ -48,3 +48,7 @@ footer { display: flex; justify-content: space-between; }
 .link { padding: 0; border: 0; background: none; color: var(--muted-foreground); font-size: 12px; }
 .link:hover { color: var(--foreground); }
 .link.danger:hover { color: var(--destructive); }
+
+.rejected { margin-top: 8px; }
+.rejected ul { margin: 0 0 6px; padding-left: 16px; font-size: 12px; color: var(--muted-foreground, #6b7280); }
+.rejected li + li { margin-top: 2px; }

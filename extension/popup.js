@@ -9,6 +9,9 @@ const lastError = $('#lastError');
 const connectAccount = $('#connectAccount');
 const syncNow = $('#syncNow');
 const disconnectAccount = $('#disconnectAccount');
+const rejected = $('#rejected');
+const rejectedList = $('#rejectedList');
+const clearRejected = $('#clearRejected');
 
 function formatDate(value) {
   return new Intl.DateTimeFormat('ko-KR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
@@ -31,6 +34,15 @@ function render(status) {
   queueStatus.hidden = !queue.length;
   queueStatus.textContent = queue.join(' · ');
   showError(status.lastError ? `최근 오류: ${status.lastError.message}` : '');
+
+  // "확인 필요"인 풀이를 제목과 이유로 보여 주고, 확인했으면 지울 수 있게 한다.
+  const rejectedItems = status.rejected || [];
+  rejected.hidden = !rejectedItems.length;
+  rejectedList.replaceChildren(...rejectedItems.map((item) => {
+    const row = document.createElement('li');
+    row.textContent = item.message ? `${item.title} · ${item.message}` : item.title;
+    return row;
+  }));
 
   connectAccount.hidden = status.connected && !status.authRequired;
   connectAccount.textContent = needsReconnect ? '계정 다시 연결' : '계정 연결';
@@ -64,13 +76,20 @@ disconnectAccount.addEventListener('click', () => {
   void run(disconnectAccount, '해제 중', { type: 'DISCONNECT_ACCOUNT' });
 });
 
+clearRejected.addEventListener('click', () => run(clearRejected, '지우는 중', { type: 'CLEAR_REJECTED' }));
+
 $('#openHomepage').addEventListener('click', () => chrome.tabs.create({ url: API_BASE }));
 
 void chrome.action.setBadgeText({ text: '' });
+// 저장된 상태를 먼저 그리고, 서버에 연결이 아직 유효한지 확인한 결과로 다시 그린다.
 chrome.runtime.sendMessage({ type: 'GET_SYNC_STATUS' })
   .then((status) => {
     if (status.error) throw new Error(status.error);
     render(status);
+    return chrome.runtime.sendMessage({ type: 'REFRESH_SYNC_STATUS' });
+  })
+  .then((status) => {
+    if (status && !status.error) render(status);
   })
   .catch((error) => {
     connectionStatus.textContent = '상태를 확인하지 못했어요';

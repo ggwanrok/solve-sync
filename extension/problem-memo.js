@@ -60,7 +60,19 @@ async function load() {
   }
 }
 
-cancelButton.addEventListener('click', () => window.close());
+// 쓴 내용이 있으면 닫기 전에 한 번 묻는다. 웹의 문제 메모와 같이 말없이 사라지지 않게 한다.
+let saved = false;
+const hasDraft = () => fields.some((field) => form.elements.namedItem(field.key)?.value.trim());
+cancelButton.addEventListener('click', () => {
+  if (hasDraft() && !confirm('작성한 내용이 사라져요. 닫을까요?')) return;
+  saved = true;
+  window.close();
+});
+window.addEventListener('beforeunload', (event) => {
+  if (saved || !hasDraft()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!problem || saveButton.disabled) return;
@@ -84,6 +96,7 @@ form.addEventListener('submit', async (event) => {
     }
     status.textContent = '문제 메모를 저장했어요.';
     saveButton.textContent = '저장 완료';
+    saved = true;
     window.setTimeout(() => window.close(), 550);
   } catch (error) {
     status.classList.add('error');
