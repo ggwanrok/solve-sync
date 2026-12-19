@@ -150,7 +150,7 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
             </ol>
           </>
         ) : (
-          <div className="relative grid gap-3 sm:grid-cols-2">
+          <div className="relative grid grid-cols-1 gap-3 sm:grid-cols-2">
             <AnimatePresence mode="popLayout" initial={false}>
               {friends.map(({ profile, contributions }) => (
                 <motion.div {...listItemMotion} key={profile.id}>

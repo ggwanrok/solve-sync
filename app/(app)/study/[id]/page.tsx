@@ -181,7 +181,7 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
         )}
         <HeroStat label="난이도"><span className="text-xl font-semibold tracking-normal">{studyDifficultyLabel(room.minDifficulty)}</span></HeroStat>
       </HeroPanel>
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2"><StudyProgress studyId={id} goalPeriod={room.goalPeriod} goalCount={room.goalCount} currentMembers={currentProgressMembers} currentPeriod={detail.currentPeriod} canViewProgress={isMember} /></div>
         <div className="flex flex-col gap-6">
           <StudyRoomMembers studyId={id} members={membersWithFriendStatus} currentUserId={user!.id} isCurrentUserMember={isMember} currentUserNotificationsEnabled={currentUserNotificationsEnabled} />

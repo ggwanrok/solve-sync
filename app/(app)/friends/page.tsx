@@ -162,7 +162,7 @@ export default async function FriendsPage() {
         sentIds: sentRequests.map((request) => request.profile.id),
         receivedIds: receivedRequests.map((request) => request.profile.id),
       }} />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <FriendList
           key={user.id}
           friends={friends.map((profile) => ({ profile, contributions: contributionsByFriend.get(profile.id) || [] }))}

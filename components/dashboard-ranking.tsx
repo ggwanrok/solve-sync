@@ -212,7 +212,7 @@ export function DashboardRankings({ initialResult, viewerId, viewerName, contrib
           onTypeChange={(nextType) => { if (!pending && nextType !== rankingType) loadPage(1, nextType) }}
         />
       )}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <LeaderboardCard data={data} error={error} pending={pending} rankingType={rankingType} viewerId={viewerId} friendIds={friendIds} loadPage={loadPage} />
         {children}
       </div>

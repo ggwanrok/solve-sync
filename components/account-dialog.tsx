@@ -188,7 +188,10 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
     }
   }
 
-  const visibleDevices = devices?.filter((device) => revokedDevices[device.installationId] !== device.connectedAt) ?? null
+  // 최근에 쓴 기기가 위로(목록 옆 글자가 마지막 동기화 시각이라, 연결한 순서로 두면 뒤섞여 보인다)
+  const visibleDevices = devices
+    ?.filter((device) => revokedDevices[device.installationId] !== device.connectedAt)
+    .sort((a, b) => Date.parse(b.lastSeenAt ?? b.connectedAt) - Date.parse(a.lastSeenAt ?? a.connectedAt)) ?? null
 
   return (
     <Dialog open={open} onOpenChange={(next) => {
