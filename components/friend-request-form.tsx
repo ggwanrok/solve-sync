@@ -20,7 +20,10 @@ type SearchProfile = {
 
 type SearchStatus = "idle" | "loading" | "done"
 
-export function FriendRequestForm() {
+// relations: 이미 친구인 사람, 내가 요청을 보낸 사람, 나에게 요청한 사람의 id(친구 화면이 이미 받아 둔 값).
+export type FriendRelations = { friendIds: string[]; sentIds: string[]; receivedIds: string[] }
+
+export function FriendRequestForm({ relations }: { relations: FriendRelations }) {
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<SearchProfile[]>([])
   const [searchStatus, setSearchStatus] = useState<SearchStatus>("idle")
@@ -39,7 +42,8 @@ export function FriendRequestForm() {
   }, [panelOpen])
   const request = usePendingAction()
   const normalizedHandle = query.trim().replace(/^@+/, "")
-  const exactMatch = searchStatus === "done" && results.some((profile) => profile.handle === normalizedHandle)
+  // 이 화면에서 방금 요청을 보냈거나 친구가 된 사람(새로고침 전까지 줄에 바로 보여 준다)
+  const [doneByHandle, setDoneByHandle] = useState<Record<string, "sent" | "friend">>({})
   const [strippedInput, setStrippedInput] = useState(false)
 
   useEffect(() => {
@@ -79,9 +83,7 @@ export function FriendRequestForm() {
       const result = await sendFriendRequest(formData)
 
       if (result.status === "sent" || result.status === "accepted") {
-        setQuery("")
-        setResults([])
-        setSearchStatus("idle")
+        setDoneByHandle((current) => ({ ...current, [handle]: result.status === "accepted" ? "friend" : "sent" }))
         toast.success(result.message)
       } else if (["already_sent", "incoming_pending", "already_friends"].includes(result.status)) {
         toast.info(result.message)
@@ -96,7 +98,7 @@ export function FriendRequestForm() {
     }
   }
 
-  // 입력란의 Enter는 검색만 한다(검색은 입력하는 대로 돈다). 요청은 버튼을 눌렀을 때만 보낸다.
+  // 입력란의 Enter는 검색만 한다(검색은 입력하는 대로 돈다). 요청은 결과 줄의 버튼으로 보낸다.
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
   }
@@ -133,10 +135,6 @@ export function FriendRequestForm() {
             required
           />
         </div>
-        <Button type="button" className="gap-2" disabled={!exactMatch || pendingHandle !== null} aria-busy={pendingHandle !== null && pendingHandle === normalizedHandle} onClick={() => void requestFriend(normalizedHandle)}>
-          <UserPlus className="size-4" />
-          친구 요청
-        </Button>
       </form>
       {strippedInput && <p className="mt-1.5 text-xs text-muted-foreground">아이디는 영문 소문자, 숫자, 밑줄(_)만 쓸 수 있어요.</p>}
 
@@ -144,13 +142,15 @@ export function FriendRequestForm() {
         <div className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-2xl bg-card shadow-overlay ring-1 ring-foreground/[0.075]" aria-live="polite">
           {searchStatus === "loading" ? (
             <div className="flex items-center justify-center gap-2 px-4 py-5 text-sm text-muted-foreground">
-              <LoaderCircle className="size-4 animate-spin" />아이디 검색 중...
+              <LoaderCircle className="size-4 animate-spin" />아이디 검색 중
             </div>
           ) : results.length ? (
             <ul className="divide-y">
               {results.map((profile) => {
                 const name = profile.nickname || profile.handle
                 const pending = pendingHandle === profile.handle
+                const status = doneByHandle[profile.handle]
+                  ?? (relations.friendIds.includes(profile.id) ? "friend" : relations.sentIds.includes(profile.id) ? "sent" : relations.receivedIds.includes(profile.id) ? "received" : "none")
                 return (
                   <li key={profile.id} className="flex items-center gap-3 px-3 py-2.5">
                     <UserAvatar name={name} imageUrl={profile.avatar_url} className="size-9" />
@@ -158,10 +158,17 @@ export function FriendRequestForm() {
                       <p className="truncate text-sm font-medium">{name}</p>
                       <p className="truncate text-xs text-muted-foreground">@{profile.handle}</p>
                     </div>
-                    <Button type="button" size="xs" variant="outline" onClick={() => void requestFriend(profile.handle)} disabled={pendingHandle !== null} aria-busy={pending}>
-                      <UserPlus />
-                      친구 요청
-                    </Button>
+                    {status === "friend" ? (
+                      <span className="shrink-0 text-xs font-medium text-primary">친구</span>
+                    ) : status === "sent" ? (
+                      <span className="shrink-0 text-xs text-muted-foreground">요청 보냄</span>
+                    ) : (
+                      // 나에게 요청한 사람은 같은 버튼으로 바로 친구가 된다(서로 요청하면 자동 수락).
+                      <Button type="button" size="xs" variant="outline" onClick={() => void requestFriend(profile.handle)} disabled={pendingHandle !== null} aria-busy={pending}>
+                        <UserPlus />
+                        {status === "received" ? "수락" : "친구 요청"}
+                      </Button>
+                    )}
                   </li>
                 )
               })}

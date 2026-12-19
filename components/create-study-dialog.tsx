@@ -100,7 +100,6 @@ export function CreateStudyDialog() {
             <Input id="create-study-description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={100} placeholder="스터디를 한 줄로 소개해 주세요." />
           </div>
 
-          {/* Rule selector */}
           <div className="flex flex-col gap-2">
             <Label>스터디 규칙</Label>
             <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-muted/55 p-3">

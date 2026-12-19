@@ -346,6 +346,7 @@ as $$
         'id', room.id,
         'name', room.name,
         'is_group', room.is_group,
+        'can_send', public.can_send_chat_message(room.id),
         'last_message_at', room.last_message_at,
         'members', (
           select jsonb_agg(jsonb_build_object(

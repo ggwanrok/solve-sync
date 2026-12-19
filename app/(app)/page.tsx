@@ -28,9 +28,7 @@ export default async function DashboardPage() {
     <div className="page-container">
       {!profile?.guide_completed_at && <GettingStartedGuide deviceConnected={(extensions?.length ?? 0) > 0} />}
       {!summary && <p role="alert" className="text-sm text-destructive">학습 통계를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>}
-      {/* 새 풀이가 들어오면(탭으로 돌아올 때 새로 받음) 목록 상태를 새로 시작해, 위 숫자와 아래 목록이 어긋나지 않게 한다. */}
       <DashboardRankings
-        key={summary?.totalSolved ?? "none"}
         initialResult={rankingResult}
         viewerId={user.id}
         viewerName={profile?.nickname || profile?.handle || ""}
@@ -38,6 +36,7 @@ export default async function DashboardPage() {
         friendIds={friendIds}
         summary={summary ? { totalSolved: summary.totalSolved, currentStreak: summary.currentStreak } : null}
       >
+        {/* 새 풀이가 들어오면(탭으로 돌아올 때 새로 받음) 풀이 기록을 새로 시작해, 위 숫자와 아래 목록이 어긋나지 않게 한다. */}
         <DashboardSolvesCard key={summary?.totalSolved ?? "none"} initialResult={solvesResult} />
       </DashboardRankings>
     </div>

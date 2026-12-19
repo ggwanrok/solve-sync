@@ -5,6 +5,7 @@ import { X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { cancelFriendRequest } from "@/app/actions"
+import { koreanMessage } from "@/lib/korean-message"
 import { Button } from "@/components/ui/button"
 
 export function CancelFriendRequestButton({ requestId, memberName }: { requestId: string; memberName: string }) {
@@ -21,9 +22,8 @@ export function CancelFriendRequestButton({ requestId, memberName }: { requestId
           return
         }
         toast.success(`${memberName}님에게 보낸 친구 요청을 취소했어요.`)
-        router.refresh()
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "친구 요청을 취소하지 못했어요.")
+        toast.error(koreanMessage(error, "친구 요청을 취소하지 못했어요."))
       }
     })
   }

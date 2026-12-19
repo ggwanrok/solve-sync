@@ -22,7 +22,7 @@ export function StudyRoomPasswordForm({ studyId, roomName }: { studyId: string; 
       <CardContent className="flex flex-col items-center p-6 text-center">
         <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><LockKeyhole className="size-5" /></div>
         <h1 className="text-lg font-semibold">비공개 스터디룸</h1>
-        <p className="mt-1 text-sm break-keep text-muted-foreground">‘{roomName}’을 보려면 입장 비밀번호를 입력해 주세요.</p>
+        <p className="mt-1 text-sm break-keep text-muted-foreground">‘{roomName}’에 들어가려면 입장 비밀번호를 입력해 주세요.</p>
         <form className="mt-6 flex w-full flex-col gap-3" onSubmit={(event) => {
           event.preventDefault()
           if (!password || pending) return

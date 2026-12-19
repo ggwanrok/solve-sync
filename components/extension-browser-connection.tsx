@@ -89,7 +89,10 @@ export function ExtensionConnectionProvider({ accountId, devices, children }: {
   children: ReactNode
 }) {
   const router = useRouter()
-  const refreshDevices = useCallback(() => router.refresh(), [router])
+  // 탭으로 돌아오면 서버 화면을 새로 받아 기기 목록과 새 풀이를 반영한다. 문제 화면은 메모 전체(해결 코드 포함)를
+  // 다시 받게 되어 무거우므로 건너뛴다(메모는 이 화면에서 쓰고 저장한다). 함수가 화면마다 바뀌면 연결 확인을
+  // 처음부터 다시 하므로, 지금 주소는 부를 때 읽는다.
+  const refreshDevices = useCallback(() => { if (!window.location.pathname.startsWith("/notes")) router.refresh() }, [router])
   const connectionVersion = devices?.map((device) => device.installationId).join(",") ?? "unavailable"
   const { status, recheck, currentInstallationId } = useExtensionBrowserStatus(accountId, connectionVersion, refreshDevices)
 
@@ -144,8 +147,9 @@ export function ExtensionConnectionMenu() {
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      {/* 확장 프로그램을 쓸 수 없는 터치 기기(휴대폰)에서는 감지되지 않는 게 정상이라 빨간 경고를 띄우지 않는다. */}
-      <Popover.Trigger aria-label={label} className={cn(status === "not-detected" && "pointer-coarse:hidden", "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring")}>
+      {/* 확장 프로그램을 쓸 수 없는 터치 기기(휴대폰)에서는 감지되지 않는 게 정상이라 빨간 경고를 띄우지 않는다.
+          확인하는 동안에도 숨겨, 잠깐 보였다 사라지며 머리 줄이 밀리지 않게 한다. */}
+      <Popover.Trigger aria-label={label} className={cn((status === "not-detected" || status === "checking") && "pointer-coarse:hidden", "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring")}>
         <span aria-hidden="true" className={cn("grass-dot", dotClass)} />
         <span role="status" aria-live="polite">{shortLabel}</span>
       </Popover.Trigger>

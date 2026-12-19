@@ -16,8 +16,10 @@ export function JoinStudyRoomButton({ studyId }: { studyId: string }) {
     <Button type="button" className="gap-2 bg-white text-hero [--busy-ink:var(--hero)] hover:bg-white/90" disabled={pending} aria-busy={pending} onClick={() => runAction(async () => {
         try {
           const result = await joinStudyRoom(studyId)
+          // 비밀번호 확인 기한이 지났으면 새로고침해야 비밀번호 화면이 다시 나온다.
           if (!result.ok) {
             toast.error(result.message)
+            router.refresh()
             return
           }
           toast.success("스터디룸에 참여했어요.")

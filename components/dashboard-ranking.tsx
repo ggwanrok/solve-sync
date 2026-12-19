@@ -1,7 +1,7 @@
 "use client"
 
 import { MetaList } from "@/components/meta-list"
-import { useState, type ReactNode } from "react"
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { LoaderCircle } from "lucide-react"
 import { loadDashboardRanking } from "@/app/dashboard-actions"
@@ -37,8 +37,10 @@ function formatScore(value: number) {
 type DashboardSummaryFigures = { totalSolved: number; currentStreak: number }
 
 // 연속 기록은 어제까지 풀었으면 살아 있다(dashboard_solve_summary). 오늘 푼 수는 잔디의 마지막 칸.
-function greeting(name: string, streak: number | null, todayCount: number) {
+// todayCount가 null이면 잔디를 못 받아 오늘 푼 수를 모른다. 이때는 오늘 이야기를 하지 않는다.
+function greeting(name: string, streak: number | null, todayCount: number | null) {
   const who = name ? `${name}님, ` : ""
+  if (todayCount === null) return streak ? `${who}${streak}일 연속 기록 중이에요` : name ? `${name}님의 기록` : "나의 기록"
   if (todayCount > 0 && streak && streak >= 2) return `${who}${streak}일째 이어서 풀고 있어요`
   if (todayCount > 0) return `${who}오늘 ${todayCount}문제 풀었어요`
   if (streak) return `${who}오늘 풀면 ${streak + 1}일째예요`
@@ -57,7 +59,7 @@ function DashboardHero({ name, contributions, ranking, unavailable, summary, ran
 }) {
   const label = DASHBOARD_RANKING_LABELS[rankingType]
   const podiumRank = isPodiumRank(ranking?.rankingPosition) ? ranking!.rankingPosition : null
-  const todayCount = contributions.at(-1)?.problems.length ?? 0
+  const todayCount = contributions.length ? contributions.at(-1)!.problems.length : null
 
   return (
     <HeroPanel
@@ -69,7 +71,7 @@ function DashboardHero({ name, contributions, ranking, unavailable, summary, ran
       {/* 1~3위는 순위 칸만 홀로그램 카드로 바뀐다. 음수 여백으로 다른 칸과 같은 줄 높이를 차지해,
           알고리즘/SQL을 바꿀 때 첫 판 높이가 달라지지 않게 한다. */}
       {podiumRank ? (
-        <div className="-my-4">
+        <div className="-my-2.5 sm:-my-4">
           <PodiumHoloCard label={`${label} 순위`}>
             <span className="text-3xl leading-none font-extrabold text-foreground sm:text-4xl">{podiumRank}</span>
             <span className="text-sm text-muted-foreground">위</span>
@@ -83,7 +85,7 @@ function DashboardHero({ name, contributions, ranking, unavailable, summary, ran
         </HeroStat>
       )}
       <HeroStat label={`${label} 점수`}>
-        {ranking ? <><AnimatedNumber value={ranking.rankingScore} /><HeroUnit>점</HeroUnit></> : "—"}
+        {ranking ? <><AnimatedNumber value={ranking.rankingScore} /><HeroUnit>점</HeroUnit></> : unavailable ? "—" : <>0<HeroUnit>점</HeroUnit></>}
       </HeroStat>
       <HeroStat label="총 푼 문제">
         {summary ? <><AnimatedNumber value={summary.totalSolved} /><HeroUnit>문제</HeroUnit></> : "—"}
@@ -189,6 +191,16 @@ export function DashboardRankings({ initialResult, viewerId, viewerName, contrib
     })
   }
 
+  // 새 풀이가 들어오면(탭으로 돌아올 때 서버가 새 합계를 보냄) 보던 유형과 페이지 그대로 랭킹을 다시 받는다.
+  // 컴포넌트를 새로 만들지 않으므로 알고리즘/SQL 선택과 숫자 움직임이 그대로 남는다.
+  const seenTotalRef = useRef(summary?.totalSolved)
+  const reload = useEffectEvent(() => { if (data) loadPage(data.page, rankingType) })
+  useEffect(() => {
+    if (seenTotalRef.current === summary?.totalSolved) return
+    seenTotalRef.current = summary?.totalSolved
+    reload()
+  }, [summary?.totalSolved])
+
   return (
     <>
       <DashboardHero name={viewerName} contributions={contributions} ranking={data?.viewer ?? null} unavailable={!data} summary={summary} rankingType={rankingType} />
@@ -220,6 +232,12 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, friendId
   const entries = data?.entries || []
   const page = data?.page ?? 1
   const myPage = data?.viewer?.rankingPosition ? Math.ceil(data.viewer.rankingPosition / DASHBOARD_PAGE_SIZE) : null
+  const focusViewerRef = useRef(false)
+  useEffect(() => {
+    if (pending || !focusViewerRef.current) return
+    focusViewerRef.current = false
+    document.querySelector<HTMLElement>("[data-ranking-viewer] button")?.focus()
+  }, [pending, page])
   const pageTurn = usePageTurn(rankingType, page)
 
   return (
@@ -230,7 +248,7 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, friendId
           <CardAction><LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label="랭킹 불러오는 중" /></CardAction>
         ) : myPage && myPage !== page ? (
           // 내 순위가 지금 페이지에 없으면 한 번에 그 페이지로 간다.
-          <CardAction><Button type="button" variant="ghost" size="xs" onClick={() => loadPage(myPage)}>내 순위로</Button></CardAction>
+          <CardAction><Button type="button" variant="ghost" size="xs" onClick={() => { focusViewerRef.current = true; loadPage(myPage) }}>내 순위로</Button></CardAction>
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
@@ -241,7 +259,7 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, friendId
                 {entries.length ? entries.map((entry) => {
                   const isViewer = entry.userId === viewerId
                   return (
-                    <motion.div key={entry.userId} layout="position" transition={{ duration: DURATION.move, ease: EASE }}>
+                    <motion.div key={entry.userId} data-ranking-viewer={isViewer || undefined} layout="position" transition={{ duration: DURATION.move, ease: EASE }}>
                       <MemberProfileDialog
                         profile={{
                           id: entry.userId,

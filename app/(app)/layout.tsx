@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/app-shell"
+import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { getPendingFriendRequestCount, getViewer, getViewerContributions, getViewerExtensions, getViewerProfile, getViewerStudyNotifications } from "@/lib/server/viewer"
 
@@ -12,7 +13,11 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
     getViewerStudyNotifications(),
   ])
   if (!user) redirect("/login")
-  if (!profile?.handle) redirect("/onboarding")
+  // 아이디를 정한 뒤 보려던 화면(초대 링크 등)으로 돌아가게 주소를 실어 보낸다(proxy가 넘긴 x-pathname).
+  if (!profile?.handle) {
+    const path = (await headers()).get("x-pathname")
+    redirect(path && path !== "/" ? `/onboarding?next=${encodeURIComponent(path)}` : "/onboarding")
+  }
 
   return <AppShell user={{
     id: user.id,

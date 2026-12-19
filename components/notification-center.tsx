@@ -1,6 +1,6 @@
 "use client"
 
-import { Bell, BellRing, Check, CircleAlert, Crown, Hand, LoaderCircle, MessageCircle } from "lucide-react"
+import { Bell, BellRing, Check, CircleAlert, Crown, Hand, MessageCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useOptimistic, useState } from "react"
 import { toast } from "sonner"
@@ -52,11 +52,11 @@ async function markRead(id?: string) {
   }
 }
 
-export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox }) {
+// onRefresh: 알림함과 받은 친구 요청 수만 새로 받는다(app-shell). 벨을 열 때와 읽음 처리한 뒤에 부른다.
+export function NotificationCenter({ inbox, onRefresh }: { inbox: StudyNotificationInbox; onRefresh: () => void }) {
   const router = useRouter()
   const [pending, run] = useActionTransition()
   const [open, setOpen] = useState(false)
-  const [pendingItemId, setPendingItemId] = useState<string | null>(null)
   const [{ items, unreadCount }, markOptimistically] = useOptimistic(
     inbox,
     (current: StudyNotificationInbox, id: string | null): StudyNotificationInbox => {
@@ -77,15 +77,12 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
     router.push(item.url)
     if (item.readAt) return
     run(async () => {
-      setPendingItemId(item.id)
       try {
         markOptimistically(item.id)
         await markRead(item.id)
-        router.refresh()
+        onRefresh()
       } catch {
         // 다음에 알림함을 열 때 다시 안 읽음으로 보인다. 이동은 이미 했으므로 따로 알리지 않는다.
-      } finally {
-        setPendingItemId(null)
       }
     })
   }
@@ -96,7 +93,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
       markOptimistically(null)
       try {
         await markRead()
-        router.refresh()
+        onRefresh()
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "알림을 읽음 처리하지 못했어요.")
       }
@@ -105,9 +102,8 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
 
   return (
     <DropdownMenu open={open} onOpenChange={(nextOpen) => {
-      if (pending) return
       setOpen(nextOpen)
-      if (nextOpen) router.refresh()
+      if (nextOpen) onRefresh()
     }}>
       <DropdownMenuTrigger
         render={
@@ -145,10 +141,15 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
           )}
         </div>
 
-        {items.length === 0 ? (
+        {inbox.failed && items.length === 0 ? (
+          <div role="alert" className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm text-muted-foreground">
+            알림을 불러오지 못했어요.
+            <Button type="button" variant="outline" size="sm" onClick={onRefresh}>다시 시도</Button>
+          </div>
+        ) : items.length === 0 ? (
           <div className="px-6 py-10 text-center">
             <p className="text-sm font-medium">아직 쌓인 알림이 없어요</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">스터디 목표와 멤버 소식을 여기에 모아드릴게요.</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">스터디 목표와 멤버 소식을 여기에 모아 드릴게요.</p>
           </div>
         ) : (
           <div className="max-h-[min(32rem,calc(100vh-8rem))] space-y-1 overflow-y-auto p-2">
@@ -169,7 +170,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
                     "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
                     item.type === "goal_missed" ? "bg-warning/15 text-foreground" : "bg-muted text-muted-foreground",
                   )}>
-                    {pendingItemId === item.id ? <LoaderCircle className="size-4 animate-spin" /> : <Icon className="size-4" />}
+                    <Icon className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">

@@ -40,11 +40,14 @@ export function useLeaveGuard(message: string | null) {
 
     // 브라우저 뒤로 가기는 막을 수 없으므로, 같은 주소의 기록을 하나 더 쌓아 두고 그 기록에서 물러날 때 확인한다.
     // 취소하면 다시 쌓고, 확인하면 한 번 더 뒤로 가 실제 이전 페이지로 간다.
-    const guardState = { ...window.history.state, __leaveGuard: true }
+    // 채팅 대화창이 쌓은 기록 표시(__chatWindow)는 옮겨 오지 않는다. 서로의 기록을 자기 것으로 착각하지 않게.
+    const { __chatWindow: _chatWindow, ...currentState } = window.history.state ?? {}
+    const guardState = { ...currentState, __leaveGuard: true }
     window.history.pushState(guardState, "", window.location.href)
     let leaving = false
     function confirmBack() {
-      if (leaving || !warning) return
+      // 위에 쌓인 다른 기록(휴대폰 채팅 대화창)이 물러나 이 가드 기록으로 돌아온 것이면 페이지를 떠나는 게 아니다.
+      if (leaving || !warning || window.history.state?.__leaveGuard) return
       if (window.confirm(warning)) {
         leaving = true
         warning = null

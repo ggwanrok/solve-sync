@@ -119,7 +119,7 @@ export function ProfileImageCropDialog({
       <DialogContent showCloseButton={false} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>프로필 사진 영역 선택</DialogTitle>
-          <DialogDescription>원을 드래그하고 확대해 표시할 영역을 맞춰주세요.</DialogDescription>
+          <DialogDescription>원을 드래그하고 확대해 표시할 영역을 맞춰 주세요.</DialogDescription>
         </DialogHeader>
 
         <div className="flex min-h-64 items-center justify-center">

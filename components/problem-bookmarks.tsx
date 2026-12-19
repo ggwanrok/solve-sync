@@ -5,7 +5,6 @@ import { useMemo, useState } from "react"
 import { ExternalLink, NotebookPen, Search } from "lucide-react"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import { ProblemReviewButton } from "@/components/problem-review-button"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -27,7 +26,7 @@ export function ProblemBookmarks({ problems, pendingKeys, onToggle, onOpenMemo }
       <CardHeader>
         <div className="relative w-full sm:max-w-sm">
           <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="북마크 검색" placeholder="문제명, 알고리즘 검색" className="pl-8" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="북마크 검색" placeholder="문제 이름, 알고리즘 태그 검색" className="pl-8" />
         </div>
       </CardHeader>
       <CardContent>
@@ -43,9 +42,7 @@ export function ProblemBookmarks({ problems, pendingKeys, onToggle, onOpenMemo }
                   </span>
                   <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <ProblemDifficultyBadge difficulty={problem.difficulty} platform={problem.platform} tier={problem.tier} />
-                    <Badge variant="outline">{PLATFORM_LABELS[problem.platform]}</Badge>
-                    <Badge variant="outline">{problem.problemType === "sql" ? "SQL" : "알고리즘"}</Badge>
-                    <span className="text-xs text-muted-foreground"><MetaList items={[problem.language, formatDate(problem.acceptedAt)]} /></span>
+                    <span className="text-xs text-muted-foreground"><MetaList items={[PLATFORM_LABELS[problem.platform], problem.problemType === "sql" ? "SQL" : "알고리즘", problem.language, formatDate(problem.acceptedAt)]} /></span>
                   </span>
                   <span className="sr-only">새 탭에서 문제 열기</span>
                 </a>

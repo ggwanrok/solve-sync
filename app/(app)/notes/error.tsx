@@ -1,17 +1,8 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { RouteError } from "@/components/route-error"
 
+// 다시 시도는 RouteError처럼 서버 데이터부터 새로 받는다(reset만으로는 같은 오류가 다시 난다).
 export default function ProblemNotesError({ reset }: { reset: () => void }) {
-  return (
-    <div className="page-container max-w-3xl">
-      <Card>
-        <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-          <p role="alert" className="text-sm text-muted-foreground">문제 메모와 북마크를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
-          <Button type="button" variant="outline" onClick={reset}>다시 시도</Button>
-        </CardContent>
-      </Card>
-    </div>
-  )
+  return <RouteError reset={reset} message="문제 메모와 북마크를 불러오지 못했어요. 잠시 후 다시 시도해 주세요." />
 }

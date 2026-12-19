@@ -22,7 +22,8 @@ export function useProblemReview(onSaved: (problem: ProblemRef, needsReview: boo
         return
       }
       onSaved(problem, result.needsReview)
-      if (!result.needsReview) toast.success("북마크를 해제했어요.")
+      // 북마크 탭에서는 해제하면 줄이 바로 사라지므로 되돌릴 수 있게 한다.
+      if (!result.needsReview) toast.success("북마크를 해제했어요.", { action: { label: "되돌리기", onClick: () => void toggle(problem, false) } })
       // 북마크는 문제 화면의 북마크 탭에 모인다. 문제 화면 밖이면 바로 가는 버튼을 붙인다.
       else if (pathname.startsWith("/notes")) toast.success("북마크에 추가했어요.")
       else toast.success("북마크에 추가했어요.", { action: { label: "보기", onClick: () => router.push("/notes?tab=bookmarks") } })

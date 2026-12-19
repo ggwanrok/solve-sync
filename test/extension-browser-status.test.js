@@ -81,7 +81,7 @@ test("계정 변경이나 화면 이탈로 취소한 조회는 늦은 응답을 
 
 test("기기 조회 실패를 0개로 표시하지 않고 계정 범위를 명시한다", async () => {
   const { registeredExtensionDevicesLabel } = await browserConnection
-  assert.equal(registeredExtensionDevicesLabel(2), "계정에 등록된 기기 2개")
-  assert.equal(registeredExtensionDevicesLabel(0), "계정에 등록된 기기 0개")
-  assert.equal(registeredExtensionDevicesLabel(null), "계정에 등록된 기기 확인 불가")
+  assert.equal(registeredExtensionDevicesLabel(2), "계정에 연결된 기기 2대")
+  assert.equal(registeredExtensionDevicesLabel(0), "계정에 연결된 기기 0대")
+  assert.equal(registeredExtensionDevicesLabel(null), "계정에 연결된 기기 확인 불가")
 })

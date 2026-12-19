@@ -5,7 +5,12 @@ import { safeNextPath } from "@/lib/auth-next"
 // 실패하면 로그인 화면으로 돌려보내되, 돌아갈 주소는 들고 간다. 확장 프로그램 연결 창은 그 화면으로 바로 돌아가
 // 거기서 다시 로그인할 수 있게 한다(일반 로그인 화면으로 가면 연결 창 안에 대시보드가 열린 채 막힌다).
 function failureRedirect(request: NextRequest, error: string, next: string | null) {
-  if (next?.startsWith("/extension/connect")) return NextResponse.redirect(new URL(next, request.url))
+  // 연결 화면에도 이유(?error=)를 붙여, 왜 돌아왔는지 카드에서 보여 준다.
+  if (next?.startsWith("/extension/connect")) {
+    const back = new URL(next, request.url)
+    back.searchParams.set("error", error)
+    return NextResponse.redirect(back)
+  }
   const url = new URL("/login", request.url)
   url.searchParams.set("error", error)
   if (next) url.searchParams.set("next", next)

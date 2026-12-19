@@ -3,11 +3,11 @@
 import { usePendingAction } from "@/lib/use-pending-action"
 import { useState, useSyncExternalStore } from "react"
 import { Check, Chrome, LogIn, SearchCheck } from "lucide-react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { completeGettingStartedGuide } from "@/app/actions"
 import { useExtensionConnection } from "@/components/extension-browser-connection"
+import { CHROME_WEB_STORE_URL } from "@/lib/extension-browser-connection"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 
@@ -30,7 +30,9 @@ export function GettingStartedGuide({ deviceConnected }: { deviceConnected: bool
   const [chosenStep, setStep] = useState(deviceConnected ? 2 : 0)
   // 이 브라우저가 실제로 연결되면 버튼을 누르지 않아도 마지막 단계로 넘어간다.
   const { status } = useExtensionConnection()
-  const step = status === "connected" ? 2 : chosenStep
+  // 이미 설치돼 있으면(연결만 안 됨) 설치 단계는 건너뛴다.
+  const installed = status === "disconnected" || status === "reconnect-required" || status === "different-account"
+  const step = status === "connected" ? 2 : installed ? Math.max(chosenStep, 1) : chosenStep
   const { pending, start: startPending, finish: finishPending } = usePendingAction()
   const router = useRouter()
 
@@ -70,7 +72,7 @@ export function GettingStartedGuide({ deviceConnected }: { deviceConnected: bool
           {steps.map((item, index) => {
             const active = index === step
             const done = index < step
-            return <div key={item.title} className={`flex gap-3 rounded-2xl p-4 ${active ? "bg-muted" : "bg-muted/45"}`}><div className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${done ? "bg-card text-success" : active ? "bg-card text-foreground" : "bg-card text-muted-foreground"}`}>{done ? <Check className="size-4" /> : <item.icon className="size-4" />}</div><div><p className="text-sm font-medium">{index + 1}. {item.title}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>{index === 0 && active && <Link href="/programmers" onClick={later} className="mt-2 inline-block text-xs font-medium text-primary underline-offset-4 hover:underline">설치 방법 보기</Link>}</div></div>
+            return <div key={item.title} className={`flex gap-3 rounded-2xl p-4 ${active ? "bg-muted" : "bg-muted/45"}`}><div className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${done ? "bg-card text-success" : active ? "bg-card text-foreground" : "bg-card text-muted-foreground"}`}>{done ? <Check className="size-4" /> : <item.icon className="size-4" />}</div><div><p className="text-sm font-medium">{index + 1}. {item.title}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>{index === 0 && active && <a href={CHROME_WEB_STORE_URL} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-medium text-primary underline-offset-4 hover:underline">Chrome 웹 스토어 열기</a>}</div></div>
           })}
         </div>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">

@@ -43,14 +43,18 @@ function currentStreak(days: ContributionDay[]) {
 // 첫 판: 친구 수, 오늘 푼 친구, 최근 7일 친구 풀이, 친구 중 가장 긴 연속 기록, 그리고 친구들 잔디를 합친 16주.
 // 받은 친구 요청 수는 위 메뉴와 아래 받은 요청 카드에 이미 있어 여기 두지 않는다.
 // 잔디를 받지 못했으면(groupContributions null) 풀이 숫자와 잔디는 비운다.
-function FriendsHero({ friendCount, solvedTodayCount, weekProblemCount, longestStreak, groupContributions }: {
+// loadFailed: 친구 목록을 못 받았다. "아직 친구가 없어요, 0명"으로 보이지 않게 숫자를 비운다.
+function FriendsHero({ loadFailed, friendCount, solvedTodayCount, weekProblemCount, longestStreak, groupContributions }: {
+  loadFailed: boolean
   friendCount: number
   solvedTodayCount: number
   weekProblemCount: number
   longestStreak: number
   groupContributions: ContributionDay[] | null
 }) {
-  const title = !friendCount
+  const title = loadFailed
+    ? "친구 목록을 불러오지 못했어요"
+    : !friendCount
     ? "아직 친구가 없어요"
     : !groupContributions
       ? `친구 ${friendCount}명과 함께하고 있어요`
@@ -60,7 +64,7 @@ function FriendsHero({ friendCount, solvedTodayCount, weekProblemCount, longestS
 
   return (
     <HeroPanel titleId="friends-hero-title" title={title} aside={friendCount > 0 && groupContributions && <HeroGrass data={groupContributions} label="친구들이 최근 16주" />}>
-      <HeroStat label="친구">{friendCount}<HeroUnit>명</HeroUnit></HeroStat>
+      <HeroStat label="친구">{loadFailed ? "—" : <>{friendCount}<HeroUnit>명</HeroUnit></>}</HeroStat>
       <HeroStat label="오늘 푼 친구">{groupContributions ? <>{solvedTodayCount}<HeroUnit>명</HeroUnit></> : "—"}</HeroStat>
       <HeroStat label="최근 7일 친구 풀이">{groupContributions ? <>{weekProblemCount}<HeroUnit>문제</HeroUnit></> : "—"}</HeroStat>
       <HeroStat label="친구 최장 연속 풀이">{groupContributions ? <>{longestStreak}<HeroUnit>일</HeroUnit></> : "—"}</HeroStat>
@@ -78,8 +82,8 @@ export default async function FriendsPage() {
     .eq("user_id", user.id)
   const [
     initialRelations,
-    { data: incoming },
-    { data: outgoing },
+    { data: incoming, error: incomingError },
+    { data: outgoing, error: outgoingError },
     { data: contributionData, error: contributionError },
   ] = await Promise.all([
     friendQuery().order("sort_order", { ascending: true, nullsFirst: false }).order("created_at").order("friend_id"),
@@ -97,6 +101,7 @@ export default async function FriendsPage() {
   const receivedRequests = (incoming || []).map((row) => ({ id: row.id, profile: row.sender as unknown as Profile })).filter((row) => row.profile)
   const sentRequests = (outgoing || []).map((row) => ({ id: row.id, profile: row.receiver as unknown as Profile })).filter((row) => row.profile)
   if (contributionError) console.error("friend contribution lookup failed", contributionError)
+  if (incomingError || outgoingError) console.error("friend requests lookup failed", incomingError || outgoingError)
 
   const problemsByFriend = new Map<string, Map<string, ContributionDay["problems"]>>()
   const contributionEvents = (contributionData || []) as FriendContributionEvent[]
@@ -145,13 +150,18 @@ export default async function FriendsPage() {
   return (
     <div className="page-container">
       <FriendsHero
+        loadFailed={Boolean(relationsError)}
         friendCount={friends.length}
         solvedTodayCount={solvedTodayCount}
         weekProblemCount={weekProblemCount}
         longestStreak={Math.max(0, ...friendDays.map(currentStreak))}
         groupContributions={groupContributions}
       />
-      <FriendRequestForm />
+      <FriendRequestForm relations={{
+        friendIds: friends.map((profile) => profile.id),
+        sentIds: sentRequests.map((request) => request.profile.id),
+        receivedIds: receivedRequests.map((request) => request.profile.id),
+      }} />
       <div className="grid gap-6 lg:grid-cols-3">
         <FriendList
           key={user.id}
@@ -183,7 +193,7 @@ export default async function FriendsPage() {
                   </MemberProfileDialog>
                   <RespondFriendRequestButtons requestId={id} />
                 </div>
-              }) : <p className="my-auto py-6 text-center text-sm text-muted-foreground">받은 친구 요청이 없어요.</p>}
+              }) : <p role={incomingError ? "alert" : undefined} className="my-auto py-6 text-center text-sm text-muted-foreground">{incomingError ? "받은 친구 요청을 불러오지 못했어요." : "받은 친구 요청이 없어요."}</p>}
             </CardContent>
           </section>
 
@@ -203,7 +213,7 @@ export default async function FriendsPage() {
                   </div>
                   <CancelFriendRequestButton requestId={id} memberName={name} />
                 </div>
-              }) : <p className="my-auto py-6 text-center text-sm text-muted-foreground">보낸 친구 요청이 없어요.</p>}
+              }) : <p role={outgoingError ? "alert" : undefined} className="my-auto py-6 text-center text-sm text-muted-foreground">{outgoingError ? "보낸 친구 요청을 불러오지 못했어요." : "보낸 친구 요청이 없어요."}</p>}
             </CardContent>
           </section>
         </Card>

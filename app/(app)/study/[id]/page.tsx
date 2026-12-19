@@ -18,6 +18,7 @@ import { HeroPanel, HeroStat, HeroUnit } from "@/components/hero-panel"
 import { getViewer } from "@/lib/server/viewer"
 import type { StudyDailyChampion, StudyRoomDetailData } from "@/lib/study-room-data"
 import { studyDifficultyLabel } from "@/lib/problem-platform"
+import { isUuid } from "@/lib/study-room-settings"
 
 // 탭 제목(방 이름)과 화면이 같은 방 정보를 한 번만 받는다.
 const getRoomDetail = cache(async (id: string) => {
@@ -26,13 +27,17 @@ const getRoomDetail = cache(async (id: string) => {
 })
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { data } = await getRoomDetail((await params).id)
+  const { id } = await params
+  if (!isUuid(id)) return { title: "스터디룸 | SolveSync" }
+  const { data } = await getRoomDetail(id)
   const name = (data as unknown as StudyRoomDetailData | null)?.room?.name
   return { title: name ? `${name} | SolveSync` : "스터디룸 | SolveSync" }
 }
 
 export default async function StudyDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  // 잘린 공유 링크처럼 형식이 틀린 주소는 오류 화면이 아니라 "찾을 수 없음"으로 보낸다(DB가 형식 오류를 낸다).
+  if (!isUuid(id)) notFound()
   const { supabase, user } = await getViewer()
   const { data, error } = await getRoomDetail(id)
   if (error) throw new Error(`스터디룸 정보를 불러오지 못했어요: ${error.message}`)
@@ -129,7 +134,7 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
   if (!canView) {
     return (
       <div className="page-container">
-        <Button render={<Link href="/study" />} nativeButton={false} variant="ghost" size="sm" className="-ml-2 w-fit gap-1.5 text-muted-foreground"><ArrowLeft className="size-4" />스터디룸 목록</Button>
+        <Button render={<Link href="/study" />} nativeButton={false} variant="ghost" size="sm" className="-ml-3 w-fit gap-1.5"><ArrowLeft className="size-4" />스터디룸 목록</Button>
         <StudyRoomPasswordForm studyId={id} roomName={room.name} />
       </div>
     )
@@ -146,7 +151,11 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
               initialName={room.name}
               initialDescription={room.description}
               initialIsPrivate={room.isPrivate}
-              otherMembers={(detail.members || []).filter((member) => member.userId !== user?.id).map((member) => ({ userId: member.userId, name: member.profile?.nickname || member.profile?.handle || "멤버" }))}
+              otherMembers={(detail.members || []).filter((member) => member.userId !== user?.id).map((member) => ({
+                userId: member.userId,
+                // 표시 이름은 겹칠 수 있어 아이디를 함께 적는다(잘못 넘기면 되돌릴 수 있는 사람이 새 방장뿐이다)
+                name: member.profile?.handle ? `${member.profile.nickname || member.profile.handle} (@${member.profile.handle})` : member.profile?.nickname || "멤버",
+              }))}
               memberCount={detail.members.length}
             />
           )}

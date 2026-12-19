@@ -3,11 +3,8 @@
 import { revalidatePath } from "next/cache"
 import { getViewer } from "@/lib/server/viewer"
 import { normalizeStudyRoomSettings } from "@/lib/study-room-settings"
+import { koreanMessage } from "@/lib/korean-message"
 
-// DB 함수의 오류 문구는 한국어로 맞춰 두었다. 영어 원문(네트워크·권한 오류 등)은 화면에 그대로 내보내지 않는다.
-function koreanMessage(message: string | undefined, fallback: string) {
-  return message && /[가-힣]/.test(message) ? message : fallback
-}
 
 export async function updateStudyRoomSettings(input: unknown) {
   const { supabase, user } = await getViewer()

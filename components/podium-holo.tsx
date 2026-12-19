@@ -50,7 +50,7 @@ export function HoloSurface({ className, tilt = 1, children }: { className?: str
 // 상위 3위의 순위 칸.
 export function PodiumHoloCard({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <HoloSurface className="px-4.5 py-4">
+    <HoloSurface className="px-4.5 py-2.5 sm:py-4">
       <p className="relative text-xs text-muted-foreground">{label}</p>
       <div className="relative mt-1.5 flex items-baseline gap-1.5">{children}</div>
     </HoloSurface>

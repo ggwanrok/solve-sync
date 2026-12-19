@@ -1,7 +1,7 @@
 "use client"
 
 import { MetaList } from "@/components/meta-list"
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
@@ -139,13 +139,21 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey, initialTa
     })
   }
 
-  // 목록으로 돌아오면 맨 위가 아니라 보던 문제 자리로 간다.
+  // 목록으로 돌아오면 맨 위가 아니라 보던 문제 자리로 가고, 포커스도 그 문제로 옮긴다(누른 버튼이 숨겨져도 길을 잃지 않게).
   function showProblemList() {
     setMobileEditorOpen(false)
     window.requestAnimationFrame(() => {
-      document.querySelector(`[data-problem-id="${CSS.escape(selectedId)}"]`)?.scrollIntoView({ block: "center" })
+      const row = document.querySelector(`[data-problem-id="${CSS.escape(selectedId)}"]`)
+      row?.scrollIntoView({ block: "center" })
+      row?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true })
     })
   }
+
+  // 바로가기(?problem=)로 들어오면 목록도 그 문제가 보이게 스크롤한다(넓은 화면의 목록은 안쪽 스크롤이 있다).
+  useEffect(() => {
+    if (!linkedProblemId) return
+    document.querySelector(`[data-problem-id="${CSS.escape(linkedProblemId)}"]`)?.scrollIntoView({ block: "nearest" })
+  }, [linkedProblemId])
 
   async function save() {
     if (!selected || !draft || !saves.start(selected.id)) return
@@ -280,6 +288,8 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey, initialTa
                             </div>
                             {field.code ? (
                               <SolutionCodeEditor
+                                // 문제마다 편집기를 새로 만든다. 같은 편집기를 쓰면 되돌리기(Cmd+Z)가 앞서 보던 문제의 코드를 불러온다.
+                                key={selected.id}
                                 id={`memo-${field.key}`}
                                 value={draft[field.key]}
                                 language={selected.language}

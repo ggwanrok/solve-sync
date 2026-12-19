@@ -2,7 +2,7 @@
 
 import { ExternalLink, MessageCircle, Plus, X } from "lucide-react"
 import Link from "next/link"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { ChatWindow } from "@/components/chat-window"
@@ -54,7 +54,6 @@ async function fetchChatRooms() {
 }
 
 export function ChatDock({ viewerId }: { viewerId: string }) {
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [rooms, setRooms] = useState<ChatRoom[]>([])
@@ -140,7 +139,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       const focused = document.activeElement
       if (windowShown && windowRef.current?.contains(focused)) {
         closeWindow()
-      } else if (panelOpen && panelRef.current?.contains(focused)) {
+      } else if (panelOpen && (panelRef.current?.contains(focused) || focused === toggleRef.current)) {
         setPanelOpen(false)
         toggleRef.current?.focus()
       }
@@ -149,14 +148,30 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     return () => document.removeEventListener("keydown", onKeyDown)
   }, [closeWindow, panelOpen, windowShown])
 
+  // 휴대폰에서 채팅 안의 링크(라운지 "스터디룸으로 이동" 등)로 다른 화면에 가면 화면을 덮은 목록과 대화창을 닫는다.
+  // 링크 이동과 겹치지 않게, 이때는 쌓아 둔 대화창 기록을 걷어 내지(history.back) 않는다.
+  const keepHistoryRef = useRef(false)
+  const closeForNavigation = useCallback(() => {
+    if (desktop) return
+    keepHistoryRef.current = true
+    setPanelOpen(false)
+    closeWindow()
+  }, [closeWindow, desktop])
+
   // 휴대폰에서 화면을 덮는 대화창은 뒤로 가기로 닫는다. 같은 주소의 기록을 하나 쌓아 두고, X로 닫으면 그 기록을 걷어 낸다.
   useEffect(() => {
     if (desktop || !windowShown) return
-    window.history.pushState({ ...window.history.state, __chatWindow: true }, "")
+    // 메모 보호 기록 표시(__leaveGuard)는 옮겨 오지 않는다(lib/leave-guard.ts가 이 기록을 자기 것으로 착각하지 않게).
+    const { __leaveGuard: _leaveGuard, ...currentState } = window.history.state ?? {}
+    window.history.pushState({ ...currentState, __chatWindow: true }, "")
     const onPop = () => closeWindow()
     window.addEventListener("popstate", onPop)
     return () => {
       window.removeEventListener("popstate", onPop)
+      if (keepHistoryRef.current) {
+        keepHistoryRef.current = false
+        return
+      }
       if (window.history.state?.__chatWindow) window.history.back()
     }
   }, [closeWindow, desktop, windowShown])
@@ -398,14 +413,16 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   useEffect(() => {
     if (!deepLinkRoomId) return
     void fetchChatRooms().then((next) => {
-      if (next) applyRooms(next)
-      if (next?.some((room) => room.id === deepLinkRoomId)) openRoom(deepLinkRoomId)
+      // 주소의 ?chat=을 먼저 지운 뒤 방을 연다. Next 라우터의 replace는 늦게 끝나 휴대폰 대화창 기록을 덮어쓰고,
+      // 그러면 뒤로 가기가 ?chat= 주소로 돌아가 방이 다시 열린다. 브라우저 기록 API는 바로 적용되고 Next도 따라간다.
       const params = new URLSearchParams(searchParams.toString())
       params.delete("chat")
       const query = params.toString()
-      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+      window.history.replaceState(window.history.state, "", query ? `${pathname}?${query}` : pathname)
+      if (next) applyRooms(next)
+      if (next?.some((room) => room.id === deepLinkRoomId)) openRoom(deepLinkRoomId)
     })
-  }, [applyRooms, deepLinkRoomId, openRoom, pathname, router, searchParams])
+  }, [applyRooms, deepLinkRoomId, openRoom, pathname, searchParams])
 
   const createRoom = useCallback(async (friends: ChatFriend[], name: string | null) => {
     const { data, error } = await createClient().rpc("create_chat_room", { member_ids: friends.map((friend) => friend.id), room_name: name })
@@ -510,7 +527,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       ) : lounges.length === 0 ? (
         <p className="px-5 py-10 text-center text-sm text-muted-foreground">
           참여 중인 스터디룸이 없어요.<br />
-          <Link href="/study" className="text-primary underline-offset-4 hover:underline">스터디룸 둘러보기</Link>
+          <Link href="/study" className="text-primary underline-offset-4 hover:underline" onClick={closeForNavigation}>스터디룸 둘러보기</Link>
         </p>
       ) : (
         <ul>
@@ -578,7 +595,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
           variant="ghost"
           size="icon-xs"
           aria-label="스터디룸으로 이동"
-          render={<Link href={`/study/${activeLounge.id}`} />}
+          render={<Link href={`/study/${activeLounge.id}`} onClick={closeForNavigation} />}
           nativeButton={false}
         >
           <ExternalLink />
@@ -630,6 +647,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
       submitLabel="채팅 시작"
       showNameField
       onSubmit={createRoom}
+      onNavigate={closeForNavigation}
     />
   )
 

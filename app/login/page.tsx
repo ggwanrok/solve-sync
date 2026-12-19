@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { Suspense } from "react"
+import { Suspense, useEffect } from "react"
 import { usePendingAction } from "@/lib/use-pending-action"
 import { toast } from "sonner"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
@@ -45,6 +45,13 @@ function CallbackError() {
 
 export default function LoginPage() {
   const { pending, start, finish } = usePendingAction()
+
+  // Google 계정 화면에서 뒤로 돌아오면 페이지가 그대로(bfcache) 복원돼 버튼이 꺼진 채 남는다. 복원되면 다시 켠다.
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) finish() }
+    window.addEventListener("pageshow", restore)
+    return () => window.removeEventListener("pageshow", restore)
+  }, [finish])
 
   const signInWithGoogle = async () => {
     if (!start()) return
@@ -114,6 +121,8 @@ export default function LoginPage() {
         <div className="flex flex-1 items-center justify-center px-6 pb-12">
           <div className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-raised ring-1 ring-foreground/[0.05] sm:p-8 lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0">
             <div className="mb-8 text-center">
+              {/* 넓은 화면은 왼쪽 판이 서비스를 설명한다. 좁은 화면(초대 링크를 휴대폰으로 연 경우 등)에서는 한 줄로 대신한다. */}
+              <h1 className="mb-4 text-sm font-medium text-muted-foreground break-keep lg:hidden">프로그래머스와 백준에서 맞은 문제가 저절로 쌓여요</h1>
               <h2 className="text-2xl font-semibold tracking-[-0.035em]">Google 계정으로 시작해요</h2>
               <p className="mt-2 text-sm text-muted-foreground">처음이면 아이디만 정하면 바로 쓸 수 있어요.</p>
             </div>

@@ -191,7 +191,14 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
   const visibleDevices = devices?.filter((device) => revokedDevices[device.installationId] !== device.connectedAt) ?? null
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => {
+      // 저장하지 않은 표시 이름과 소개는 닫을 때 되돌린다(다시 열거나 위쪽 이름에 저장 안 된 값이 남지 않게).
+      if (!next) {
+        setNickname(savedProfile.nickname)
+        setBio(savedProfile.bio)
+      }
+      onOpenChange(next)
+    }}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
         <DialogHeader><DialogTitle>마이페이지</DialogTitle></DialogHeader>
 
@@ -353,7 +360,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
           onOpenChange={setConfirmDelete}
           trigger={<Button type="button" variant="destructive" className="w-full" disabled={actions.keys.size > 0}><Trash2 className="size-4" />회원 탈퇴</Button>}
           title="정말 탈퇴할까요?"
-          description="계정과 모든 풀이, 친구, 스터디 데이터가 삭제되며 복구할 수 없어요."
+          description="계정과 풀이, 메모, 친구 관계가 삭제되며 복구할 수 없어요. 내가 방장인 스터디룸은 다른 멤버에게 넘어가고, 보낸 채팅 메시지는 보낸 사람 없이 대화방에 남아요."
           confirmLabel="영구 삭제"
           pending={deleting}
           onConfirm={() => void deleteAccount()}

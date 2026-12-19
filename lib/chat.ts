@@ -12,6 +12,8 @@ export type ChatRoom = {
   members: ChatMember[]
   last_message: ChatMessage | null
   unread_count: number
+  // 메시지를 보낼 수 있는지. 친구가 아니게 된 1:1 대화는 false(flow-fixes.sql). 예전 DB 응답에는 없다.
+  can_send?: boolean
 }
 
 export const chatMemberName = (member: Pick<ChatMember, "nickname" | "handle">) => member.nickname || member.handle

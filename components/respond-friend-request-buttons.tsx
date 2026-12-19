@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { Check, X } from "lucide-react"
 import { toast } from "sonner"
 import { respondFriendRequest } from "@/app/actions"
@@ -9,7 +8,6 @@ import { Button } from "@/components/ui/button"
 import { useActionTransition } from "@/lib/use-pending-action"
 
 export function RespondFriendRequestButtons({ requestId }: { requestId: string }) {
-  const router = useRouter()
   const [pending, run] = useActionTransition()
   const [decision, setDecision] = useState<"accept" | "decline" | null>(null)
   const [completed, setCompleted] = useState(false)
@@ -29,7 +27,6 @@ export function RespondFriendRequestButtons({ requestId }: { requestId: string }
         }
         setCompleted(true)
         toast.success(nextDecision === "accept" ? "친구 요청을 수락했어요." : "친구 요청을 거절했어요.")
-        router.refresh()
       } catch {
         toast.error("친구 요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.")
       }

@@ -431,7 +431,7 @@ export function StudyLounge({
       setComments((current) => current.filter((comment) => comment.id !== optimisticId))
       setMessage((current) => current || nextMessage)
       setSelectedMentionIds((current) => current.length > 0 ? current : nextMentionIds)
-      toast.error(error instanceof Error && /[가-힣]/.test(error.message) ? error.message : "메시지를 보내지 못했어요.")
+      toast.error(koreanMessage(error, "메시지를 보내지 못했어요."))
     } finally {
       finishPending()
     }
@@ -500,7 +500,7 @@ export function StudyLounge({
         )}
         <div ref={scrollAreaRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-2">
           {loadingInitial ? (
-            <div className="flex h-full shrink-0 items-center justify-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />메시지를 불러오는 중...</div>
+            <div className="flex h-full shrink-0 items-center justify-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />메시지를 불러오는 중</div>
           ) : loadFailed && comments.length === 0 ? (
             <div role="alert" className="flex h-full shrink-0 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
               메시지를 불러오지 못했어요

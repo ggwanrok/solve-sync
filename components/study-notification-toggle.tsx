@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog"
 import { usePendingAction } from "@/lib/use-pending-action"
 import { authenticatedFetch } from "@/lib/authenticated-fetch"
+import { koreanMessage } from "@/lib/korean-message"
 
 const VERIFIED_PUSH_ENDPOINT_KEY = "solvesync:verified-push-endpoint"
 
@@ -90,6 +91,10 @@ function systemNotificationGuide() {
     return "기기의 시스템 알림 설정에서 현재 브라우저의 알림을 허용해 주세요."
   }
   const platform = navigator.userAgent.toLowerCase()
+  // iPhone·iPad의 브라우저 이름표에도 "Mac"이 들어 있어(iPadOS는 데스크톱처럼 보이기도 한다) 먼저 가린다.
+  if (platform.includes("iphone") || platform.includes("ipad") || (platform.includes("mac") && navigator.maxTouchPoints > 1)) {
+    return "설정 → 알림에서 SolveSync 알림을 허용해 주세요. iPhone과 iPad는 홈 화면에 추가한 앱으로 열어야 웹 푸시를 받을 수 있어요."
+  }
   if (platform.includes("mac")) {
     return "macOS 시스템 설정 → 알림 → 사용 중인 브라우저 → 알림 허용을 켜 주세요."
   }
@@ -99,10 +104,18 @@ function systemNotificationGuide() {
   if (platform.includes("android")) {
     return "기기 설정 → 알림 → 사용 중인 브라우저에서 알림을 허용해 주세요."
   }
-  if (platform.includes("iphone") || platform.includes("ipad")) {
-    return "설정 → 알림에서 SolveSync 알림을 허용해 주세요. iPhone은 홈 화면에 추가한 앱으로 열어야 웹 푸시를 받을 수 있어요."
-  }
   return "기기의 시스템 알림 설정에서 현재 브라우저의 알림을 허용해 주세요."
+}
+
+function TurnOffButton({ disabled, onTurnOff }: { disabled: boolean; onTurnOff: () => void }) {
+  return (
+    <p className="text-xs text-muted-foreground">
+      알림을 끄려면{" "}
+      <button type="button" onClick={onTurnOff} disabled={disabled} className="font-medium text-foreground underline underline-offset-4 disabled:opacity-50">
+        이 스터디 알림 끄기
+      </button>
+    </p>
+  )
 }
 
 async function connectThisBrowser() {
@@ -200,6 +213,19 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
     router.refresh()
   }
 
+  // 이 브라우저를 확인하지 못한 채(다른 기기, 시크릿 창, 알림 차단 등) 알림을 끄려는 사람을 위한 길.
+  async function turnOff() {
+    if (!startPending()) return
+    try {
+      await updateStudyNotifications(false)
+      setSetupOpen(false)
+    } catch (error) {
+      toast.error(koreanMessage(error, "스터디 알림을 끄지 못했어요."))
+    } finally {
+      finishPending()
+    }
+  }
+
   function openSetup() {
     setSetupStage("guide")
     setTestedSubscription(null)
@@ -217,7 +243,7 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
     try {
       await updateStudyNotifications(!enabled)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "스터디 알림 설정을 변경하지 못했어요.")
+      toast.error(koreanMessage(error, "스터디 알림 설정을 변경하지 못했어요."))
     } finally {
       finishPending()
     }
@@ -317,6 +343,7 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
                   </div>
                 </div>
               </div>
+              {enabled && <TurnOffButton disabled={setupPending} onTurnOff={turnOff} />}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setSetupOpen(false)} disabled={setupPending}>나중에</Button>
                 <Button type="button" onClick={sendTestNotification} disabled={setupPending} aria-busy={setupPending}>
@@ -349,6 +376,7 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
                 <p className="text-xs leading-relaxed text-muted-foreground">{systemNotificationGuide()}</p>
                 <p className="text-xs leading-relaxed text-muted-foreground">방해 금지 모드나 집중 모드도 알림을 숨길 수 있어요.</p>
               </div>
+              {enabled && <TurnOffButton disabled={setupPending} onTurnOff={turnOff} />}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setSetupOpen(false)} disabled={setupPending}>닫기</Button>
                 <Button type="button" onClick={sendTestNotification} disabled={setupPending} aria-busy={setupPending}>

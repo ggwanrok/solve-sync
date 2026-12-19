@@ -1,6 +1,7 @@
 "use client"
 
 import { CheckCircle2, Chrome, ShieldCheck, X } from "lucide-react"
+import { useEffect } from "react"
 import { usePendingAction } from "@/lib/use-pending-action"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -16,8 +17,16 @@ type ConnectRequest = {
   codeChallenge: string
 }
 
-export function ExtensionConnectCard({ request, signedIn, accountLabel }: { request: ConnectRequest; signedIn: boolean; accountLabel?: string | null }) {
+// signInFailed: Google 로그인을 마치지 못하고 돌아왔다(/auth/callback이 ?error=를 붙인다).
+export function ExtensionConnectCard({ request, signedIn, accountLabel, signInFailed = false }: { request: ConnectRequest; signedIn: boolean; accountLabel?: string | null; signInFailed?: boolean }) {
   const { pending, start, finish } = usePendingAction()
+
+  // Google 화면에서 뒤로 돌아오면 페이지가 그대로(bfcache) 복원돼 버튼이 꺼진 채 남는다. 복원되면 다시 켠다.
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) finish() }
+    window.addEventListener("pageshow", restore)
+    return () => window.removeEventListener("pageshow", restore)
+  }, [finish])
 
   function connectionPath() {
     const params = new URLSearchParams({
@@ -101,9 +110,12 @@ export function ExtensionConnectCard({ request, signedIn, accountLabel }: { requ
           </Button>
         </div>
       ) : (
+        <>
+        {signInFailed && <p role="alert" className="mt-5 text-sm text-destructive">로그인을 마치지 못했어요. 다시 시도해 주세요.</p>}
         <Button type="button" className="mt-5 w-full" onClick={signIn} disabled={pending} aria-busy={pending}>
           Google로 로그인하고 연결
         </Button>
+        </>
       )}
       <Button type="button" variant="ghost" className="mt-2 w-full" onClick={cancel} disabled={pending}>
         <X className="size-4" />연결 취소

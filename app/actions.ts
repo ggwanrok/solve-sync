@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
 import { redirect } from "next/navigation"
 import { getViewer } from "@/lib/server/viewer"
 import { deliverPushToUser } from "@/lib/server/push-delivery"
@@ -8,11 +9,12 @@ import { isWebPushConfigured } from "@/lib/server/web-push"
 import { findStudyMentionMatches, normalizeStudyMentionNickname, type StudyMentionCandidate } from "@/lib/study-mentions"
 import { createAdminClient } from "@/utils/supabase/admin"
 import { normalizeProblemMemoInput, type ProblemMemoInput } from "@/lib/problem-memo"
+import { koreanMessage } from "@/lib/korean-message"
 
 // 서버 액션에서 던진 오류는 운영 빌드에서 메시지가 지워져 화면에 영어 일반 문구가 뜬다.
 // 그래서 실패는 던지지 않고 { ok: false, message }로 돌려준다. SQL이 올린 한글 메시지는 그대로, 그 밖에는 화면 문구를 쓴다.
 function failure(error: { message: string }, fallback: string) {
-  return { ok: false as const, message: /[가-힣]/.test(error.message) ? error.message : fallback }
+  return { ok: false as const, message: koreanMessage(error.message, fallback) }
 }
 
 async function userClient() {
@@ -34,7 +36,7 @@ export async function sendFriendRequest(formData: FormData) {
   if (!raw) return { status: "invalid" as const, message: "아이디를 입력해 주세요." }
 
   const { data, error } = await supabase.rpc("send_friend_request", { target_handle: raw.replace(/^@+/, "") })
-  if (error) return { status: "error" as const, message: error.message }
+  if (error) return { status: "error" as const, message: koreanMessage(error.message, "친구 요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.") }
 
   const status = data && typeof data === "object" && "status" in data ? data.status : null
   // 상대가 이미 나에게 요청했다면 서로 원하는 것이니 그 요청을 바로 수락한다(받은 요청을 찾아가 다시 누르지 않게).
@@ -44,6 +46,8 @@ export async function sendFriendRequest(formData: FormData) {
     revalidatePath("/", "layout")
     revalidateStudyFrom(formData)
     if (!acceptError) return { status: "accepted" as const, message: "상대도 친구 요청을 보내서 바로 친구가 되었어요." }
+    console.error("mutual friend request accept failed", { message: acceptError.message })
+    return { status: "error" as const, message: "친구 요청을 바로 수락하지 못했어요. 받은 요청을 확인해 주세요." }
   }
 
   switch (status) {
@@ -155,13 +159,14 @@ export async function addStudyComment(studyId: string, message: string, mentione
     .single()
   if (error) return failure(error, "메시지를 보내지 못했어요. 잠시 후 다시 시도해 주세요.")
 
-  await notifyStudyCommentMentions({
+  // 멘션 알림과 웹 푸시는 응답을 보낸 뒤에 처리한다(라운지 메시지 전송이 푸시 발송을 기다리지 않게).
+  after(() => notifyStudyCommentMentions({
     studyId,
     authorId: user.id,
     commentId: data.id,
     message: normalizedMessage,
     mentionedUserIds,
-  })
+  }))
 
   return { ok: true as const, comment: data }
 }
@@ -245,10 +250,8 @@ async function notifyStudyCommentMentions({ studyId, authorId, commentId, messag
     .from("push_subscriptions")
     .select("user_id")
     .in("user_id", Array.from(recipientIds))
-  if (subscriptionsError) {
-    console.error("study comment mention push subscription lookup failed", { studyId, authorId, message: subscriptionsError.message })
-    return
-  }
+  // 구독을 못 읽어도 알림함에는 넣는다. 푸시만 건너뛴다.
+  if (subscriptionsError) console.error("study comment mention push subscription lookup failed", { studyId, authorId, message: subscriptionsError.message })
   // 알림함(벨)에는 받는 사람 모두에게 넣고, 브라우저 푸시는 구독한 사람에게만 보낸다.
   const pushReadyRecipientIds = new Set((subscriptions || []).map((subscription) => subscription.user_id))
 

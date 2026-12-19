@@ -121,7 +121,8 @@ export function MemberProfileDialog({
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               {profile.bio || "아직 한 줄 소개가 없어요."}
             </p>
-            {relation === "friend" && (
+            {/* 방금 친구가 됐으면(서로 요청해 바로 수락) 바로 대화할 수 있게 한다 */}
+            {(relation === "friend" || becameFriend) && (
               <Button
                 type="button"
                 size="sm"
@@ -135,12 +136,12 @@ export function MemberProfileDialog({
                 <MessageCircle />대화하기
               </Button>
             )}
-            {relation === "other" && (
+            {relation === "other" && !becameFriend && (
               <Button
                 type="button"
                 size="sm"
                 className="mt-4 gap-1.5"
-                disabled={requested || becameFriend || requesting}
+                disabled={requested || requesting}
                 aria-busy={requesting}
                 onClick={() => runRequest(async () => {
                   const formData = new FormData()
@@ -157,7 +158,7 @@ export function MemberProfileDialog({
                   }
                 })}
               >
-                <UserPlus />{becameFriend ? "친구가 되었어요" : requested ? "요청 보냄" : "친구 요청"}
+                <UserPlus />{requested ? "요청 보냄" : "친구 요청"}
               </Button>
             )}
           </div>

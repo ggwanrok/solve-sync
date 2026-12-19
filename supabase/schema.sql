@@ -803,7 +803,7 @@ begin
   if not exists(select 1 from public.study_members member where member.study_id = target_study and member.user_id = auth.uid()) then return; end if;
   return query
   with member_solves as (
-    select member.user_id, count(distinct (event.platform, event.problem_id))::bigint as solved_count
+    select member.user_id, count(distinct (event.platform || ':' || event.problem_id))::bigint as solved_count
     from public.study_members member
     left join public.solve_events event on event.user_id = member.user_id
       and event.accepted_at >= (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')
@@ -850,7 +850,7 @@ begin
             + case when room.goal_period = 'daily' then interval '1 day' else interval '1 week' end) at time zone 'Asia/Seoul' as period_end
       ) period
       left join lateral (
-        select count(distinct (event.platform, event.problem_id))::bigint as solved_count
+        select count(distinct (event.platform || ':' || event.problem_id))::bigint as solved_count
         from public.solve_events event
         where event.user_id = member.user_id and coalesce(event.difficulty, 0) >= room.min_difficulty
           and event.accepted_at >= period.period_start and event.accepted_at < period.period_end
@@ -878,7 +878,7 @@ begin
           date_trunc(case when room.goal_period = 'daily' then 'day' else 'week' end, local_run_at) at time zone 'Asia/Seoul' as period_end
       ) period
       left join lateral (
-        select count(distinct (event.platform, event.problem_id))::bigint as solved_count
+        select count(distinct (event.platform || ':' || event.problem_id))::bigint as solved_count
         from public.solve_events event
         where event.user_id = member.user_id and coalesce(event.difficulty, 0) >= room.min_difficulty
           and event.accepted_at >= period.period_start and event.accepted_at < period.period_end
@@ -1132,6 +1132,26 @@ $$;
 revoke execute on function public.transfer_study_room_ownership(uuid, uuid) from public, anon;
 grant execute on function public.transfer_study_room_ownership(uuid, uuid) to authenticated;
 
+-- 스터디룸 목록 첫 판: 참여 중인 방마다 이번 주기에 내가 채운 문제 수를 한 번에 센다(방마다 따로 부르지 않게).
+--    기준은 study_member_goal_progress와 같다(주기 시작부터, 최소 난이도 이상, 플랫폼과 문제 번호를 함께).
+create or replace function public.my_study_goal_progress()
+returns table(study_id uuid, solved_count bigint)
+language sql stable security definer set search_path = public as $$
+  select room.id, count(distinct (event.platform || ':' || event.problem_id))::bigint
+  from study_members member
+  join study_rooms room on room.id = member.study_id
+  left join solve_events event on event.user_id = member.user_id
+    and coalesce(event.difficulty, 0) >= room.min_difficulty
+    and event.accepted_at >= case
+      when room.goal_period = 'daily' then (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')
+      else (date_trunc('week', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')
+    end
+  where member.user_id = auth.uid()
+  group by room.id;
+$$;
+revoke execute on function public.my_study_goal_progress() from public, anon;
+grant execute on function public.my_study_goal_progress() to authenticated;
+
 create or replace function public.study_member_goal_progress(target_study uuid)
 returns table(user_id uuid, solved_count bigint)
 language plpgsql security definer set search_path = public as $$
@@ -1140,7 +1160,7 @@ begin
   if not public.is_study_member(target_study) then raise exception '스터디 멤버만 진행 현황을 볼 수 있어요.'; end if;
   select goal_period, min_difficulty into target_period, target_min_difficulty from study_rooms where id = target_study;
   return query
-  select sm.user_id, count(distinct (se.platform, se.problem_id))::bigint
+  select sm.user_id, count(distinct (se.platform || ':' || se.problem_id))::bigint
   from study_members sm
   left join solve_events se on se.user_id = sm.user_id
     and coalesce(se.difficulty, 0) >= target_min_difficulty
@@ -1221,7 +1241,7 @@ begin
     profile.handle,
     profile.nickname,
     profile.avatar_url,
-    count(distinct (event.platform, event.problem_id))::bigint as solved_count
+    count(distinct (event.platform || ':' || event.problem_id))::bigint as solved_count
   from periods
   join study_membership_history history
     on history.study_id = target_study
@@ -1329,7 +1349,7 @@ begin
   if is_member then
     select coalesce(jsonb_agg(jsonb_build_object('userId', progress.user_id, 'solvedCount', progress.solved_count) order by progress.user_id), '[]'::jsonb)
     into progress_json from (
-      select member.user_id, count(distinct (event.platform, event.problem_id))::bigint as solved_count
+      select member.user_id, count(distinct (event.platform || ':' || event.problem_id))::bigint as solved_count
       from study_members member
       left join solve_events event on event.user_id = member.user_id
         and coalesce(event.difficulty, 0) >= target_room.min_difficulty
@@ -1380,7 +1400,7 @@ begin
       total_periods - period_offset + 1 as period_number from periods
   ), history_rows as (
     select period.period_start, period.period_end, period.period_number, history.user_id, history.role,
-      profile.handle, profile.nickname, profile.avatar_url, count(distinct (event.platform, event.problem_id))::bigint as solved_count
+      profile.handle, profile.nickname, profile.avatar_url, count(distinct (event.platform || ':' || event.problem_id))::bigint as solved_count
     from period_bounds period
     join study_membership_history history on history.study_id = target_study and history.joined_at < period.period_end and coalesce(history.left_at, 'infinity'::timestamptz) > period.period_start
     join profiles profile on profile.id = history.user_id
@@ -1466,6 +1486,21 @@ returns void language plpgsql security definer set search_path = '' as $$
 declare target_user uuid := auth.uid();
 begin
   if target_user is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  with heirs as (
+    select distinct on (member.study_id) member.study_id, member.user_id
+    from public.study_members member
+    join public.study_rooms room on room.id = member.study_id
+    where room.owner_id = target_user and member.user_id <> target_user
+    order by member.study_id, member.joined_at, member.user_id
+  ), moved as (
+    update public.study_rooms room set owner_id = heirs.user_id
+    from heirs
+    where room.id = heirs.study_id
+    returning room.id as study_id, heirs.user_id
+  )
+  update public.study_members member set role = 'leader'
+  from moved
+  where member.study_id = moved.study_id and member.user_id = moved.user_id;
   delete from public.profiles where id = target_user;
   delete from auth.users where id = target_user;
 end;
@@ -2212,6 +2247,7 @@ as $$
         'id', room.id,
         'name', room.name,
         'is_group', room.is_group,
+        'can_send', public.can_send_chat_message(room.id),
         'last_message_at', room.last_message_at,
         'members', (
           select jsonb_agg(jsonb_build_object(

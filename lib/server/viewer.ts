@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js"
 import { cache } from "react"
 import { addCalendarDays, dayKey } from "@/lib/calendar"
 import { createClient } from "@/utils/supabase/server"
@@ -48,19 +49,24 @@ export const getViewerExtensions = cache(async () => {
   return (data || []) as ViewerExtensionDevice[]
 })
 
-export const getPendingFriendRequestCount = cache(async () => {
-  const { supabase, user } = await getViewer()
-  if (!user) return 0
+// 받은 친구 요청 수와 알림함은 레이아웃(서버)과 /api/notifications(벨을 열 때 새로 받기)가 함께 쓴다.
+export async function loadPendingFriendRequestCount(supabase: SupabaseClient, userId: string) {
   const { count, error } = await supabase
     .from("friend_requests")
     .select("id", { count: "exact", head: true })
-    .eq("receiver_id", user.id)
+    .eq("receiver_id", userId)
     .eq("status", "pending")
   if (error) {
     console.error("pending friend request count failed", error)
     return 0
   }
   return count || 0
+}
+
+export const getPendingFriendRequestCount = cache(async () => {
+  const { supabase, user } = await getViewer()
+  if (!user) return 0
+  return loadPendingFriendRequestCount(supabase, user.id)
 })
 
 type StudyNotificationRow = {
@@ -74,17 +80,14 @@ type StudyNotificationRow = {
   read_at: string | null
 }
 
-export const getViewerStudyNotifications = cache(async (): Promise<StudyNotificationInbox> => {
-  const { supabase, user } = await getViewer()
-  if (!user) return { items: [], unreadCount: 0 }
-
+export async function loadStudyNotificationInbox(supabase: SupabaseClient): Promise<StudyNotificationInbox> {
   const [notifications, unread] = await Promise.all([
     supabase.rpc("my_study_notifications", { result_limit: 30 }),
     supabase.rpc("unread_study_notification_count"),
   ])
   if (notifications.error || unread.error) {
     console.error("study notification inbox failed", notifications.error || unread.error)
-    return { items: [], unreadCount: 0 }
+    return { items: [], unreadCount: 0, failed: true }
   }
 
   const items: StudyNotification[] = ((notifications.data || []) as StudyNotificationRow[]).map((item) => ({
@@ -98,6 +101,12 @@ export const getViewerStudyNotifications = cache(async (): Promise<StudyNotifica
     readAt: item.read_at,
   }))
   return { items, unreadCount: Number(unread.data) || 0 }
+}
+
+export const getViewerStudyNotifications = cache(async (): Promise<StudyNotificationInbox> => {
+  const { supabase, user } = await getViewer()
+  if (!user) return { items: [], unreadCount: 0 }
+  return loadStudyNotificationInbox(supabase)
 })
 
 type ViewerRecentSolve = {
@@ -117,12 +126,17 @@ export const getViewerContributions = cache(async (): Promise<ContributionDay[]>
 
   const today = dayKey(new Date())
   const firstDate = addCalendarDays(today, -111)
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("solve_events")
     .select("platform,tier,title,language,difficulty,accepted_at,problem_id")
     .eq("user_id", user.id)
     .gte("accepted_at", `${firstDate}T00:00:00+09:00`)
     .order("accepted_at", { ascending: true })
+  // 못 받으면 빈 잔디를 그리지 않는다. 첫 판은 잔디를 숨기고, 인사말이 "오늘 안 풀었다"고 잘못 말하지 않는다.
+  if (error) {
+    console.error("viewer contributions lookup failed", { message: error.message })
+    return []
+  }
 
   const problemsByDay = new Map<string, ContributionDay["problems"]>()
   for (const solve of (data || []) as ViewerRecentSolve[]) {

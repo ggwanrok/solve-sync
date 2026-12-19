@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: "SolveSync 서비스 소개와 개인정보의 수집, 이용, 보관 및 보호 방법을 안내합니다.",
 }
 
-const effectiveDate = "2026년 8월 26일"
+const effectiveDate = "2026년 12월 19일"
 const contactEmail = process.env.PRIVACY_CONTACT_EMAIL
 
 const sections = [
@@ -163,6 +163,7 @@ export default function AboutPage() {
                 <DataItem title="회원과 프로필" items="Google 계정 식별자, 이메일, 이름, 프로필 이미지, 아이디와 표시 이름, 한 줄 소개" purpose="회원 식별, 로그인, 서비스 내 프로필 표시" />
                 <DataItem title="풀이 연동" items="플랫폼(프로그래머스, 백준), 문제 ID, 제목, URL, 난이도, 언어, 풀이 시작과 정답 시각, 소요 시간, 기기 이름, 기기별 연동 토큰의 해시값과 마지막 통신 시각" purpose="풀이 자동 기록, 다중 기기 연결, 대시보드와 스터디 진행도 제공" />
                 <DataItem title="친구와 스터디" items="친구 요청 및 관계, 스터디 가입과 탈퇴 이력, 방 정보, 목표, 접근 확인, 작성한 댓글" purpose="친구 및 스터디 협업 기능 제공" />
+                <DataItem title="대화와 학습 메모" items="1:1·그룹 대화 메시지와 읽은 시각, 문제 메모(알고리즘 태그, 접근 방법, 해결 코드, 배운 점 등), 북마크" purpose="친구와의 대화, 개인 학습 기록과 복습 기능 제공" />
                 <DataItem title="푸시 알림" items="스터디별 알림 동의, 브라우저 푸시 구독 주소와 암호화 키, 브라우저 정보, 목표 알림 및 콕 찌르기 발송 기록" purpose="목표 마감 및 스터디 구성원 독려 알림 전달, 중복, 과도한 발송 방지" />
                 <DataItem title="자동 생성 정보" items="인증 쿠키, IP 주소, 접속 일시, 브라우저와 기기 정보, 이용 및 오류 기록" purpose="세션 유지, 보안, 장애 대응 및 서비스 개선" />
               </div>
@@ -172,13 +173,14 @@ export default function AboutPage() {
 
             <PolicySection id="retention" number={3} title="보유기간 및 파기 방법">
               <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
-                <li><strong className="font-medium text-foreground">회원, 풀이, 친구, 스터디 정보:</strong> 회원 탈퇴 시까지</li>
+                <li><strong className="font-medium text-foreground">회원, 풀이, 메모, 친구, 스터디 정보:</strong> 회원 탈퇴 시까지</li>
+                <li><strong className="font-medium text-foreground">대화 메시지:</strong> 대화방이 남아 있는 동안. 회원 탈퇴 후에도 상대방의 대화방에는 보낸 사람 정보 없이 메시지가 남습니다.</li>
                 <li><strong className="font-medium text-foreground">연동 정보:</strong> 연동 해제, 토큰 재발급 또는 회원 탈퇴 시까지</li>
                 <li><strong className="font-medium text-foreground">푸시 구독과 발송 기록:</strong> 구독 만료, 알림 해제 또는 회원 탈퇴 시까지. 만료된 구독은 발송 과정에서 확인되는 즉시 삭제</li>
                 <li><strong className="font-medium text-foreground">인증 쿠키:</strong> 로그아웃 또는 세션 만료 시까지</li>
                 <li><strong className="font-medium text-foreground">접속과 오류 기록:</strong> 보안과 장애 대응에 필요한 기간 또는 관계 법령과 인프라 제공자의 정책에 따른 기간</li>
               </ul>
-              <p>회원 탈퇴 시 인증 계정과 연결된 프로필, 풀이, 친구, 스터디, 댓글 및 연동 정보를 데이터베이스에서 삭제합니다. 전자적 파일은 복구하기 어려운 방법으로 삭제하며, 법령상 보존 의무가 있는 정보는 별도로 분리해 정해진 기간 후 파기합니다.</p>
+              <p>회원 탈퇴 시 인증 계정과 연결된 프로필, 풀이, 메모, 친구, 스터디, 댓글 및 연동 정보를 데이터베이스에서 삭제합니다. 이용자가 방장인 스터디룸은 가장 먼저 참여한 다른 구성원에게 방장이 넘어가며, 다른 구성원이 없는 스터디룸은 함께 삭제합니다. 전자적 파일은 복구하기 어려운 방법으로 삭제하며, 법령상 보존 의무가 있는 정보는 별도로 분리해 정해진 기간 후 파기합니다.</p>
             </PolicySection>
 
             <PolicySection id="services" number={4} title="제3자 제공 및 외부 서비스 이용">

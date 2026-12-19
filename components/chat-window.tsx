@@ -55,6 +55,9 @@ export function ChatWindow({
   onLeft(): void
 }) {
   const [value, setValue] = useState("")
+  // 서버가 "보낼 수 없음"이라고 했거나(can_send=false) 보내다가 권한 오류가 났으면 입력칸 대신 안내를 보인다.
+  const [sendBlocked, setSendBlocked] = useState(false)
+  const blocked = room.can_send === false || sendBlocked
   const [pending, setPending] = useState<PendingMessage[]>([])
   const [loadingOlder, setLoadingOlder] = useState(false)
   const [renaming, setRenaming] = useState(false)
@@ -109,10 +112,16 @@ export function ChatWindow({
   }
 
   async function deliver(pendingId: string, body: string) {
-    const result = await sendChatMessage(room.id, body).catch(() => ({ ok: false as const, message: "메시지를 보내지 못했어요." }))
+    const result = await sendChatMessage(room.id, body).catch(() => ({ ok: false as const, message: "메시지를 보내지 못했어요.", retry: true }))
     if (result.ok) {
       setPending((current) => current.filter((item) => item.id !== pendingId))
       onSent(result.message)
+      return
+    }
+    // 권한이 없어 다시 보내도 안 되면 말풍선을 지우고 입력칸을 막는다("다시 보내기"를 권하지 않는다).
+    if (result.retry === false) {
+      setPending((current) => current.filter((item) => item.id !== pendingId))
+      setSendBlocked(true)
       return
     }
     setPending((current) => current.map((item) => item.id === pendingId ? { ...item, failed: true } : item))
@@ -277,6 +286,11 @@ export function ChatWindow({
         ))}
       </div>
 
+      {blocked ? (
+        <p role="status" className="border-t p-3 text-center text-xs text-muted-foreground">
+          {room.is_group ? "이 대화에는 더 이상 메시지를 보낼 수 없어요." : "친구가 아니어서 메시지를 보낼 수 없어요."}
+        </p>
+      ) : (
       <form onSubmit={submit} className="flex gap-1.5 border-t p-2">
         <Input
           value={value}
@@ -291,6 +305,7 @@ export function ChatWindow({
         />
         <Button type="submit" size="icon-sm" aria-label="보내기" disabled={!value.trim()}><Send /></Button>
       </form>
+      )}
 
       {room.is_group && (
         <NewChatDialog

@@ -39,6 +39,7 @@ export default async function ExtensionConnectPage({ searchParams }: { searchPar
             signedIn={Boolean(user)}
             accountLabel={profile?.handle ? `${profile.nickname || profile.handle} (@${profile.handle})` : profile?.nickname}
             request={{ installationId, deviceName, redirectUri: redirect.url.toString(), state, codeChallenge }}
+            signInFailed={Boolean(first(params.error))}
           />
         ) : (
           <div className="w-full max-w-md rounded-3xl bg-card p-7 text-center shadow-raised ring-1 ring-foreground/[0.055]">

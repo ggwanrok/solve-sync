@@ -93,7 +93,7 @@ function ProblemList({ id, problems, open, loading, onRetry }: { id: string; pro
         <div className="border-t bg-muted/30 px-4 py-3">
           <p className="mb-2 text-xs font-medium text-muted-foreground">카운트된 문제</p>
           {loading ? (
-            <div className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />문제 목록을 불러오는 중...</div>
+            <div className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />문제 목록을 불러오는 중</div>
           ) : problems === null ? (
             <div role="alert" className="flex items-center justify-between gap-3 py-1 text-xs text-muted-foreground">
               문제 목록을 불러오지 못했어요.
@@ -242,7 +242,7 @@ function HistoryMemberRow({
         <div className="flex min-w-0 items-center gap-2.5">
           <UserAvatar name={name} imageUrl={member.profile?.avatar_url} className="size-8" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{name}{member.role === "leader" && <Crown className="ml-1 inline size-3.5 align-[-2px] text-muted-foreground" aria-label="방장" />}</p>
+            <p className="truncate text-sm font-medium">{name}</p>
             <p className="truncate text-[11px] text-muted-foreground">{member.profile?.handle && `@${member.profile.handle}`}</p>
           </div>
         </div>
@@ -585,7 +585,7 @@ export function StudyProgress({
           </div>
           {/* 로딩 카드는 처음 한 번만. 이후 페이지를 넘기는 동안은 목록을 흐리게 두어 높이가 접혔다 펴지지 않게 한다. */}
           {loadingHistory && !historyLoaded ? (
-            <Card><CardContent className="flex min-h-48 items-center justify-center gap-2 p-6 text-sm text-muted-foreground"><LoaderCircle className="size-5 animate-spin" />지난 기록을 불러오는 중...</CardContent></Card>
+            <Card><CardContent className="flex min-h-48 items-center justify-center gap-2 p-6 text-sm text-muted-foreground"><LoaderCircle className="size-5 animate-spin" />지난 기록을 불러오는 중</CardContent></Card>
           ) : !historyLoaded ? (
             <Card>
               <CardContent role="alert" className="flex min-h-48 flex-col items-center justify-center gap-3 p-6 text-sm text-muted-foreground">

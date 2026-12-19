@@ -5,7 +5,7 @@ import { RefreshCw, UserRound } from "lucide-react"
 import { MotionConfig } from "motion/react"
 import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
-import { Suspense, useState } from "react"
+import { Suspense, useCallback, useState } from "react"
 import { Logo } from "@/components/logo"
 import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils"
 import type { StudyNotificationInbox } from "@/lib/study-notification"
 import { CountBadge } from "@/components/count-badge"
 import { allowLeave, confirmLeave } from "@/lib/leave-guard"
+import { authenticatedFetch } from "@/lib/authenticated-fetch"
 
 export type ShellUser = AccountUser & { pendingFriendRequestCount: number }
 
@@ -128,6 +129,25 @@ function ProfileMenu({ user, contributions, refreshLabel, refreshPending, onRefr
 
 export function AppShell({ children, user, contributions, notificationInbox }: { children: React.ReactNode; user: ShellUser; contributions: ContributionDay[]; notificationInbox: StudyNotificationInbox }) {
   const [refreshPending, setRefreshPending] = useState(false)
+  // 알림함과 받은 친구 요청 수. 서버가 레이아웃을 새로 그리면(탭으로 돌아올 때 등) 그 값을 따르고,
+  // 벨을 열거나 알림을 읽으면 이 둘만 새로 받는다(페이지 전체를 다시 그리지 않게).
+  const [seed, setSeed] = useState({ inbox: notificationInbox, pendingFriendRequestCount: user.pendingFriendRequestCount })
+  const [live, setLive] = useState(seed)
+  if (seed.inbox !== notificationInbox || seed.pendingFriendRequestCount !== user.pendingFriendRequestCount) {
+    const next = { inbox: notificationInbox, pendingFriendRequestCount: user.pendingFriendRequestCount }
+    setSeed(next)
+    setLive(next)
+  }
+  const refreshLive = useCallback(async () => {
+    try {
+      const response = await authenticatedFetch("/api/notifications")
+      if (!response.ok) return
+      const result = await response.json() as { inbox: StudyNotificationInbox; pendingFriendRequestCount: number }
+      setLive({ inbox: result.inbox, pendingFriendRequestCount: result.pendingFriendRequestCount })
+    } catch {
+      // 지금 보이는 값을 그대로 둔다.
+    }
+  }, [])
   const pathname = usePathname()
   const refreshLabel = pathname === "/"
     ? "대시보드"
@@ -157,6 +177,8 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
     <MotionConfig reducedMotion="user">
     <ExtensionConnectionProvider accountId={user.id} devices={user.extensionDevices}>
       <div className="flex min-h-screen flex-col bg-background">
+        {/* 키보드로 쓰는 사람이 위 메뉴를 다 지나지 않고 본문으로 건너뛸 수 있게 한다(Tab을 처음 누르면 보인다) */}
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:ring-2 focus:ring-ring">본문으로 건너뛰기</a>
         <header className="sticky top-0 z-30 border-b border-border/55 bg-card">
           <div className="flex h-16 items-center gap-2 px-3 sm:gap-4 sm:px-4 md:px-6 lg:px-8">
             <Link href="/" aria-label="SolveSync 대시보드" className="shrink-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -164,7 +186,7 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
               <Logo className="hidden sm:flex" />
             </Link>
             <div className="hidden h-full lg:block">
-              <NavLinks pendingFriendRequestCount={user.pendingFriendRequestCount} />
+              <NavLinks pendingFriendRequestCount={live.pendingFriendRequestCount} />
             </div>
             <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
               <ExtensionConnectionMenu />
@@ -183,17 +205,17 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
                   새로고침
                 </Button>
               )}
-              <NotificationCenter inbox={notificationInbox} />
+              <NotificationCenter inbox={live.inbox} onRefresh={() => void refreshLive()} />
               <div className="hidden sm:block"><ThemeToggle /></div>
               <ProfileMenu user={user} contributions={contributions} refreshLabel={refreshLabel} refreshPending={refreshPending} onRefresh={refreshCurrentPage} />
             </div>
           </div>
           <div className="border-t border-border/35 px-2 sm:px-4 lg:hidden">
-            <NavLinks pendingFriendRequestCount={user.pendingFriendRequestCount} />
+            <NavLinks pendingFriendRequestCount={live.pendingFriendRequestCount} />
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 md:px-6 lg:px-8">
+        <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none md:px-6 lg:px-8">
           <div key={pathname} className="app-page-enter">{children}</div>
         </main>
         <footer className="px-4 pb-6 text-center text-xs text-muted-foreground md:px-6 lg:px-8">

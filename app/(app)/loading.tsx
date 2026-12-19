@@ -4,7 +4,7 @@ import { PageSkeleton, SkeletonBlock, SkeletonCard } from "@/components/page-ske
 export default function DashboardLoading() {
   return (
     <PageSkeleton>
-      <SkeletonBlock className="h-[23rem] bg-hero lg:h-[12.5rem]" />
+      <SkeletonBlock className="h-[23rem] bg-hero sm:h-[20.5rem] lg:h-[12.5rem]" />
       <SkeletonCard>
         <SkeletonBlock className="h-5 w-32" />
         <SkeletonBlock className="h-16" />

@@ -21,6 +21,7 @@ export function NewChatDialog({
   submitLabel,
   showNameField,
   onSubmit,
+  onNavigate,
 }: {
   open: boolean
   onOpenChange(open: boolean): void
@@ -29,6 +30,8 @@ export function NewChatDialog({
   submitLabel: string
   showNameField: boolean
   onSubmit(friends: ChatFriend[], name: string | null): Promise<void>
+  // 대화상자 안 링크로 다른 화면에 갈 때 채팅 덮개도 닫게 한다(휴대폰)
+  onNavigate?: () => void
 }) {
   const [friends, setFriends] = useState<ChatFriend[] | null>(null)
   // 친구 목록 조회 실패를 "친구가 없음"과 구분한다. attempt를 올리면 다시 불러온다.
@@ -124,7 +127,7 @@ export function NewChatDialog({
               <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />불러오는 중</p>
             ) : friends.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                1:1·그룹 대화는 친구와 할 수 있어요. <Link href="/friends" className="text-primary underline-offset-4 hover:underline" onClick={close}>친구 페이지로</Link>
+                1:1·그룹 대화는 친구와 할 수 있어요. <Link href="/friends" className="text-primary underline-offset-4 hover:underline" onClick={() => { close(); onNavigate?.() }}>친구 페이지로</Link>
               </p>
             ) : visible.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">{query.trim() ? "검색 결과가 없어요." : "초대할 수 있는 친구가 없어요."}</p>

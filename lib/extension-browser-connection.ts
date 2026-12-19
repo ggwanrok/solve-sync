@@ -1,4 +1,6 @@
 const DEFAULT_EXTENSION_ID = "dgghaooaokpafdhjgieajelgbilacmkd"
+// 연동 방법 페이지와 시작 안내가 함께 쓰는 웹 스토어 주소
+export const CHROME_WEB_STORE_URL = `https://chromewebstore.google.com/detail/solvesync/${DEFAULT_EXTENSION_ID}?hl=ko`
 const EXTENSION_RESPONSE_TIMEOUT_MS = 10_000
 
 export type ExtensionDevice = {
@@ -57,9 +59,10 @@ export const extensionBrowserStatusCopy: Record<ExtensionBrowserStatus, { label:
     label: "다시 연결 필요",
     description: "기존 연결을 사용할 수 없어요. SolveSync 확장 프로그램을 열고 ‘계정 다시 연결’을 눌러 주세요.",
   },
+  // 사실상 "설치 안 됨"이다(이 브라우저에 확장 프로그램이 없다).
   "not-detected": {
-    label: "확인할 수 없음",
-    description: "이 브라우저에서 확장 프로그램을 감지하지 못했어요. 데스크톱 Chrome에서 SolveSync 확장 프로그램을 열어 연결 상태를 확인해 주세요.",
+    label: "설치 필요",
+    description: "이 브라우저에서 SolveSync 확장 프로그램을 찾지 못했어요. 설치하지 않았다면 연동 방법을 확인해 주세요.",
   },
   timeout: {
     label: "응답 지연",
@@ -72,7 +75,7 @@ export const extensionBrowserStatusCopy: Record<ExtensionBrowserStatus, { label:
 }
 
 export function registeredExtensionDevicesLabel(count: number | null) {
-  return count === null ? "계정에 등록된 기기 확인 불가" : `계정에 등록된 기기 ${count}개`
+  return count === null ? "계정에 연결된 기기 확인 불가" : `계정에 연결된 기기 ${count}대`
 }
 
 function responseStatus(response: ExternalConnectionResponse | undefined, accountId: string): ExtensionBrowserStatus {

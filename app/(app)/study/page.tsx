@@ -35,8 +35,8 @@ const PAGE_SIZE = 12
 
 export const metadata: Metadata = { title: "스터디룸 | SolveSync" }
 
-// 첫 판: 참여 중인 방마다 이번 주기(오늘 또는 이번 주)에 내가 채운 문제 수. 방 상세와 같은 함수로 센다.
-// 순서는 참여 중인 스터디룸 목록과 같다(내가 정한 순서). 진행도를 못 받은 방은 null로 둔다.
+// 첫 판: 참여 중인 방마다 이번 주기(오늘 또는 이번 주)에 내가 채운 문제 수. 방 상세와 같은 기준으로 한 번에 센다
+// (my_study_goal_progress). 순서는 참여 중인 스터디룸 목록과 같다(내가 정한 순서). 진행도를 못 받으면 null로 둔다.
 async function loadJoinedRoomProgress(supabase: Awaited<ReturnType<typeof getViewer>>["supabase"], userId: string): Promise<JoinedRoomProgress[] | null> {
   const { data, error } = await supabase.rpc("study_room_directory", {
     directory_field: "title",
@@ -51,18 +51,17 @@ async function loadJoinedRoomProgress(supabase: Awaited<ReturnType<typeof getVie
     return null
   }
   const rooms = (data as unknown as StudyRoomDirectory | null)?.rooms || []
-  const progress = await Promise.all(rooms.map((room) => supabase.rpc("study_member_goal_progress", { target_study: room.id })))
-  return rooms.map((room, index) => {
-    const { data: rows, error: progressError } = progress[index]
-    const mine = (rows as Array<{ user_id: string; solved_count: number }> | null)?.find((row) => row.user_id === userId)
-    return {
-      id: room.id,
-      name: room.name,
-      period: room.goal_period,
-      goal: room.goal_count,
-      solved: progressError ? null : Number(mine?.solved_count ?? 0),
-    }
-  })
+  if (!rooms.length) return []
+  const { data: progressRows, error: progressError } = await supabase.rpc("my_study_goal_progress")
+  if (progressError) console.error("study goal progress lookup failed", { userId, message: progressError.message })
+  const solvedByRoom = new Map((progressRows as Array<{ study_id: string; solved_count: number }> | null)?.map((row) => [row.study_id, Number(row.solved_count)]) ?? [])
+  return rooms.map((room) => ({
+    id: room.id,
+    name: room.name,
+    period: room.goal_period,
+    goal: room.goal_count,
+    solved: progressError ? null : solvedByRoom.get(room.id) ?? 0,
+  }))
 }
 
 function StudyHero({ rooms, todaySolved }: { rooms: JoinedRoomProgress[]; todaySolved: number }) {

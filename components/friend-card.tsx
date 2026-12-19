@@ -2,7 +2,6 @@
 
 import { useActionTransition } from "@/lib/use-pending-action"
 import { Trash2 } from "lucide-react"
-import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 import { removeFriend } from "@/app/actions"
@@ -11,6 +10,7 @@ import { ConfirmPopover } from "@/components/confirm-popover"
 import { MemberProfileDialog } from "@/components/member-profile-dialog"
 import { UserAvatar } from "@/components/user-avatar"
 import { Button } from "@/components/ui/button"
+import { koreanMessage } from "@/lib/korean-message"
 
 export type FriendCardProfile = {
   id: string
@@ -21,7 +21,6 @@ export type FriendCardProfile = {
 }
 
 export function FriendCard({ friend, contributions }: { friend: FriendCardProfile; contributions: ContributionDay[] }) {
-  const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [pending, startTransition] = useActionTransition()
   const name = friend.nickname || friend.handle
@@ -35,9 +34,8 @@ export function FriendCard({ friend, contributions }: { friend: FriendCardProfil
           return
         }
         toast.success(`${name}님을 친구 목록에서 삭제했어요.`)
-        router.refresh()
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "친구를 삭제하지 못했어요.")
+        toast.error(koreanMessage(error, "친구를 삭제하지 못했어요."))
       }
     })
   }

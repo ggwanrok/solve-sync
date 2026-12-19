@@ -5,7 +5,7 @@ export default function StudyRoomLoading() {
   return (
     <PageSkeleton>
       <SkeletonBlock className="h-9 w-32" />
-      <SkeletonBlock className="h-[25.5rem] bg-hero lg:h-[13.5rem]" />
+      <SkeletonBlock className="h-[25.5rem] bg-hero sm:h-[19.875rem] lg:h-[13.5rem]" />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-3 lg:col-span-2">
           <SkeletonBlock className="h-9 w-48" />

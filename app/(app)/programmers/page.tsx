@@ -4,13 +4,13 @@ import { ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ExtensionBrowserStatusPanel } from "@/components/extension-browser-connection"
+import { CHROME_WEB_STORE_URL } from "@/lib/extension-browser-connection"
 
 export const metadata: Metadata = {
   title: "연동 방법 | SolveSync",
   description: "SolveSync Chrome 확장 프로그램을 설치하고 프로그래머스와 백준 풀이를 자동으로 기록하는 방법이에요.",
 }
 
-const CHROME_WEB_STORE_URL = "https://chromewebstore.google.com/detail/solvesync/dgghaooaokpafdhjgieajelgbilacmkd?hl=ko&utm_source=ext_sidebar"
 
 // 웹 스토어와 확장 프로그램 화면이 이미 알려 주는 클릭은 다시 풀어 쓰지 않는다. 사용자가 헷갈리는 곳만 적는다.
 const installSteps = [

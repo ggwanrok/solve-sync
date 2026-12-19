@@ -4,7 +4,7 @@ import { PageSkeleton, SkeletonBlock, SkeletonCard } from "@/components/page-ske
 export default function StudyDirectoryLoading() {
   return (
     <PageSkeleton>
-      <SkeletonBlock className="h-[25rem] bg-hero lg:h-[14.25rem]" />
+      <SkeletonBlock className="h-[25rem] bg-hero sm:h-[22.25rem] lg:h-[14.25rem]" />
       <SkeletonCard>
         <SkeletonBlock className="h-11 w-full" />
       </SkeletonCard>
