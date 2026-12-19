@@ -5,7 +5,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3
 export const CONNECTION_CODE_TTL_MS = 5 * 60_000
 export const MAX_EXTENSION_CONNECTIONS = 5
 export const EXTENSION_CONNECTION_LIMIT_ERROR = "EXTENSION_CONNECTION_LIMIT_REACHED"
-export const EXTENSION_CONNECTION_LIMIT_MESSAGE = `브라우저는 계정당 최대 ${MAX_EXTENSION_CONNECTIONS}개까지 연동할 수 있어요. 기존 연동을 해제한 뒤 다시 시도해 주세요.`
+export const EXTENSION_CONNECTION_LIMIT_MESSAGE = `기기는 계정당 최대 ${MAX_EXTENSION_CONNECTIONS}대까지 연결할 수 있어요. 마이페이지에서 쓰지 않는 기기의 연결을 해제한 뒤 다시 시도해 주세요.`
 
 export function canConnectExtensionInstallation(currentInstallationIds: string[], installationId: string) {
   return currentInstallationIds.includes(installationId) || currentInstallationIds.length < MAX_EXTENSION_CONNECTIONS

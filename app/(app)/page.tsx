@@ -19,7 +19,7 @@ export default async function DashboardPage() {
     getDashboardSolves(),
     getDashboardRanking(),
     getDashboardSummary(),
-    // 랭킹에서 연 프로필에 "대화하기"와 "친구 신청" 중 무엇을 보여 줄지 정한다. 실패하면 버튼 없이 보여 준다.
+    // 랭킹에서 연 프로필에 "대화하기"와 "친구 요청" 중 무엇을 보여 줄지 정한다. 실패하면 버튼 없이 보여 준다.
     supabase.from("friendships").select("friend_id").eq("user_id", user.id),
   ])
   const friendIds = friendsResult.error ? null : friendsResult.data.map((row) => row.friend_id as string)
@@ -28,7 +28,9 @@ export default async function DashboardPage() {
     <div className="page-container">
       {!profile?.guide_completed_at && <GettingStartedGuide deviceConnected={(extensions?.length ?? 0) > 0} />}
       {!summary && <p role="alert" className="text-sm text-destructive">학습 통계를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>}
+      {/* 새 풀이가 들어오면(탭으로 돌아올 때 새로 받음) 목록 상태를 새로 시작해, 위 숫자와 아래 목록이 어긋나지 않게 한다. */}
       <DashboardRankings
+        key={summary?.totalSolved ?? "none"}
         initialResult={rankingResult}
         viewerId={user.id}
         viewerName={profile?.nickname || profile?.handle || ""}
@@ -36,7 +38,7 @@ export default async function DashboardPage() {
         friendIds={friendIds}
         summary={summary ? { totalSolved: summary.totalSolved, currentStreak: summary.currentStreak } : null}
       >
-        <DashboardSolvesCard initialResult={solvesResult} />
+        <DashboardSolvesCard key={summary?.totalSolved ?? "none"} initialResult={solvesResult} />
       </DashboardRankings>
     </div>
   )

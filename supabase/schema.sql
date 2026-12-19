@@ -803,7 +803,7 @@ begin
   if not exists(select 1 from public.study_members member where member.study_id = target_study and member.user_id = auth.uid()) then return; end if;
   return query
   with member_solves as (
-    select member.user_id, count(distinct event.problem_id)::bigint as solved_count
+    select member.user_id, count(distinct (event.platform, event.problem_id))::bigint as solved_count
     from public.study_members member
     left join public.solve_events event on event.user_id = member.user_id
       and event.accepted_at >= (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')
@@ -850,10 +850,10 @@ begin
             + case when room.goal_period = 'daily' then interval '1 day' else interval '1 week' end) at time zone 'Asia/Seoul' as period_end
       ) period
       left join lateral (
-        select count(distinct event.problem_id)::bigint as solved_count
+        select count(distinct (event.platform, event.problem_id))::bigint as solved_count
         from public.solve_events event
         where event.user_id = member.user_id and coalesce(event.difficulty, 0) >= room.min_difficulty
-          and event.accepted_at >= greatest(period.period_start, member.joined_at) and event.accepted_at < period.period_end
+          and event.accepted_at >= period.period_start and event.accepted_at < period.period_end
       ) progress on true
       where member.joined_at < period.period_end and room.created_at < period.period_end
     ) candidate
@@ -878,10 +878,10 @@ begin
           date_trunc(case when room.goal_period = 'daily' then 'day' else 'week' end, local_run_at) at time zone 'Asia/Seoul' as period_end
       ) period
       left join lateral (
-        select count(distinct event.problem_id)::bigint as solved_count
+        select count(distinct (event.platform, event.problem_id))::bigint as solved_count
         from public.solve_events event
         where event.user_id = member.user_id and coalesce(event.difficulty, 0) >= room.min_difficulty
-          and event.accepted_at >= greatest(period.period_start, member.joined_at) and event.accepted_at < period.period_end
+          and event.accepted_at >= period.period_start and event.accepted_at < period.period_end
       ) progress on true
       where (room.goal_period = 'daily'
           or (room.goal_period = 'weekly' and extract(isodow from local_run_at) = 1))
@@ -1102,13 +1102,35 @@ create or replace function public.leave_study_room(target_study uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
-  if exists(select 1 from study_rooms where id = target_study and owner_id = auth.uid()) then raise exception '방장은 방을 나갈 수 없어요. 스터디룸을 삭제해 주세요.'; end if;
+  if exists(select 1 from study_rooms where id = target_study and owner_id = auth.uid()) then raise exception '방장은 다른 멤버에게 방장을 넘긴 뒤 나갈 수 있어요. 혼자라면 스터디룸을 삭제해 주세요.'; end if;
   if not exists(select 1 from study_members where study_id = target_study and user_id = auth.uid()) then raise exception '참여 중인 스터디룸이 아니에요.'; end if;
   update study_membership_history set left_at = now()
   where study_id = target_study and user_id = auth.uid() and left_at is null;
   delete from study_members where study_id = target_study and user_id = auth.uid();
 end;
 $$;
+
+-- 방장 넘기기. 넘긴 뒤에는 방을 나갈 수 있다.
+create or replace function public.transfer_study_room_ownership(target_study uuid, new_owner uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception '로그인이 필요해요.' using errcode = '42501'; end if;
+  if not exists(select 1 from study_rooms where id = target_study and owner_id = auth.uid()) then
+    raise exception '방장만 방장을 넘길 수 있어요.';
+  end if;
+  if new_owner = auth.uid() then raise exception '이미 방장이에요.'; end if;
+  if not exists(select 1 from study_members where study_id = target_study and user_id = new_owner) then
+    raise exception '이 스터디룸 멤버에게만 넘길 수 있어요.';
+  end if;
+  update study_rooms set owner_id = new_owner where id = target_study;
+  update study_members set role = case when user_id = new_owner then 'leader' else 'member' end
+  where study_id = target_study and user_id in (auth.uid(), new_owner);
+  update study_membership_history set role = case when user_id = new_owner then 'leader' else 'member' end
+  where study_id = target_study and user_id in (auth.uid(), new_owner) and left_at is null;
+end;
+$$;
+revoke execute on function public.transfer_study_room_ownership(uuid, uuid) from public, anon;
+grant execute on function public.transfer_study_room_ownership(uuid, uuid) to authenticated;
 
 create or replace function public.study_member_goal_progress(target_study uuid)
 returns table(user_id uuid, solved_count bigint)
@@ -1118,7 +1140,7 @@ begin
   if not public.is_study_member(target_study) then raise exception '스터디 멤버만 진행 현황을 볼 수 있어요.'; end if;
   select goal_period, min_difficulty into target_period, target_min_difficulty from study_rooms where id = target_study;
   return query
-  select sm.user_id, count(distinct se.problem_id)::bigint
+  select sm.user_id, count(distinct (se.platform, se.problem_id))::bigint
   from study_members sm
   left join solve_events se on se.user_id = sm.user_id
     and coalesce(se.difficulty, 0) >= target_min_difficulty
@@ -1199,7 +1221,7 @@ begin
     profile.handle,
     profile.nickname,
     profile.avatar_url,
-    count(distinct event.problem_id)::bigint as solved_count
+    count(distinct (event.platform, event.problem_id))::bigint as solved_count
   from periods
   join study_membership_history history
     on history.study_id = target_study
@@ -1293,7 +1315,7 @@ begin
   select * into target_room from study_rooms where id = target_study;
   if target_room.id is null then return jsonb_build_object('room', null); end if;
   select exists(select 1 from study_members member where member.study_id = target_study and member.user_id = current_user_id) into is_member;
-  can_view := not target_room.is_private or is_member or exists(select 1 from study_room_access access where access.study_id = target_study and access.user_id = current_user_id);
+  can_view := not target_room.is_private or is_member or public.has_study_room_access(target_study);
   if not can_view then
     return jsonb_build_object('room', jsonb_build_object('id', target_room.id, 'name', target_room.name, 'isPrivate', true), 'members', '[]'::jsonb, 'progress', '[]'::jsonb, 'isMember', false, 'canView', false, 'currentPeriod', null);
   end if;
@@ -1307,7 +1329,7 @@ begin
   if is_member then
     select coalesce(jsonb_agg(jsonb_build_object('userId', progress.user_id, 'solvedCount', progress.solved_count) order by progress.user_id), '[]'::jsonb)
     into progress_json from (
-      select member.user_id, count(distinct event.problem_id)::bigint as solved_count
+      select member.user_id, count(distinct (event.platform, event.problem_id))::bigint as solved_count
       from study_members member
       left join solve_events event on event.user_id = member.user_id
         and coalesce(event.difficulty, 0) >= target_room.min_difficulty
@@ -1358,7 +1380,7 @@ begin
       total_periods - period_offset + 1 as period_number from periods
   ), history_rows as (
     select period.period_start, period.period_end, period.period_number, history.user_id, history.role,
-      profile.handle, profile.nickname, profile.avatar_url, count(distinct event.problem_id)::bigint as solved_count
+      profile.handle, profile.nickname, profile.avatar_url, count(distinct (event.platform, event.problem_id))::bigint as solved_count
     from period_bounds period
     join study_membership_history history on history.study_id = target_study and history.joined_at < period.period_end and coalesce(history.left_at, 'infinity'::timestamptz) > period.period_start
     join profiles profile on profile.id = history.user_id
@@ -1803,7 +1825,7 @@ as $$
     left join user_aggregates aggregate on aggregate.user_id = profile.id
     left join type_aggregates selected on selected.user_id = profile.id
       and selected.problem_type = (select problem_type from selected_type)
-    where profile.handle is not null
+    where profile.handle is not null and selected.user_id is not null
   ),
   ranked as (
     select
@@ -1930,6 +1952,32 @@ $$;
 revoke execute on function public.is_chat_member(uuid) from public, anon;
 grant execute on function public.is_chat_member(uuid) to authenticated;
 
+-- 1:1 대화는 친구 사이에서만 보낸다. 그룹 대화는 멤버면 보낸다.
+create or replace function public.can_send_chat_message(target_room_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.chat_rooms room
+    where room.id = target_room_id
+      and (
+        room.is_group
+        or exists (
+          select 1
+          from public.chat_members other
+          join public.friendships friendship
+            on friendship.user_id = auth.uid() and friendship.friend_id = other.user_id
+          where other.room_id = room.id and other.user_id <> auth.uid()
+        )
+      )
+  );
+$$;
+revoke execute on function public.can_send_chat_message(uuid) from public, anon;
+grant execute on function public.can_send_chat_message(uuid) to authenticated;
+
 alter table public.chat_rooms enable row level security;
 alter table public.chat_members enable row level security;
 alter table public.chat_messages enable row level security;
@@ -1948,7 +1996,7 @@ create policy "chat messages are visible to members" on public.chat_messages
 
 drop policy if exists "members send their own chat messages" on public.chat_messages;
 create policy "members send their own chat messages" on public.chat_messages
-  for insert to authenticated with check (sender_id = auth.uid() and public.is_chat_member(room_id));
+  for insert to authenticated with check (sender_id = auth.uid() and public.is_chat_member(room_id) and public.can_send_chat_message(room_id));
 
 -- RPC ---------------------------------------------------------------
 

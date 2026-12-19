@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { usePendingAction } from "@/lib/use-pending-action"
 import { authenticatedFetch } from "@/lib/authenticated-fetch"
+import { koreanMessage } from "@/lib/korean-message"
 
 type SearchProfile = {
   id: string
@@ -38,6 +39,8 @@ export function FriendRequestForm() {
   }, [panelOpen])
   const request = usePendingAction()
   const normalizedHandle = query.trim().replace(/^@+/, "")
+  const exactMatch = searchStatus === "done" && results.some((profile) => profile.handle === normalizedHandle)
+  const [strippedInput, setStrippedInput] = useState(false)
 
   useEffect(() => {
     if (!normalizedHandle) return
@@ -75,7 +78,7 @@ export function FriendRequestForm() {
       formData.set("handle", handle)
       const result = await sendFriendRequest(formData)
 
-      if (result.status === "sent") {
+      if (result.status === "sent" || result.status === "accepted") {
         setQuery("")
         setResults([])
         setSearchStatus("idle")
@@ -86,7 +89,7 @@ export function FriendRequestForm() {
         toast.error(result.message)
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "친구 요청을 보내지 못했어요.")
+      toast.error(koreanMessage(error, "친구 요청을 보내지 못했어요."))
     } finally {
       setPendingHandle(null)
       request.finish()
@@ -100,6 +103,8 @@ export function FriendRequestForm() {
 
   function updateQuery(value: string) {
     const sanitized = value.toLowerCase().replace(/[^@a-z0-9_]/g, "")
+    // 아이디에 쓸 수 없는 글자(한글, 점, 공백 등)를 지웠으면 이유를 알려 준다.
+    setStrippedInput(sanitized.length < value.toLowerCase().length)
     const nextQuery = sanitized.startsWith("@")
       ? `@${sanitized.slice(1).replace(/@/g, "")}`
       : sanitized.replace(/@/g, "")
@@ -128,11 +133,12 @@ export function FriendRequestForm() {
             required
           />
         </div>
-        <Button type="button" className="gap-2" disabled={!normalizedHandle || pendingHandle !== null} aria-busy={pendingHandle !== null && pendingHandle === normalizedHandle} onClick={() => void requestFriend(normalizedHandle)}>
+        <Button type="button" className="gap-2" disabled={!exactMatch || pendingHandle !== null} aria-busy={pendingHandle !== null && pendingHandle === normalizedHandle} onClick={() => void requestFriend(normalizedHandle)}>
           <UserPlus className="size-4" />
-          친구 신청
+          친구 요청
         </Button>
       </form>
+      {strippedInput && <p className="mt-1.5 text-xs text-muted-foreground">아이디는 영문 소문자, 숫자, 밑줄(_)만 쓸 수 있어요.</p>}
 
       {panelOpen && normalizedHandle && searchStatus !== "idle" && (
         <div className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-2xl bg-card shadow-overlay ring-1 ring-foreground/[0.075]" aria-live="polite">
@@ -154,7 +160,7 @@ export function FriendRequestForm() {
                     </div>
                     <Button type="button" size="xs" variant="outline" onClick={() => void requestFriend(profile.handle)} disabled={pendingHandle !== null} aria-busy={pending}>
                       <UserPlus />
-                      친구 신청
+                      친구 요청
                     </Button>
                   </li>
                 )

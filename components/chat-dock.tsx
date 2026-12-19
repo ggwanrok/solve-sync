@@ -69,6 +69,11 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   const [activeKind, setActiveKind] = useState<WindowKind>("chat")
   const [tab, setTab] = useState<WindowKind>("chat")
   const [lounges, setLounges] = useState<LoungeSummary[] | null>(null)
+  // 처음 목록을 못 받았으면 빈 목록 대신 실패와 다시 시도를 보여 준다.
+  const [roomsFailed, setRoomsFailed] = useState(false)
+  const [loungesFailed, setLoungesFailed] = useState(false)
+  const panelRef = useRef<HTMLElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   const [windowShown, setWindowShown] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
   const [newChatOpen, setNewChatOpen] = useState(false)
@@ -128,6 +133,34 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     setWindowShown(false)
     slideTimerRef.current = window.setTimeout(() => setActiveId(null), WINDOW_SLIDE_MS)
   }, [])
+  // Esc: 대화창 안이면 대화창을, 목록 안이면 목록을 닫는다. 메뉴·대화상자는 밖(포털)에 그려져 여기서 닫지 않는다.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return
+      const focused = document.activeElement
+      if (windowShown && windowRef.current?.contains(focused)) {
+        closeWindow()
+      } else if (panelOpen && panelRef.current?.contains(focused)) {
+        setPanelOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
+  }, [closeWindow, panelOpen, windowShown])
+
+  // 휴대폰에서 화면을 덮는 대화창은 뒤로 가기로 닫는다. 같은 주소의 기록을 하나 쌓아 두고, X로 닫으면 그 기록을 걷어 낸다.
+  useEffect(() => {
+    if (desktop || !windowShown) return
+    window.history.pushState({ ...window.history.state, __chatWindow: true }, "")
+    const onPop = () => closeWindow()
+    window.addEventListener("popstate", onPop)
+    return () => {
+      window.removeEventListener("popstate", onPop)
+      if (window.history.state?.__chatWindow) window.history.back()
+    }
+  }, [closeWindow, desktop, windowShown])
+
   const markFresh = useCallback((ids: string[]) => {
     if (ids.length === 0) return
     setFreshIds((current) => [...new Set([...current, ...ids])])
@@ -152,7 +185,10 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
 
   const reloadRooms = useCallback(async () => {
     const next = await fetchChatRooms()
-    if (next) applyRooms(next)
+    if (next) {
+      applyRooms(next)
+      setRoomsFailed(false)
+    }
     return next
   }, [applyRooms])
 
@@ -222,7 +258,10 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
 
   const reloadLounges = useCallback(async () => {
     const next = await fetchLounges()
-    if (next) setLounges(next)
+    if (next) {
+      setLounges(next)
+      setLoungesFailed(false)
+    }
   }, [])
 
   const openLounge = useCallback((studyId: string) => {
@@ -248,8 +287,16 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     let active = true
     let healthy = false
     // 실시간 연결과 상관없이 처음 목록은 바로 불러온다.
-    void fetchChatRooms().then((next) => { if (active && next) applyRooms(next) })
-    void fetchLounges().then((next) => { if (active && next) setLounges(next) })
+    void fetchChatRooms().then((next) => {
+      if (!active) return
+      if (next) applyRooms(next)
+      else setRoomsFailed(true)
+    })
+    void fetchLounges().then((next) => {
+      if (!active) return
+      if (next) setLounges(next)
+      else setLoungesFailed(true)
+    })
 
     const onMessage = (message: ChatMessage) => {
       // 시스템 메시지(초대·나가기·이름 변경)는 방 정보가 바뀐 것이므로 목록을 새로 받는다.
@@ -406,7 +453,14 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
   const roomList = (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {loaded && listedRooms.length === 0 ? (
+        {!loaded && roomsFailed ? (
+          <div role="alert" className="flex flex-col items-center gap-3 px-5 py-10 text-center text-sm text-muted-foreground">
+            대화 목록을 불러오지 못했어요.
+            <Button type="button" variant="outline" size="sm" onClick={() => void reloadRooms()}>다시 시도</Button>
+          </div>
+        ) : !loaded ? (
+          <p className="loading-delayed px-5 py-10 text-center text-sm text-muted-foreground">불러오는 중</p>
+        ) : listedRooms.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-muted-foreground">아직 대화가 없어요.<br />새 채팅으로 친구와 대화를 시작해 보세요.</p>
         ) : (
           <ul>
@@ -425,7 +479,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{chatRoomTitle(room, viewerId)}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{room.last_message?.body || "첫 메시지를 보내보세요"}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{room.last_message?.body || "첫 메시지를 보내 보세요"}</span>
                   </span>
                   {room.unread_count > 0 && (
                     <CountBadge count={room.unread_count} />
@@ -446,7 +500,14 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
 
   const loungeList = (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      {lounges && lounges.length === 0 ? (
+      {lounges === null && loungesFailed ? (
+        <div role="alert" className="flex flex-col items-center gap-3 px-5 py-10 text-center text-sm text-muted-foreground">
+          라운지 목록을 불러오지 못했어요.
+          <Button type="button" variant="outline" size="sm" onClick={() => void reloadLounges()}>다시 시도</Button>
+        </div>
+      ) : lounges === null ? (
+        <p className="loading-delayed px-5 py-10 text-center text-sm text-muted-foreground">불러오는 중</p>
+      ) : lounges.length === 0 ? (
         <p className="px-5 py-10 text-center text-sm text-muted-foreground">
           참여 중인 스터디룸이 없어요.<br />
           <Link href="/study" className="text-primary underline-offset-4 hover:underline">스터디룸 둘러보기</Link>
@@ -588,6 +649,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
 
   const panel = (
     <section
+      ref={panelRef}
       aria-label="채팅 목록"
       inert={!desktop && !panelOpen}
       className={cn(
@@ -597,13 +659,12 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
           : cn("fixed inset-x-4 bottom-20 z-40 h-[70dvh] origin-bottom-right transition duration-200 ease-app motion-reduce:transition-none", collapseMotion),
       )}
     >
-      <div role="tablist" aria-label="채팅 종류" className="flex border-b px-2 pt-2">
+      <div role="group" aria-label="채팅 종류" className="flex border-b px-2 pt-2">
         {([["chat", "채팅", chatUnread], ["lounge", "스터디 라운지", loungeUnread]] as const).map(([value, label, unread]) => (
           <button
             key={value}
             type="button"
-            role="tab"
-            aria-selected={tab === value}
+            aria-pressed={tab === value}
             onClick={() => setTab(value)}
             className={cn(
               "relative flex flex-1 items-center justify-center gap-1.5 pb-2.5 pt-1 text-sm outline-none transition-colors focus-visible:text-foreground",
@@ -627,6 +688,25 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
 
   return (
     <>
+      {/* 여는 버튼을 목록보다 앞에 둔다. 화면 위치는 fixed라 그대로이고, 버튼에서 Tab을 누르면 바로 목록으로 들어간다. */}
+      <Button
+        type="button"
+        size="icon-lg"
+        className="fixed bottom-4 right-4 z-40 rounded-full shadow-overlay"
+        ref={toggleRef}
+        onClick={togglePanel}
+        aria-expanded={panelOpen}
+        aria-label={panelOpen ? "채팅 닫기" : totalUnread > 0 ? `채팅 열기, 안 읽은 메시지 ${totalUnread}개` : "채팅 열기"}
+      >
+        {panelOpen ? <X className="size-5" /> : <MessageCircle className="size-5" />}
+        {!panelOpen && totalUnread > 0 && (
+          <CountBadge
+            key={totalUnread}
+            count={totalUnread}
+            className="absolute -right-0.5 -top-0.5 animate-in zoom-in-50 ring-2 ring-background duration-200 ease-app motion-reduce:animate-none"
+          />
+        )}
+      </Button>
       {desktop ? (
         <div
           inert={!panelOpen}
@@ -644,23 +724,6 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
           {chatWindow}
         </>
       )}
-      <Button
-        type="button"
-        size="icon-lg"
-        className="fixed bottom-4 right-4 z-40 rounded-full shadow-overlay"
-        onClick={togglePanel}
-        aria-expanded={panelOpen}
-        aria-label={panelOpen ? "채팅 닫기" : totalUnread > 0 ? `채팅 열기, 안 읽은 메시지 ${totalUnread}개` : "채팅 열기"}
-      >
-        {panelOpen ? <X className="size-5" /> : <MessageCircle className="size-5" />}
-        {!panelOpen && totalUnread > 0 && (
-          <CountBadge
-            key={totalUnread}
-            count={totalUnread}
-            className="absolute -right-0.5 -top-0.5 animate-in zoom-in-50 ring-2 ring-background duration-200 ease-app motion-reduce:animate-none"
-          />
-        )}
-      </Button>
       {dialog}
     </>
   )

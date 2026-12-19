@@ -22,6 +22,8 @@ export async function sendChatMessage(roomId: string, body: string): Promise<Sen
     .single()
   if (error || !data) {
     console.error("chat message insert failed", { roomId, message: error?.message })
+    // 권한 오류(42501)는 다시 보내도 안 된다. 1:1 대화는 친구 사이에서만 보낼 수 있다(chat.sql can_send_chat_message).
+    if (error?.code === "42501") return { ok: false, message: "친구 사이에서만 1:1 대화를 보낼 수 있어요." }
     return { ok: false, message: "메시지를 보내지 못했어요." }
   }
 

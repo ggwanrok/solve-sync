@@ -20,8 +20,8 @@ export function HeroPanel({ titleId, title, subtitle, large = false, action, asi
         {/* 자리가 모자라면(모바일 방 상세의 알림 버튼) 버튼이 다음 줄로 내려간다 */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1 basis-64">
-            <h1 id={titleId} className={large ? "text-2xl font-bold tracking-[-0.03em] break-keep" : "text-[15px] font-medium text-hero-foreground/90"}>{title}</h1>
-            {subtitle && <div className="mt-1.5 text-sm leading-6 break-keep text-hero-foreground/80">{subtitle}</div>}
+            <h1 id={titleId} className={large ? "text-2xl font-bold tracking-[-0.03em] break-keep [overflow-wrap:anywhere]" : "text-[15px] font-medium text-hero-foreground/90"}>{title}</h1>
+            {subtitle && <div className="mt-1.5 text-sm leading-6 break-keep [overflow-wrap:anywhere] text-hero-foreground/80">{subtitle}</div>}
           </div>
           {action && <div className="shrink-0">{action}</div>}
         </div>
@@ -46,10 +46,11 @@ export function HeroUnit({ children }: { children: ReactNode }) {
   return <span className="ml-1 text-sm font-medium tracking-normal text-hero-foreground/80">{children}</span>
 }
 
-// 최근 16주 잔디를 흰색 농도로(.on-hero). 마지막 칸이 오늘이다.
-export function HeroGrass({ data }: { data: ContributionDay[] }) {
+// 최근 16주 잔디를 흰색 농도로(.on-hero). 마지막 칸이 오늘이다. 화면 낭독기에는 푼 날 수를 한 줄로 읽어 준다.
+export function HeroGrass({ data, label = "최근 16주" }: { data: ContributionDay[]; label?: string }) {
+  const activeDays = data.filter((day) => day.problems.length > 0).length
   return (
-    <div className="w-fit max-w-full">
+    <div role="img" aria-label={`${label} 중 ${activeDays}일 풀었어요`} className="w-fit max-w-full">
       <ContributionGraph data={data} labels={false} />
       <p className="mt-2 flex justify-between text-[11px] text-hero-foreground/80"><span>16주 전</span><span>오늘</span></p>
     </div>

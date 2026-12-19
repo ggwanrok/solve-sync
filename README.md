@@ -109,7 +109,7 @@ npm install
 
 기존 데이터베이스를 업데이트하는 경우 다중 기기 연결을 위해 먼저 `supabase/extension-multi-device.sql`을 실행하고, 계정당 연결을 5개로 제한하려면 `supabase/extension-connection-limit.sql`을 이어서 실행합니다. 익스텐션에서 문제 난이도와 알고리즘/SQL 유형을 저장하려면 `supabase/solve-event-difficulty.sql`, `supabase/solve-event-problem-type.sql`을 차례로 실행합니다. 문제 메모 항목을 간소화하려면 `supabase/simplify-problem-memos.sql`을 실행하고, 항목별 글자 수 제한에는 `supabase/problem-memo-length-limits.sql`, 풀이 성공 후 메모 열기 설정에는 `supabase/problem-memo-prompt.sql`을 이어서 실행합니다. 스터디룸 성능 개선을 적용하려면 `supabase/study-room-directory-pagination.sql`과 `supabase/study-room-detail-performance.sql`을 순서대로 실행한 뒤, 난이도 목표 기능을 위한 `supabase/study-difficulty-filter.sql`과 목록 필터를 위한 `supabase/study-directory-filters.sql`을 차례대로 실행합니다. 친구 삭제와 프로필 사진 저장소를 추가하려면 `supabase/profile-management.sql`을 실행하고, 친구 잔디 조회에는 `supabase/friend-contributions.sql`, 보낸 친구 요청 취소에는 `supabase/cancel-friend-request.sql`을 실행합니다. 프로필 한 줄 소개와 전체 랭킹 집계를 적용하려면 `supabase/profile-bio.sql`, `supabase/dashboard-ranking.sql` 순서로 실행합니다. 스터디 푸시 알림에는 `supabase/study-push-notifications.sql`을 실행하며, 기존 설치의 콕 재전송 제한을 10분으로 바꾸고 목표 달성자 제한을 없애려면 `supabase/study-poke-cooldown.sql`을 추가로 실행합니다. 앱 내 알림함과 오늘의 풀이왕에는 `supabase/in-app-study-notifications.sql`을 실행하고, 풀이왕을 목표 조건과 분리하려면 `supabase/study-daily-champion-independent-of-goal.sql`을 이어서 실행합니다. 목표 알림을 오후 6시, 목표 미달 알림을 다음 오전 6시에 분리하려면 `supabase/study-notification-schedule.sql`을 실행하고, 기존 설치에서 기간 정리 알림을 중단하려면 `supabase/remove-study-period-summary.sql`을 이어서 실행합니다. 그 밖의 필요한 기능 SQL을 적용한 다음 `supabase/security-hardening.sql`을 마지막에 실행합니다. 스터디 라운지 메시지를 실시간으로 동기화하려면 `supabase/study-comments-realtime.sql`을 실행합니다.
 
-스터디 라운지에서 `@닉네임` 멘션 알림을 사용하려면 기존 설치에 `supabase/study-comment-mentions.sql`을 추가로 실행합니다. 발신자와 대상자가 모두 해당 스터디 알림을 켠 경우에만 앱 알림과 웹 푸시가 생성됩니다.
+스터디 라운지에서 `@닉네임` 멘션 알림을 사용하려면 기존 설치에 `supabase/study-comment-mentions.sql`을 추가로 실행합니다. 대상자가 해당 스터디 알림을 켠 경우 앱 알림함에 쌓이고, 브라우저 푸시를 구독한 대상자에게는 웹 푸시도 보냅니다.
 
 기존 DB에서 SQL 풀이를 스터디 집계에 포함하려면 `supabase/solve-event-problem-type.sql` 적용 후 `supabase/study-difficulty-filter.sql`을 실행합니다. 랭킹은 알고리즘과 SQL 각각 난이도 상위 100문제의 점수와 풀이 보너스를 합산해 계산하며, SQL 점수도 축소 없이 사용합니다. 동점이면 해당 유형의 풀이 수 내림차순, 핸들 오름차순으로 정렬합니다.
 
@@ -128,6 +128,8 @@ npm install
 DB 함수가 보내는 오류, 알림, 채팅 시스템 메시지 문구를 앱 화면과 같은 "~요"로 맞추려면 기존 데이터베이스에 `supabase/db-message-tone.sql`을 실행합니다. 실행하는 순간 DB에 있는 함수 정의에서 문구만 바꿔 다시 만들기 때문에 다른 내용을 덮어쓰지 않고, 여러 번 실행해도 안전합니다. 이미 저장된 알림과 채팅 시스템 메시지는 예전 문구로 남습니다. 새 설치용 `schema.sql`에는 바뀐 문구와 함께 채팅(`chat.sql`)과 라운지 안 읽음 표시(`study-lounge-read.sql`)도 들어 있습니다.
 
 가입할 때 Google 프로필 사진 주소를 저장하지 않게 하고 앱이 쓰지 않는 옛 함수(`record_programmers_event`, `claim_study_goal_reminders`, 4인자 `study_room_directory`)를 지우려면 기존 데이터베이스에 `supabase/cleanup-legacy-functions.sql`을 실행합니다. 이미 저장된 사진 주소는 그대로 남습니다. 새 설치용 `schema.sql`에는 반영되어 있습니다.
+
+서비스 흐름 점검에서 나온 DB 수정은 기존 데이터베이스에 `supabase/flow-fixes.sql`을 **실행한 뒤 앱을 배포**합니다. 비공개 방 열람 권한을 참여와 같은 1시간 기준으로 맞추고, 랭킹에서 그 유형을 하나도 안 푼 회원을 빼고, 스터디 진행도를 (플랫폼, 문제 번호)로 세며, 목표 알림도 주기 시작부터 셉니다. 방장 넘기기 함수(`transfer_study_room_ownership`)를 추가하고, 1:1 대화는 친구 사이에서만 메시지를 보낼 수 있게 합니다. 함수는 DB에 있는 정의에서 해당 부분만 바꿔 다시 만들므로 여러 번 실행해도 안전합니다. 새 설치용 `schema.sql`과 `chat.sql`에는 반영되어 있습니다.
 
 ### 3. Google 로그인 구성
 

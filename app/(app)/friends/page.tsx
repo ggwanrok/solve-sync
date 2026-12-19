@@ -1,10 +1,10 @@
-import { Clock3 } from "lucide-react"
 import { RespondFriendRequestButtons } from "@/components/respond-friend-request-buttons"
 import { CancelFriendRequestButton } from "@/components/cancel-friend-request-button"
 import type { ContributionDay } from "@/components/contribution-graph"
 import type { FriendCardProfile } from "@/components/friend-card"
 import { FriendList } from "@/components/friend-list"
 import { FriendRequestForm } from "@/components/friend-request-form"
+import { MemberProfileDialog } from "@/components/member-profile-dialog"
 import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -41,7 +41,7 @@ function currentStreak(days: ContributionDay[]) {
 }
 
 // 첫 판: 친구 수, 오늘 푼 친구, 최근 7일 친구 풀이, 친구 중 가장 긴 연속 기록, 그리고 친구들 잔디를 합친 16주.
-// 받은 요청 수는 위 메뉴와 아래 받은 요청 카드에 이미 있어 여기 두지 않는다.
+// 받은 친구 요청 수는 위 메뉴와 아래 받은 요청 카드에 이미 있어 여기 두지 않는다.
 // 잔디를 받지 못했으면(groupContributions null) 풀이 숫자와 잔디는 비운다.
 function FriendsHero({ friendCount, solvedTodayCount, weekProblemCount, longestStreak, groupContributions }: {
   friendCount: number
@@ -59,11 +59,11 @@ function FriendsHero({ friendCount, solvedTodayCount, weekProblemCount, longestS
         : "오늘은 아직 푼 친구가 없어요"
 
   return (
-    <HeroPanel titleId="friends-hero-title" title={title} aside={friendCount > 0 && groupContributions && <HeroGrass data={groupContributions} />}>
+    <HeroPanel titleId="friends-hero-title" title={title} aside={friendCount > 0 && groupContributions && <HeroGrass data={groupContributions} label="친구들이 최근 16주" />}>
       <HeroStat label="친구">{friendCount}<HeroUnit>명</HeroUnit></HeroStat>
       <HeroStat label="오늘 푼 친구">{groupContributions ? <>{solvedTodayCount}<HeroUnit>명</HeroUnit></> : "—"}</HeroStat>
       <HeroStat label="최근 7일 친구 풀이">{groupContributions ? <>{weekProblemCount}<HeroUnit>문제</HeroUnit></> : "—"}</HeroStat>
-      <HeroStat label="친구 최장 스트릭">{groupContributions ? <>{longestStreak}<HeroUnit>일</HeroUnit></> : "—"}</HeroStat>
+      <HeroStat label="친구 최장 연속 풀이">{groupContributions ? <>{longestStreak}<HeroUnit>일</HeroUnit></> : "—"}</HeroStat>
     </HeroPanel>
   )
 }
@@ -83,7 +83,7 @@ export default async function FriendsPage() {
     { data: contributionData, error: contributionError },
   ] = await Promise.all([
     friendQuery().order("sort_order", { ascending: true, nullsFirst: false }).order("created_at").order("friend_id"),
-    supabase.from("friend_requests").select("id, sender:profiles!friend_requests_sender_id_fkey(id,handle,nickname,avatar_url)").eq("receiver_id", user.id).eq("status", "pending").order("created_at", { ascending: false }),
+    supabase.from("friend_requests").select("id, sender:profiles!friend_requests_sender_id_fkey(id,handle,nickname,bio,avatar_url)").eq("receiver_id", user.id).eq("status", "pending").order("created_at", { ascending: false }),
     supabase.from("friend_requests").select("id, receiver:profiles!friend_requests_receiver_id_fkey(id,handle,nickname,avatar_url)").eq("sender_id", user.id).eq("status", "pending").order("created_at", { ascending: false }),
     supabase.rpc("friend_contribution_events", { first_date: firstDate }),
   ])
@@ -166,7 +166,24 @@ export default async function FriendsPage() {
               {receivedRequests.length > 0 && <CountBadge count={receivedRequests.length} />}
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-              {receivedRequests.length ? receivedRequests.map(({ id, profile }) => <div key={id} className="flex items-center gap-3 rounded-xl bg-muted/50 p-3"><UserAvatar name={profile.nickname || profile.handle} imageUrl={profile.avatar_url} className="size-10" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{profile.nickname || profile.handle}</p><p className="text-xs text-muted-foreground">@{profile.handle}</p></div><RespondFriendRequestButtons requestId={id} /></div>) : <p className="my-auto py-6 text-center text-sm text-muted-foreground">받은 친구 요청이 없어요.</p>}
+              {receivedRequests.length ? receivedRequests.map(({ id, profile }) => {
+                const name = profile.nickname || profile.handle
+                // 누가 보냈는지 프로필(소개)을 보고 수락할 수 있게 이름을 누르면 프로필 창이 열린다.
+                return <div key={id} className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
+                  <MemberProfileDialog
+                    profile={{ id: profile.id, name, handle: profile.handle, bio: profile.bio, avatarUrl: profile.avatar_url }}
+                    badgeLabel="받은 친구 요청"
+                    triggerClassName="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <UserAvatar name={name} imageUrl={profile.avatar_url} className="size-10" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{name}</p>
+                      <p className="truncate text-xs text-muted-foreground">@{profile.handle}</p>
+                    </div>
+                  </MemberProfileDialog>
+                  <RespondFriendRequestButtons requestId={id} />
+                </div>
+              }) : <p className="my-auto py-6 text-center text-sm text-muted-foreground">받은 친구 요청이 없어요.</p>}
             </CardContent>
           </section>
 
@@ -184,10 +201,7 @@ export default async function FriendsPage() {
                     <p className="truncate text-sm font-medium">{name}</p>
                     <p className="truncate text-xs text-muted-foreground">@{profile.handle}</p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <Badge variant="outline" className="gap-1 text-muted-foreground"><Clock3 className="size-3" />대기 중</Badge>
-                    <CancelFriendRequestButton requestId={id} memberName={name} />
-                  </div>
+                  <CancelFriendRequestButton requestId={id} memberName={name} />
                 </div>
               }) : <p className="my-auto py-6 text-center text-sm text-muted-foreground">보낸 친구 요청이 없어요.</p>}
             </CardContent>

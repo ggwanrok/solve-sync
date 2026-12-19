@@ -13,8 +13,8 @@ import {
 export type StudySearchField = "title" | "description" | "owner"
 
 const searchFields = [
-  { value: "title", label: "제목으로 검색" },
-  { value: "description", label: "설명으로 검색" },
+  { value: "title", label: "이름으로 검색" },
+  { value: "description", label: "소개로 검색" },
   { value: "owner", label: "방장 이름으로 검색" },
 ] as const
 

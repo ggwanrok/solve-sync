@@ -13,7 +13,7 @@ export function RankingFormulaHelp({ className }: { className?: string }) {
       <Popover.Trigger
         aria-label="랭킹 점수 산출 방식 보기"
         title="랭킹 점수 산출 방식 보기"
-        className={cn("inline-flex size-5 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground", className)}
+        className={cn("-m-1.5 inline-flex size-8 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground", className)}
       >
         <Info className="size-3.5" aria-hidden="true" />
       </Popover.Trigger>

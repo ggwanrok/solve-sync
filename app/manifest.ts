@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "SolveSync",
     short_name: "SolveSync",
-    description: "친구와 함께 목표를 이어가는 코딩테스트 스터디 플랫폼",
+    description: "프로그래머스와 백준 풀이를 자동으로 모아 진행도를 보고, 친구들과 스터디룸에서 함께 목표를 채우는 알고리즘 스터디",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

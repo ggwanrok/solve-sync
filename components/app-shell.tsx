@@ -138,7 +138,7 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
         : pathname.startsWith("/notes")
           ? "문제"
         : pathname === "/programmers"
-          ? "연동 안내"
+          ? "연동 방법"
         : null
 
   function refreshCurrentPage() {

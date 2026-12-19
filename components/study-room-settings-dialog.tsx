@@ -4,7 +4,10 @@ import { useRef, useState } from "react"
 import { Globe2, LockKeyhole, Settings2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { updateStudyRoomSettings } from "@/app/study-room-settings-actions"
+import { deleteStudyRoom } from "@/app/actions"
+import { transferStudyRoomOwnership, updateStudyRoomSettings } from "@/app/study-room-settings-actions"
+import { ConfirmPopover } from "@/components/confirm-popover"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
@@ -24,11 +27,16 @@ export function StudyRoomSettingsDialog({
   initialName,
   initialDescription,
   initialIsPrivate,
+  otherMembers,
+  memberCount,
 }: {
   studyId: string
   initialName: string
   initialDescription: string
   initialIsPrivate: boolean
+  // 방장을 넘길 수 있는 멤버(나를 뺀)와 전체 멤버 수(삭제 확인 문구)
+  otherMembers: { userId: string; name: string }[]
+  memberCount: number
 }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState(initialName)
@@ -37,8 +45,13 @@ export function StudyRoomSettingsDialog({
   const [password, setPassword] = useState("")
   const [passwordTouched, setPasswordTouched] = useState(false)
   const passwordInputRef = useRef<HTMLInputElement>(null)
-  const [pending, runSave] = useActionTransition()
+  const [savePending, runSave] = useActionTransition()
+  const [managePending, runManage] = useActionTransition()
+  const pending = savePending || managePending
+  const [newOwnerId, setNewOwnerId] = useState<string | null>(null)
+  const [confirming, setConfirming] = useState<"transfer" | "delete" | null>(null)
   const router = useRouter()
+  const newOwnerName = otherMembers.find((member) => member.userId === newOwnerId)?.name
   const trimmedName = name.trim()
   const trimmedDescription = description.trim()
   const requiresPassword = !initialIsPrivate && isPrivate
@@ -56,6 +69,46 @@ export function StudyRoomSettingsDialog({
     setIsPrivate(initialIsPrivate)
     setPassword("")
     setPasswordTouched(false)
+    setNewOwnerId(null)
+    setConfirming(null)
+  }
+
+  function transfer() {
+    if (!newOwnerId) return
+    runManage(async () => {
+      try {
+        const result = await transferStudyRoomOwnership(studyId, newOwnerId)
+        if (!result.ok) {
+          toast.error(result.message)
+          return
+        }
+        toast.success(`${newOwnerName ?? "선택한 멤버"}님에게 방장을 넘겼어요.`)
+        setConfirming(null)
+        setOpen(false)
+        router.refresh()
+      } catch {
+        toast.error("방장을 넘기지 못했어요. 잠시 후 다시 시도해 주세요.")
+      }
+    })
+  }
+
+  function remove() {
+    runManage(async () => {
+      try {
+        const result = await deleteStudyRoom(studyId)
+        if (!result.ok) {
+          toast.error(result.message)
+          return
+        }
+        toast.success("스터디룸을 삭제했어요.")
+        setConfirming(null)
+        setOpen(false)
+        router.push("/study")
+        router.refresh()
+      } catch {
+        toast.error("스터디룸을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.")
+      }
+    })
   }
 
   function save() {
@@ -111,12 +164,12 @@ export function StudyRoomSettingsDialog({
       }}
     >
       <DialogTrigger className={buttonVariants({ variant: "outline", size: "sm", className: "gap-1.5" })}>
-        <Settings2 className="size-4" />방 설정
+        <Settings2 className="size-4" />스터디룸 설정
       </DialogTrigger>
       <DialogContent showCloseButton={!pending} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>스터디룸 설정</DialogTitle>
-          <DialogDescription>방 이름과 소개, 공개 여부, 입장 비밀번호만 변경할 수 있어요. 목표와 난이도는 기존 기록을 위해 유지돼요.</DialogDescription>
+          <DialogDescription>이름과 소개, 공개 여부, 입장 비밀번호를 바꿀 수 있어요. 목표와 난이도는 지난 기록을 위해 그대로 둬요.</DialogDescription>
         </DialogHeader>
 
         <fieldset disabled={pending} className="flex min-w-0 flex-col gap-5 py-1">
@@ -189,12 +242,58 @@ export function StudyRoomSettingsDialog({
           </div>
         </fieldset>
 
+        {/* 되돌리기 어려운 관리 작업은 설정 칸과 줄로 나눠 아래쪽에 둔다(저장 버튼은 설정 칸에만 적용) */}
+        <section aria-labelledby="study-room-manage-title" className="flex flex-col gap-4 border-t pt-5">
+          <h3 id="study-room-manage-title" className="text-sm font-semibold">관리</h3>
+          <div className="flex flex-col gap-2">
+            <Label>방장 넘기기</Label>
+            {otherMembers.length ? (
+              <div className="flex gap-2">
+                <Select value={newOwnerId} onValueChange={(value) => setNewOwnerId(value as string | null)} disabled={pending}>
+                  <SelectTrigger className="min-w-0 flex-1" aria-label="방장을 넘길 멤버">
+                    <SelectValue>{newOwnerName ?? "멤버 고르기"}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {otherMembers.map((member) => <SelectItem key={member.userId} value={member.userId}>{member.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <ConfirmPopover
+                  open={confirming === "transfer"}
+                  onOpenChange={(value) => setConfirming(value ? "transfer" : null)}
+                  trigger={<Button type="button" variant="outline" disabled={!newOwnerId || pending}>넘기기</Button>}
+                  title={`${newOwnerName ?? "선택한 멤버"}님에게 방장을 넘길까요?`}
+                  description="넘기면 스터디룸 설정은 새 방장만 바꿀 수 있어요. 나는 멤버로 남고, 원하면 나갈 수 있어요."
+                  confirmLabel="방장 넘기기"
+                  pending={managePending}
+                  onConfirm={transfer}
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">넘길 멤버가 없어요. 다른 멤버가 참여하면 넘길 수 있어요.</p>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">스터디룸을 삭제하면 되돌릴 수 없어요.</p>
+            <ConfirmPopover
+              open={confirming === "delete"}
+              onOpenChange={(value) => setConfirming(value ? "delete" : null)}
+              trigger={<Button type="button" variant="destructive" size="sm" disabled={pending}>스터디룸 삭제</Button>}
+              title="스터디룸을 삭제할까요?"
+              description={`멤버 ${memberCount}명의 풀이현황과 라운지 메시지가 함께 사라지고 되돌릴 수 없어요.`}
+              confirmLabel="스터디룸 삭제"
+              pending={managePending}
+              onConfirm={remove}
+            />
+          </div>
+        </section>
+
         <DialogFooter>
           <Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>취소</Button>
-          <Button type="button" disabled={pending || !changed} aria-busy={pending} onClick={save}>
+          <Button type="button" disabled={pending || !changed} aria-busy={savePending} onClick={save}>
             변경사항 저장
           </Button>
         </DialogFooter>
+
       </DialogContent>
     </Dialog>
   )

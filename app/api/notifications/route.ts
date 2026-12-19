@@ -21,6 +21,9 @@ export async function PATCH(request: Request) {
   const { data, error } = await supabase.rpc("mark_study_notifications_read", {
     target_notification: input.id || null,
   })
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  if (error) {
+    console.error("mark study notifications read failed", { message: error.message })
+    return NextResponse.json({ error: "알림을 읽음 처리하지 못했어요." }, { status: 400 })
+  }
   return NextResponse.json({ updated: Number(data) || 0 })
 }

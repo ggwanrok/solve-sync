@@ -3,6 +3,7 @@
 import { usePendingAction } from "@/lib/use-pending-action"
 import { Plus, Minus } from "lucide-react"
 import { useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
@@ -35,6 +36,7 @@ export function CreateStudyDialog() {
   const passwordInvalid = isPrivate && (passwordLength < 8 || passwordLength > 50)
   const showPasswordError = passwordTouched && passwordInvalid
   const { pending, start: startPending, finish: finishPending } = usePendingAction()
+  const router = useRouter()
 
   const handleCreate = async () => {
     if (isPrivate) setPasswordTouched(true)
@@ -60,8 +62,10 @@ export function CreateStudyDialog() {
         toast.error(result.message)
         return
       }
-      toast.success(`'${name.trim()}' 스터디룸을 만들었어요!`)
+      toast.success(`'${name.trim()}' 스터디룸을 만들었어요.`)
       setOpen(false); setName(""); setDescription(""); setCount(5); setMinDifficulty(0); setUnit("주"); setIsPrivate(false); setPassword(""); setPasswordTouched(false)
+      // 만든 방으로 들어가 주소를 바로 공유할 수 있게 한다.
+      if (result.id) router.push(`/study/${result.id}`)
     } catch {
       toast.error("스터디룸을 만들지 못했어요. 잠시 후 다시 시도해 주세요.")
     } finally { finishPending() }
@@ -109,25 +113,24 @@ export function CreateStudyDialog() {
                   <SelectItem value="주">매주</SelectItem>
                 </SelectContent>
               </Select>
-              <span className="text-sm text-muted-foreground">당</span>
               <div className="flex items-center rounded-xl bg-card ring-1 ring-foreground/10">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   className="size-9 rounded-r-none"
-                  aria-label="줄이기"
+                  aria-label="목표 문제 수 줄이기"
                   onClick={() => setCount((c) => Math.max(1, c - 1))}
                 >
                   <Minus className="size-4" />
                 </Button>
-                <span className="w-10 text-center font-mono text-sm font-medium">{count}</span>
+                <span aria-live="polite" aria-label={`목표 ${count}문제`} className="w-10 text-center font-mono text-sm font-medium">{count}</span>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   className="size-9 rounded-l-none"
-                  aria-label="늘리기"
+                  aria-label="목표 문제 수 늘리기"
                   onClick={() => setCount((c) => Math.min(50, c + 1))}
                 >
                   <Plus className="size-4" />
@@ -160,9 +163,9 @@ export function CreateStudyDialog() {
 
           <div className="flex flex-col gap-2">
             <Label>공개 설정</Label>
-            <button type="button" onClick={() => { setIsPrivate((value) => !value); setPassword(""); setPasswordTouched(false) }} className="flex items-center justify-between rounded-2xl bg-muted/55 p-4 text-left transition-colors hover:bg-muted">
+            <button type="button" role="switch" aria-checked={isPrivate} onClick={() => { setIsPrivate((value) => !value); setPassword(""); setPasswordTouched(false) }} className="flex items-center justify-between rounded-2xl bg-muted/55 p-4 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div><p className="text-sm font-medium">비공개 스터디룸</p><p className="text-xs text-muted-foreground">참여할 때 비밀번호가 필요해요.</p></div>
-              <span className={`relative h-6 w-11 rounded-full transition-colors ${isPrivate ? "bg-primary" : "bg-foreground/20"}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${isPrivate ? "translate-x-6" : "translate-x-1"}`} /></span>
+              <span aria-hidden="true" className={`relative h-6 w-11 rounded-full transition-colors ${isPrivate ? "bg-primary" : "bg-foreground/20"}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${isPrivate ? "translate-x-6" : "translate-x-1"}`} /></span>
             </button>
             {isPrivate && (
               <div className="mt-1 flex flex-col gap-2">

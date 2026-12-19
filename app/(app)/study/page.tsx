@@ -61,7 +61,6 @@ async function loadJoinedRoomProgress(supabase: Awaited<ReturnType<typeof getVie
       period: room.goal_period,
       goal: room.goal_count,
       solved: progressError ? null : Number(mine?.solved_count ?? 0),
-      isOwner: room.owner_id === userId,
     }
   })
 }
@@ -82,7 +81,6 @@ function StudyHero({ rooms, todaySolved }: { rooms: JoinedRoomProgress[]; todayS
     >
       <HeroStat label="참여 중">{rooms.length}<HeroUnit>곳</HeroUnit></HeroStat>
       <HeroStat label="목표 채운 곳">{achieved}<HeroUnit>곳</HeroUnit></HeroStat>
-      <HeroStat label="방장인 곳">{rooms.filter((room) => room.isOwner).length}<HeroUnit>곳</HeroUnit></HeroStat>
       <HeroStat label="오늘 푼 문제">{todaySolved}<HeroUnit>문제</HeroUnit></HeroStat>
     </HeroPanel>
   )
@@ -192,26 +190,23 @@ export default async function StudyListPage({
         toolbarStart={<StudyDirectoryViewToggle joinedHref={joinedHref} allHref={allHref} joinedOnly={joinedOnly} />}
         toolbarEnd={<CreateStudyDialog />}
       >
-        {query && <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">‘{query}’</span>에 해당하는 스터디룸이에요.</p>}
+        {query && studyRooms.length > 0 && <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">‘{query}’</span>에 해당하는 스터디룸이에요.</p>}
       </StudyRoomGrid>
 
       {studyRooms.length === 0 && (
         <div className="empty-state">
-          {/* 다음 행동(모두 둘러보기, 스터디룸 만들기, 필터 초기화)은 바로 위 도구 막대에 있으므로 버튼을 겹쳐 두지 않고 가리키기만 한다. */}
+          {/* 참여 중 보기에서 비었으면 같은 검색 조건으로 모두 둘러보기로 바로 간다. 첫 판이 이미 "참여 중인 방이 없다"고 말하므로 다음 행동만 말한다. */}
           <p className="text-sm font-medium">
-            {hasSearchFilters
-              ? "검색 결과가 없어요."
-              : joinedOnly
-                ? "참여 중인 스터디룸이 없어요."
-                : "아직 열린 스터디룸이 없어요."}
+            {joinedOnly
+              ? hasSearchFilters ? "참여 중인 스터디룸에는 없어요." : "모두 둘러보기에서 함께할 스터디룸을 찾아 보세요."
+              : hasSearchFilters ? "검색 결과가 없어요." : "아직 열린 스터디룸이 없어요."}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {hasSearchFilters
-              ? "다른 검색어나 검색 조건을 사용해보세요."
-              : joinedOnly
-                ? "모두 둘러보기에서 함께할 스터디룸을 찾아보세요."
-                : "스터디룸 만들기로 첫 스터디룸을 열어 보세요."}
-          </p>
+          {!joinedOnly && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {hasSearchFilters ? "다른 검색어나 조건으로 찾아 보세요." : "스터디룸 만들기로 첫 스터디룸을 열어 보세요."}
+            </p>
+          )}
+          {joinedOnly && <Button render={<Link href={allHref} />} nativeButton={false} variant="outline" className="mt-4">{hasSearchFilters ? "모두 둘러보기에서 찾기" : "모두 둘러보기"}</Button>}
         </div>
       )}
 

@@ -8,7 +8,6 @@ import { saveFriendOrder } from "@/app/friend-order-actions"
 import { FriendCard, type FriendCardProfile } from "@/components/friend-card"
 import type { ContributionDay } from "@/components/contribution-graph"
 import { UserAvatar } from "@/components/user-avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { moveFriend, reconcileFriendOrder } from "@/lib/friend-order"
@@ -90,10 +89,7 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
   return (
     <Card className="lg:col-span-2">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <CardTitle>내 친구</CardTitle>
-          <Badge variant="secondary">{friends.length}명</Badge>
-        </div>
+        <CardTitle>내 친구</CardTitle>
         {editing ? (
           <div className="flex items-center gap-2">
             <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => { setEditing(false); setAnnouncement("순서 편집을 취소했어요.") }}>취소</Button>
@@ -110,10 +106,10 @@ export function FriendList({ friends, canReorder = true, loadError = false }: {
         {loadError ? (
           <p role="alert" className="py-12 text-center text-sm text-muted-foreground">친구 목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>
         ) : !friends.length ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">아직 친구가 없어요. @아이디로 첫 친구를 추가해보세요.</p>
+          <p className="py-12 text-center text-sm text-muted-foreground">@아이디로 검색해서 친구 요청을 보내 보세요.</p>
         ) : editing ? (
           <>
-            <p id="friend-order-help" className="mb-4 text-xs leading-5 text-muted-foreground">왼쪽 손잡이를 드래그하거나 화살표 버튼으로 순서를 바꾸세요. 저장한 순서는 내 계정에만 적용돼요.</p>
+            <p id="friend-order-help" className="mb-4 text-xs leading-5 text-muted-foreground">왼쪽 손잡이를 드래그하거나 화살표 버튼으로 순서를 바꿔 주세요. 저장한 순서는 내 계정에만 적용돼요.</p>
             <ol ref={listRef} className="space-y-2" aria-label="친구 순서 편집" aria-describedby="friend-order-help" aria-busy={pending}>
               {order.map((id, index) => {
                 const { profile } = byId.get(id)!

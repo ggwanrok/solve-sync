@@ -4,7 +4,7 @@ import type { StudyDailyChampion } from "@/lib/study-room-data"
 import { cn } from "@/lib/utils"
 
 function championName(champion: StudyDailyChampion) {
-  return champion.nickname?.trim() || champion.handle || "스터디원"
+  return champion.nickname?.trim() || champion.handle || "멤버"
 }
 
 // 방 상세 코발트 첫 판의 오른쪽에 놓인다. 흰색 농도로만 칠한다.
@@ -34,7 +34,7 @@ export function StudyDailyChampionBanner({ champions, className }: { champions: 
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-hero-foreground/80"><Crown className="size-3 text-warning" />오늘의 풀이왕</span>
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-hero-foreground/80"><Crown className="size-3 text-warning" />오늘의 풀이왕 · 난이도 무관</span>
         <p className="mt-1 truncate text-base font-semibold leading-tight tracking-tight">{nameLabel}</p>
       </div>
       <div className="shrink-0 rounded-xl bg-white/15 px-3 py-2 text-center">

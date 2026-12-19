@@ -9,7 +9,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   extensionBrowserStatusCopy,
-  registeredExtensionDevicesLabel,
   requestExtensionBrowserStatus,
   type ChromeRuntime,
   type ExtensionBrowserStatus,
@@ -19,6 +18,7 @@ import { cn } from "@/lib/utils"
 
 function useExtensionBrowserStatus(accountId: string, connectionVersion: string, refreshDevices: () => void) {
   const [status, setStatus] = useState<ExtensionBrowserStatus>("checking")
+  const [currentInstallationId, setCurrentInstallationId] = useState<string | null>(null)
   const recheckRef = useRef<() => void>(() => {})
   const recheck = useCallback(() => recheckRef.current(), [])
 
@@ -35,7 +35,9 @@ function useExtensionBrowserStatus(accountId: string, connectionVersion: string,
       controller = requestController
       if (!quiet) setStatus("checking")
       const runtime = (window as Window & { chrome?: { runtime?: ChromeRuntime } }).chrome?.runtime
-      return requestExtensionBrowserStatus(runtime, accountId, requestController.signal)
+      return requestExtensionBrowserStatus(runtime, accountId, requestController.signal, (installationId) => {
+        if (!cancelled && !requestController.signal.aborted) setCurrentInstallationId(installationId)
+      })
         .then((nextStatus) => {
           if (!cancelled && !requestController.signal.aborted) setStatus(nextStatus)
         })
@@ -68,13 +70,15 @@ function useExtensionBrowserStatus(accountId: string, connectionVersion: string,
     }
   }, [accountId, connectionVersion, refreshDevices])
 
-  return { status, recheck }
+  return { status, recheck, currentInstallationId }
 }
 
 type ExtensionConnectionState = {
   devices: ExtensionDevice[] | null
   status: ExtensionBrowserStatus
   recheck: () => void
+  // 이 브라우저가 이 계정에 연결돼 있을 때 그 기기의 설치 id
+  currentInstallationId: string | null
 }
 
 const ExtensionConnectionContext = createContext<ExtensionConnectionState | null>(null)
@@ -87,10 +91,10 @@ export function ExtensionConnectionProvider({ accountId, devices, children }: {
   const router = useRouter()
   const refreshDevices = useCallback(() => router.refresh(), [router])
   const connectionVersion = devices?.map((device) => device.installationId).join(",") ?? "unavailable"
-  const { status, recheck } = useExtensionBrowserStatus(accountId, connectionVersion, refreshDevices)
+  const { status, recheck, currentInstallationId } = useExtensionBrowserStatus(accountId, connectionVersion, refreshDevices)
 
   return (
-    <ExtensionConnectionContext.Provider value={{ devices, status, recheck }}>
+    <ExtensionConnectionContext.Provider value={{ devices, status, recheck, currentInstallationId }}>
       {children}
     </ExtensionConnectionContext.Provider>
   )
@@ -100,11 +104,6 @@ export function useExtensionConnection() {
   const connection = useContext(ExtensionConnectionContext)
   if (!connection) throw new Error("ExtensionConnectionProvider is required")
   return connection
-}
-
-export function RegisteredExtensionDevicesBadge() {
-  const { devices } = useExtensionConnection()
-  return <Badge variant="secondary">{registeredExtensionDevicesLabel(devices?.length ?? null)}</Badge>
 }
 
 export function ExtensionBrowserBadge({ status, showScope = true, className }: { status: ExtensionBrowserStatus; showScope?: boolean; className?: string }) {
@@ -136,11 +135,11 @@ export function ExtensionConnectionMenu() {
   const { status } = useExtensionConnection()
   const [open, setOpen] = useState(false)
   const label = status === "checking"
-    ? "현재 브라우저 연결 중"
+    ? "현재 브라우저 연결 확인 중"
     : status === "connected"
       ? "현재 브라우저 연결됨"
       : "현재 브라우저 연결 안 됨"
-  const shortLabel = status === "checking" ? "연결 중" : status === "connected" ? "연결됨" : "연결 안 됨"
+  const shortLabel = status === "checking" ? "확인 중" : status === "connected" ? "연결됨" : "연결 안 됨"
   const dotClass = status === "checking" ? "bg-warning" : status === "connected" ? "bg-success" : "bg-destructive/80"
 
   return (

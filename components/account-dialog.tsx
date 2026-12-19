@@ -35,7 +35,7 @@ export type AccountUser = {
 export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser; open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter()
   const avatarInputRef = useRef<HTMLInputElement>(null)
-  const { devices, recheck } = useExtensionConnection()
+  const { devices, recheck, currentInstallationId } = useExtensionConnection()
   const actions = usePendingActions()
   const loggingOut = actions.keys.has("logout")
   const [nickname, setNickname] = useState(user.name)
@@ -246,7 +246,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
                 placeholder="나를 한 줄로 소개해 주세요."
                 disabled={savingProfile}
               />
-              <p className="text-[11px] text-muted-foreground">작성한 소개는 전체 랭킹의 닉네임 아래에 표시돼요.</p>
+              <p className="text-[11px] text-muted-foreground">작성한 소개는 랭킹에서 표시 이름 아래에 보여요.</p>
             </div>
             <div className="flex justify-end">
               <Button
@@ -301,7 +301,7 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium">{registeredExtensionDevicesLabel(visibleDevices?.length ?? null)}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">다른 브라우저에서 연결한 기기도 포함돼요. 계정당 최대 {MAX_EXTENSION_CONNECTIONS}개까지 등록할 수 있어요.</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">다른 브라우저에서 연결한 기기도 포함돼요. 계정당 최대 {MAX_EXTENSION_CONNECTIONS}대까지 연결할 수 있어요.</p>
             </div>
             <MonitorSmartphone className="size-5 shrink-0 text-muted-foreground" />
           </div>
@@ -315,7 +315,11 @@ export function AccountDialog({ user, open, onOpenChange }: { user: AccountUser;
               {visibleDevices.map((device) => (
                 <div key={device.installationId} className="flex items-center gap-3 rounded-xl bg-card p-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{device.deviceName}</p>
+                    <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+                      <span className="truncate">{device.deviceName}</span>
+                      {/* 이름이 같은 기기(같은 OS의 두 PC 등)를 구분할 수 있게 지금 브라우저를 표시한다 */}
+                      {device.installationId === currentInstallationId && <span className="shrink-0 text-[11px] font-normal text-primary">이 브라우저</span>}
+                    </p>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {device.lastSeenAt ? `마지막 동기화 ${formatDateTime(device.lastSeenAt)}` : `연결 ${formatDateTime(device.connectedAt)}`}
                     </p>

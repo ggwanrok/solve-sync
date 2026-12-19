@@ -68,7 +68,7 @@ export function FriendCard({ friend, contributions }: { friend: FriendCardProfil
           </Button>
         }
         title={`${name}님을 친구에서 삭제할까요?`}
-        description="서로의 친구 목록에서 사라지고, 다시 친구가 되려면 친구 신청을 새로 보내야 해요."
+        description="서로의 친구 목록에서 사라지고, 1:1 대화도 더는 주고받을 수 없어요. 다시 친구가 되려면 친구 요청을 새로 보내야 해요."
         confirmLabel="삭제"
         pending={pending}
         onConfirm={handleRemove}

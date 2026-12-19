@@ -148,7 +148,7 @@ export default function AboutPage() {
               <p>운영자는 다음 목적을 위해 개인정보를 처리하며, 목적이 변경되는 경우 필요한 안내와 동의 절차를 거칩니다.</p>
               <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
                 <li>Google OAuth를 통한 회원 식별, 로그인 및 인증 세션 관리</li>
-                <li>고유 닉네임, 프로필과 대시보드 제공</li>
+                <li>고유 아이디, 프로필과 대시보드 제공</li>
                 <li>프로그래머스, 백준 풀이 기록 수집 및 학습 통계 제공</li>
                 <li>친구 요청, 스터디룸 참여, 목표 진행도, 댓글 및 선택형 푸시 알림 기능 제공</li>
                 <li>부정 이용 방지, 보안 유지, 오류 분석과 서비스 개선</li>
@@ -160,14 +160,14 @@ export default function AboutPage() {
                 <div className="hidden grid-cols-[9rem_1fr_1fr] gap-6 border-b py-3 text-xs font-semibold text-foreground md:grid">
                   <span>구분</span><span>처리 항목</span><span>이용 목적</span>
                 </div>
-                <DataItem title="회원과 프로필" items="Google 계정 식별자, 이메일, 이름, 프로필 이미지, 고유 닉네임, 한 줄 소개" purpose="회원 식별, 로그인, 서비스 내 프로필 표시" />
+                <DataItem title="회원과 프로필" items="Google 계정 식별자, 이메일, 이름, 프로필 이미지, 아이디와 표시 이름, 한 줄 소개" purpose="회원 식별, 로그인, 서비스 내 프로필 표시" />
                 <DataItem title="풀이 연동" items="플랫폼(프로그래머스, 백준), 문제 ID, 제목, URL, 난이도, 언어, 풀이 시작과 정답 시각, 소요 시간, 기기 이름, 기기별 연동 토큰의 해시값과 마지막 통신 시각" purpose="풀이 자동 기록, 다중 기기 연결, 대시보드와 스터디 진행도 제공" />
                 <DataItem title="친구와 스터디" items="친구 요청 및 관계, 스터디 가입과 탈퇴 이력, 방 정보, 목표, 접근 확인, 작성한 댓글" purpose="친구 및 스터디 협업 기능 제공" />
                 <DataItem title="푸시 알림" items="스터디별 알림 동의, 브라우저 푸시 구독 주소와 암호화 키, 브라우저 정보, 목표 알림 및 콕 찌르기 발송 기록" purpose="목표 마감 및 스터디 구성원 독려 알림 전달, 중복, 과도한 발송 방지" />
                 <DataItem title="자동 생성 정보" items="인증 쿠키, IP 주소, 접속 일시, 브라우저와 기기 정보, 이용 및 오류 기록" purpose="세션 유지, 보안, 장애 대응 및 서비스 개선" />
               </div>
               <p>회원 정보는 Google 로그인과 온보딩 과정에서, 풀이 정보는 이용자가 연결한 Chrome 확장 프로그램이 이용자가 연 프로그래머스 제출 결과와 백준 채점 현황 화면에서, 활동 정보는 서비스 기능을 이용하는 과정에서 수집됩니다.</p>
-              <p>고유 닉네임, 프로필 이미지와 한 줄 소개는 랭킹, 친구 검색 및 스터디 활동 과정에서 다른 로그인 이용자에게 표시될 수 있으며, 스터디 댓글과 진행도는 해당 스터디 구성원에게 제공됩니다.</p>
+              <p>아이디와 표시 이름, 프로필 이미지, 한 줄 소개는 랭킹, 친구 검색 및 스터디 활동 과정에서 다른 로그인 이용자에게 표시될 수 있으며, 스터디 댓글과 진행도는 해당 스터디 구성원에게 제공됩니다.</p>
             </PolicySection>
 
             <PolicySection id="retention" number={3} title="보유기간 및 파기 방법">
@@ -201,7 +201,7 @@ export default function AboutPage() {
             </PolicySection>
 
             <PolicySection id="rights" number={5} title="이용자의 권리와 행사 방법">
-              <p>이용자는 자신의 개인정보에 대해 열람, 정정, 삭제, 처리정지 및 동의 철회를 요구할 수 있습니다. 마이페이지에서 로그아웃과 회원 탈퇴를 직접 처리할 수 있으며, 연동 해제 등 그 밖의 요청은 아래 개인정보 문의 창구로 접수할 수 있습니다.</p>
+              <p>이용자는 자신의 개인정보에 대해 열람, 정정, 삭제, 처리정지 및 동의 철회를 요구할 수 있습니다. 마이페이지에서 로그아웃, 기기 연결 해제와 회원 탈퇴를 직접 처리할 수 있으며, 그 밖의 요청은 아래 개인정보 문의 창구로 접수할 수 있습니다.</p>
               <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.055]">
                 <div className="flex items-start gap-3">
                   <Users className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
@@ -217,7 +217,7 @@ export default function AboutPage() {
               <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
                 <li>HTTPS 암호화 통신과 보안 속성이 적용된 인증 쿠키 사용</li>
                 <li>데이터베이스 Row Level Security를 통한 사용자별 접근 제한</li>
-                <li>프로그래머스 기기별 연동 토큰과 비공개방 비밀번호를 원문이 아닌 해시값으로 저장</li>
+                <li>기기별 연동 토큰과 비공개방 비밀번호를 원문이 아닌 해시값으로 저장</li>
                 <li>서버 전용 비밀키와 브라우저 공개키 분리, 최소 권한에 따른 접근 제어</li>
               </ul>
             </PolicySection>

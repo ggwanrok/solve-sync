@@ -124,10 +124,10 @@ export function NewChatDialog({
               <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />불러오는 중</p>
             ) : friends.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                먼저 친구를 추가해 주세요. <Link href="/friends" className="text-primary underline-offset-4 hover:underline" onClick={close}>친구 페이지로</Link>
+                1:1·그룹 대화는 친구와 할 수 있어요. <Link href="/friends" className="text-primary underline-offset-4 hover:underline" onClick={close}>친구 페이지로</Link>
               </p>
             ) : visible.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">초대할 수 있는 친구가 없어요.</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{query.trim() ? "검색 결과가 없어요." : "초대할 수 있는 친구가 없어요."}</p>
             ) : (
               <ul>
                 {visible.map((friend) => {

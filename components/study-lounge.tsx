@@ -15,6 +15,7 @@ import { splitStudyMentionText, studyMentionQuery, type StudyMentionCandidate } 
 import { formatMonthDayTime } from "@/lib/date-format"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/utils/supabase/client"
+import { koreanMessage } from "@/lib/korean-message"
 
 export type LoungeComment = {
   id: string
@@ -97,7 +98,7 @@ export function StudyLounge({
   const [activeMentionIndex, setActiveMentionIndex] = useState(0)
   const { pending, start: startPending, finish: finishPending } = usePendingAction()
   const [loadingInitial, setLoadingInitial] = useState(true)
-  // 처음 불러오기에 실패하면 "첫 메시지를 남겨보세요" 대신 실패와 다시 시도를 보여 준다. 이후 동기화가 성공하면 풀린다.
+  // 처음 불러오기에 실패하면 "첫 메시지를 남겨 보세요" 대신 실패와 다시 시도를 보여 준다. 이후 동기화가 성공하면 풀린다.
   const [loadFailed, setLoadFailed] = useState(false)
   const [retrying, runRetry] = useActionTransition()
   const loadingOlderRef = useRef(false)
@@ -360,7 +361,7 @@ export function StudyLounge({
       setHasOlder(page.hasMore)
     } catch (error) {
       preserveScrollHeightRef.current = null
-      toast.error(error instanceof Error ? error.message : "이전 메시지를 불러오지 못했어요.")
+      toast.error(koreanMessage(error, "이전 메시지를 불러오지 못했어요."))
     } finally {
       loadingOlderRef.current = false
       setLoadingOlder(false)
@@ -497,7 +498,7 @@ export function StudyLounge({
             </Button>
           </div>
         )}
-        <div ref={scrollAreaRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-2" aria-live="polite">
+        <div ref={scrollAreaRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-2">
           {loadingInitial ? (
             <div className="flex h-full shrink-0 items-center justify-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />메시지를 불러오는 중...</div>
           ) : loadFailed && comments.length === 0 ? (
@@ -507,8 +508,8 @@ export function StudyLounge({
             </div>
           ) : comments.length === 0 ? (
             <div className="flex h-full shrink-0 flex-col items-center justify-center text-center">
-              <p className="text-sm font-medium">첫 메시지를 남겨보세요</p>
-              <p className="mt-1 text-xs text-muted-foreground">스터디원들과 목표와 진행 상황을 나눌 수 있어요.</p>
+              <p className="text-sm font-medium">첫 메시지를 남겨 보세요</p>
+              <p className="mt-1 text-xs text-muted-foreground">멤버들과 목표와 진행 상황을 나눌 수 있어요.</p>
             </div>
           ) : <>
             {hasOlder && <Button type="button" variant="ghost" size="sm" className="mx-auto shrink-0" onClick={loadOlderComments} disabled={loadingOlder} aria-busy={loadingOlder}>이전 메시지 불러오기</Button>}
@@ -542,7 +543,7 @@ export function StudyLounge({
         <form className={cn("flex gap-2", compact ? "mt-3" : "mt-4")} onSubmit={handleSubmit}>
           <div className="relative min-w-0 flex-1">
             {mentionSuggestions.length > 0 && (
-              <div className="absolute bottom-full left-0 right-0 z-10 mb-2 overflow-hidden rounded-xl border bg-popover p-1 shadow-overlay" role="listbox" aria-label="멘션할 스터디원">
+              <div className="absolute bottom-full left-0 right-0 z-10 mb-2 overflow-hidden rounded-xl border bg-popover p-1 shadow-overlay" role="listbox" aria-label="멘션할 멤버">
                 {mentionSuggestions.map(([userId, profile], index) => (
                   <button
                     key={userId}
@@ -563,7 +564,7 @@ export function StudyLounge({
                 ))}
               </div>
             )}
-            <Input ref={messageInputRef} value={message} onChange={handleMessageChange} onKeyDown={handleMessageKeyDown} placeholder="스터디원들에게 메시지 보내기" maxLength={500} />
+            <Input ref={messageInputRef} value={message} onChange={handleMessageChange} onKeyDown={handleMessageKeyDown} placeholder="멤버들에게 메시지 보내기" aria-label="라운지 메시지" maxLength={500} />
           </div>
           <Button type="submit" size="icon" disabled={pending || !message.trim()} aria-busy={pending} aria-label="메시지 전송"><Send className="size-4" /></Button>
         </form>

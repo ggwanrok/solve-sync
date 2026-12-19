@@ -78,19 +78,26 @@ function forgetVerifiedBrowser() {
   }
 }
 
+// 이미 차단한 사이트는 권한 창이 다시 뜨지 않는다. 직접 풀어야 하는 곳을 알려 준다.
+const SITE_PERMISSION_GUIDE = "이 사이트의 알림이 차단돼 있어요. 주소창 왼쪽의 사이트 정보 아이콘 → 알림 → 허용으로 바꾼 뒤 새로고침해 주세요."
+
+function siteNotificationsBlocked() {
+  return typeof Notification !== "undefined" && Notification.permission === "denied"
+}
+
 function systemNotificationGuide() {
   if (typeof navigator === "undefined") {
     return "기기의 시스템 알림 설정에서 현재 브라우저의 알림을 허용해 주세요."
   }
   const platform = navigator.userAgent.toLowerCase()
   if (platform.includes("mac")) {
-    return "macOS 시스템 설정 → 알림 → Google Chrome → 알림 허용을 켜 주세요."
+    return "macOS 시스템 설정 → 알림 → 사용 중인 브라우저 → 알림 허용을 켜 주세요."
   }
   if (platform.includes("windows")) {
-    return "Windows 설정 → 시스템 → 알림에서 Google Chrome 알림을 켜 주세요."
+    return "Windows 설정 → 시스템 → 알림에서 사용 중인 브라우저의 알림을 켜 주세요."
   }
   if (platform.includes("android")) {
-    return "기기 설정 → 알림 → Chrome에서 알림을 허용해 주세요."
+    return "기기 설정 → 알림 → 사용 중인 브라우저에서 알림을 허용해 주세요."
   }
   if (platform.includes("iphone") || platform.includes("ipad")) {
     return "설정 → 알림에서 SolveSync 알림을 허용해 주세요. iPhone은 홈 화면에 추가한 앱으로 열어야 웹 푸시를 받을 수 있어요."
@@ -109,7 +116,7 @@ async function connectThisBrowser() {
     ? "granted"
     : await Notification.requestPermission()
   if (permission !== "granted") {
-    throw new Error("브라우저 알림 권한을 허용해야 스터디 알림을 켤 수 있어요.")
+    throw new Error(permission === "denied" ? SITE_PERMISSION_GUIDE : "브라우저 알림 권한을 허용해야 스터디 알림을 켤 수 있어요.")
   }
 
   const expectedKey = applicationServerKey(publicKey)
@@ -288,7 +295,7 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
           <DialogHeader>
             <DialogTitle>스터디 알림 준비</DialogTitle>
             <DialogDescription>
-              시스템에서 브라우저 알림이 실제로 보이는지 확인한 뒤에만 스터디 알림이 켜져요.
+              목표 마감 전 알림, 지난 목표 결과, 콕 찌르기, 라운지 멘션을 알려 드려요. 알림이 실제로 보이는지 확인한 뒤에 켜져요.
             </DialogDescription>
           </DialogHeader>
 
@@ -306,7 +313,7 @@ export function StudyNotificationToggle({ studyId, initialEnabled }: { studyId: 
                   <Bell className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <div>
                     <p className="font-medium">2. 테스트 알림을 보내요</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">사이트 알림 권한을 묻는 창이 나오면 허용을 눌러 주세요.</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{siteNotificationsBlocked() ? SITE_PERMISSION_GUIDE : "사이트 알림 권한을 묻는 창이 나오면 허용을 눌러 주세요."}</p>
                   </div>
                 </div>
               </div>

@@ -86,6 +86,32 @@ $$;
 revoke execute on function public.is_chat_member(uuid) from public, anon;
 grant execute on function public.is_chat_member(uuid) to authenticated;
 
+-- 1:1 대화는 친구 사이에서만 보낸다. 그룹 대화는 멤버면 보낸다.
+create or replace function public.can_send_chat_message(target_room_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.chat_rooms room
+    where room.id = target_room_id
+      and (
+        room.is_group
+        or exists (
+          select 1
+          from public.chat_members other
+          join public.friendships friendship
+            on friendship.user_id = auth.uid() and friendship.friend_id = other.user_id
+          where other.room_id = room.id and other.user_id <> auth.uid()
+        )
+      )
+  );
+$$;
+revoke execute on function public.can_send_chat_message(uuid) from public, anon;
+grant execute on function public.can_send_chat_message(uuid) to authenticated;
+
 alter table public.chat_rooms enable row level security;
 alter table public.chat_members enable row level security;
 alter table public.chat_messages enable row level security;
@@ -104,7 +130,7 @@ create policy "chat messages are visible to members" on public.chat_messages
 
 drop policy if exists "members send their own chat messages" on public.chat_messages;
 create policy "members send their own chat messages" on public.chat_messages
-  for insert to authenticated with check (sender_id = auth.uid() and public.is_chat_member(room_id));
+  for insert to authenticated with check (sender_id = auth.uid() and public.is_chat_member(room_id) and public.can_send_chat_message(room_id));
 
 -- RPC ---------------------------------------------------------------
 

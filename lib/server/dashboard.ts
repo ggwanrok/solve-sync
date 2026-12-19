@@ -58,10 +58,8 @@ export async function getDashboardSolves(page = 1): Promise<DashboardResult<Dash
     .select("platform,problem_id")
     .eq("user_id", user.id)
     .in("problem_id", result.entries.map((solve) => solve.problem_id))
-  if (reviewError) {
-    console.error("dashboard problem reviews failed", reviewError)
-    return { ok: false, message: "북마크를 불러오지 못했어요. 잠시 후 다시 시도해 주세요." }
-  }
+  // 북마크를 못 불러와도 풀이 기록은 보여 준다. 북마크 버튼은 꺼진 채로 보이고, 누르면 다시 저장된다(같은 값이면 그대로).
+  if (reviewError) console.error("dashboard problem reviews failed", reviewError)
   // 같은 번호라도 플랫폼이 다르면 다른 문제다.
   const reviewKeys = new Set((reviews || []).map((review) => problemKey({ platform: review.platform, problemId: review.problem_id })))
   return { ok: true, data: {

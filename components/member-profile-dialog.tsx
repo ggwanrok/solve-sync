@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { sendFriendRequest } from "@/app/actions"
 import { DASHBOARD_RANKING_LABELS, isPodiumRank, type DashboardRankingType } from "@/lib/dashboard"
-import { BarChart3, Crown, MessageCircle, UserPlus, X } from "lucide-react"
+import { MessageCircle, UserPlus, X } from "lucide-react"
 import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { DifficultyBadge } from "@/components/difficulty-badge"
 import { HoloSurface } from "@/components/podium-holo"
@@ -46,7 +46,7 @@ type MemberProfileDialogProps = {
   contributions?: ContributionDay[]
   ranking?: MemberRankingSummary
   rankingType?: DashboardRankingType
-  // 친구면 "대화하기", 친구가 아니면 "친구 신청"을 보여 준다. 나 자신이거나 모르면 비워 둔다.
+  // 친구면 "대화하기", 친구가 아니면 "친구 요청"을 보여 준다. 나 자신이거나 모르면 비워 둔다.
   relation?: "friend" | "other"
   onTriggerClick?: () => void
 }
@@ -84,6 +84,7 @@ export function MemberProfileDialog({
 }: MemberProfileDialogProps) {
   const [open, setOpen] = useState(false)
   const [requested, setRequested] = useState(false)
+  const [becameFriend, setBecameFriend] = useState(false)
   const [requesting, runRequest] = useActionTransition()
   const activeDays = contributions?.filter((day) => day.problems.length > 0).length || 0
   const solvedCount = contributions?.reduce((total, day) => total + day.problems.length, 0) || 0
@@ -139,23 +140,24 @@ export function MemberProfileDialog({
                 type="button"
                 size="sm"
                 className="mt-4 gap-1.5"
-                disabled={requested || requesting}
+                disabled={requested || becameFriend || requesting}
                 aria-busy={requesting}
                 onClick={() => runRequest(async () => {
                   const formData = new FormData()
                   formData.set("handle", profile.handle)
                   try {
                     const result = await sendFriendRequest(formData)
-                    if (result.status === "sent") toast.success(result.message)
+                    if (result.status === "sent" || result.status === "accepted") toast.success(result.message)
                     else if (result.status === "error" || result.status === "not_found" || result.status === "invalid") toast.error(result.message)
                     else toast.info(result.message)
                     if (result.status === "sent" || result.status === "already_sent") setRequested(true)
+                    if (result.status === "accepted" || result.status === "already_friends") setBecameFriend(true)
                   } catch {
                     toast.error("친구 요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.")
                   }
                 })}
               >
-                <UserPlus />{requested ? "요청 보냄" : "친구 신청"}
+                <UserPlus />{becameFriend ? "친구가 되었어요" : requested ? "요청 보냄" : "친구 요청"}
               </Button>
             )}
           </div>
@@ -163,24 +165,13 @@ export function MemberProfileDialog({
 
         {ranking && (
           <div className="rounded-2xl bg-muted/45 p-4">
-            <div className="mb-4 flex items-center gap-2.5">
-              <div>
-                <p className="font-medium">랭킹 현황</p>
-                <p className="text-xs text-muted-foreground">{DASHBOARD_RANKING_LABELS[rankingType]} 풀이 기록을 바탕으로 한 점수</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-card p-4">
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Crown className="size-3.5" />{DASHBOARD_RANKING_LABELS[rankingType]} 순위</p>
-                <p className="mt-1 text-2xl font-semibold tracking-tight">
-                  {ranking.rankingPosition ? `${formatNumber(ranking.rankingPosition)}위` : "집계 전"}
-                </p>
-              </div>
-              <div className="rounded-xl bg-card p-4">
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><BarChart3 className="size-3.5" />랭킹 점수</p>
-                <p className="mt-1 text-2xl font-semibold tracking-tight">{formatNumber(ranking.rankingScore)}점</p>
-              </div>
+            {/* 순위 하나와 유형별 점수 둘. 고른 유형의 점수는 아래 유형 줄과 같은 숫자라 따로 두지 않는다. */}
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="font-medium">랭킹</p>
+              <p className="text-sm text-muted-foreground">
+                {DASHBOARD_RANKING_LABELS[rankingType]}{" "}
+                <span className="text-lg font-semibold tracking-tight text-foreground">{ranking.rankingPosition ? `${formatNumber(ranking.rankingPosition)}위` : "집계 전"}</span>
+              </p>
             </div>
 
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -226,12 +217,7 @@ export function MemberProfileDialog({
         {contributions && (
           <div className="rounded-2xl bg-muted/45 p-4">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div>
-                  <p className="font-medium">잔디 현황</p>
-                  <p className="text-xs text-muted-foreground">최근 16주 학습 강도</p>
-                </div>
-              </div>
+              <p className="font-medium">최근 16주 잔디</p>
               <p className="text-xs text-muted-foreground">
                 활동 <span className="font-medium text-foreground">{activeDays}일</span>
                 <MetaSeparator />

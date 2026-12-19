@@ -1,37 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { createClient } from "@/utils/supabase/server"
+import { safeNextPath } from "@/lib/auth-next"
 
-function safeNextPath(value: string | null, origin: string) {
-  if (!value) return null
-
-  try {
-    const target = new URL(value, origin)
-    if (target.origin !== origin || target.pathname !== "/extension/connect") return null
-    return `${target.pathname}${target.search}`
-  } catch {
-    return null
-  }
+// 실패하면 로그인 화면으로 돌려보내되, 돌아갈 주소는 들고 간다. 확장 프로그램 연결 창은 그 화면으로 바로 돌아가
+// 거기서 다시 로그인할 수 있게 한다(일반 로그인 화면으로 가면 연결 창 안에 대시보드가 열린 채 막힌다).
+function failureRedirect(request: NextRequest, error: string, next: string | null) {
+  if (next?.startsWith("/extension/connect")) return NextResponse.redirect(new URL(next, request.url))
+  const url = new URL("/login", request.url)
+  url.searchParams.set("error", error)
+  if (next) url.searchParams.set("next", next)
+  return NextResponse.redirect(url)
 }
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code")
   const next = safeNextPath(request.nextUrl.searchParams.get("next"), request.nextUrl.origin)
 
-  if (!code) {
-    return NextResponse.redirect(new URL("/login?error=missing_code", request.url))
-  }
+  if (!code) return failureRedirect(request, "missing_code", next)
 
   const supabase = await createClient()
   const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
   if (error || !data.user) {
     console.error("OAuth callback failed", { code: error?.code, message: error?.message })
-    return NextResponse.redirect(new URL("/login?error=callback_failed", request.url))
+    return failureRedirect(request, "callback_failed", next)
   }
 
-  if (next) {
-    return NextResponse.redirect(new URL(next, request.url))
-  }
+  // 확장 프로그램 연결은 아이디가 없어도 먼저 끝낸다.
+  if (next?.startsWith("/extension/connect")) return NextResponse.redirect(new URL(next, request.url))
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -39,5 +35,9 @@ export async function GET(request: NextRequest) {
     .eq("id", data.user.id)
     .maybeSingle()
 
-  return NextResponse.redirect(new URL(profile?.handle ? "/" : "/onboarding", request.url))
+  if (profile?.handle) return NextResponse.redirect(new URL(next ?? "/", request.url))
+  // 처음 온 사람은 아이디를 정한 뒤 원래 화면으로 간다.
+  const onboarding = new URL("/onboarding", request.url)
+  if (next) onboarding.searchParams.set("next", next)
+  return NextResponse.redirect(onboarding)
 }

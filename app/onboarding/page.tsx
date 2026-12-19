@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { usePendingAction, useActionTransition } from "@/lib/use-pending-action"
+import { safeNextPath } from "@/lib/auth-next"
 import { createClient } from "@/utils/supabase/client"
 
 export default function OnboardingPage() {
@@ -26,7 +27,7 @@ export default function OnboardingPage() {
   const checkAvailability = async () => {
     if (!isValidHandle) {
       setCheckedHandle(null)
-      setAvailabilityMessage("영문 소문자, 숫자, 밑줄을 사용해 3~20자로 입력해주세요.")
+      setAvailabilityMessage("영문 소문자, 숫자, 밑줄을 사용해 3~20자로 입력해 주세요.")
       return
     }
 
@@ -52,7 +53,8 @@ export default function OnboardingPage() {
       try {
         const { error } = await createClient().rpc("claim_handle", { desired_handle: normalizedHandle })
         if (error) throw error
-        router.replace("/")
+        // 초대 링크 등으로 들어왔다면 아이디를 정한 뒤 그 화면으로 간다.
+        router.replace(safeNextPath(new URLSearchParams(window.location.search).get("next"), window.location.origin) ?? "/")
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "아이디를 설정하지 못했어요.")
       }

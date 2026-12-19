@@ -37,7 +37,14 @@ export async function sendFriendRequest(formData: FormData) {
   if (error) return { status: "error" as const, message: error.message }
 
   const status = data && typeof data === "object" && "status" in data ? data.status : null
-  if (status === "incoming_pending") revalidatePath("/friends")
+  // 상대가 이미 나에게 요청했다면 서로 원하는 것이니 그 요청을 바로 수락한다(받은 요청을 찾아가 다시 누르지 않게).
+  if (status === "incoming_pending" && data && typeof data === "object" && "request_id" in data) {
+    const { error: acceptError } = await supabase.rpc("respond_friend_request", { request_id: String(data.request_id), accept: true })
+    revalidatePath("/friends")
+    revalidatePath("/", "layout")
+    revalidateStudyFrom(formData)
+    if (!acceptError) return { status: "accepted" as const, message: "상대도 친구 요청을 보내서 바로 친구가 되었어요." }
+  }
 
   switch (status) {
     case "sent":
@@ -47,7 +54,7 @@ export async function sendFriendRequest(formData: FormData) {
     case "already_sent":
       return { status, message: "이미 친구 요청을 보낸 사용자예요." }
     case "incoming_pending":
-      return { status, message: "이미 이 사용자에게 받은 요청이 있어요. 받은 요청에서 수락해 주세요." }
+      return { status, message: "이 사용자에게 받은 친구 요청이 있어요. 받은 요청에서 수락해 주세요." }
     case "already_friends":
       return { status, message: "이미 친구인 사용자예요." }
     case "self":
@@ -124,7 +131,7 @@ export async function removeFriend(friendId: string) {
 
 export async function createStudyRoom(input: { name: string; description: string; goalPeriod: "daily" | "weekly"; goalCount: number; minDifficulty: number; password: string | null }) {
   const { supabase } = await userClient()
-  const { error } = await supabase.rpc("create_study_room", {
+  const { data, error } = await supabase.rpc("create_study_room", {
     room_name: input.name,
     room_description: input.description,
     room_goal_period: input.goalPeriod,
@@ -134,7 +141,8 @@ export async function createStudyRoom(input: { name: string; description: string
   })
   if (error) return failure(error, "스터디룸을 만들지 못했어요. 잠시 후 다시 시도해 주세요.")
   revalidatePath("/study")
-  return { ok: true as const }
+  // 만든 방으로 바로 들어가 링크를 공유할 수 있게 방 id를 돌려준다.
+  return { ok: true as const, id: typeof data === "string" ? data : null }
 }
 
 export async function addStudyComment(studyId: string, message: string, mentionedUserIds: string[] = []) {
@@ -225,9 +233,7 @@ async function notifyStudyCommentMentions({ studyId, authorId, commentId, messag
   const uniqueMentionedUserIds = Array.from(new Set(mentionedUserIds))
   if (uniqueMentionedUserIds.length === 0) return
 
-  const sender = (members || []).find((member) => member.user_id === authorId)
-  if (!sender?.notifications_enabled) return
-
+  // 받는 사람의 알림 설정만 본다. 보내는 사람이 자기 알림을 꺼 두었다고 멘션이 말없이 사라지면 안 된다.
   const recipientIds = new Set(
     (members || [])
       .filter((member) => uniqueMentionedUserIds.includes(member.user_id) && member.user_id !== authorId && member.notifications_enabled)
@@ -243,13 +249,13 @@ async function notifyStudyCommentMentions({ studyId, authorId, commentId, messag
     console.error("study comment mention push subscription lookup failed", { studyId, authorId, message: subscriptionsError.message })
     return
   }
+  // 알림함(벨)에는 받는 사람 모두에게 넣고, 브라우저 푸시는 구독한 사람에게만 보낸다.
   const pushReadyRecipientIds = new Set((subscriptions || []).map((subscription) => subscription.user_id))
-  if (pushReadyRecipientIds.size === 0) return
 
   const preview = message.replace(/\s+/g, " ").slice(0, 180)
   const senderProfile = (profiles || []).find((profile) => profile.id === authorId)
   const senderName = senderProfile?.nickname?.trim() || "스터디원"
-  const notificationRows = Array.from(pushReadyRecipientIds).map((recipientId) => ({
+  const notificationRows = Array.from(recipientIds).map((recipientId) => ({
     study_id: studyId,
     recipient_id: recipientId,
     sender_id: authorId,
@@ -270,7 +276,7 @@ async function notifyStudyCommentMentions({ studyId, authorId, commentId, messag
   }
   if (!isWebPushConfigured()) return
 
-  await Promise.all((notifications || []).map(async (notification) => {
+  await Promise.all((notifications || []).filter((notification) => pushReadyRecipientIds.has(notification.recipient_id)).map(async (notification) => {
     try {
       const delivery = await deliverPushToUser(admin, notification.recipient_id, {
         title: notification.title,

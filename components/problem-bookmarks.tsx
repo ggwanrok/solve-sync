@@ -2,7 +2,7 @@
 
 import { MetaList } from "@/components/meta-list"
 import { useMemo, useState } from "react"
-import { Bookmark, ExternalLink, NotebookPen, Search } from "lucide-react"
+import { ExternalLink, NotebookPen, Search } from "lucide-react"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import { ProblemReviewButton } from "@/components/problem-review-button"
 import { Badge } from "@/components/ui/badge"
@@ -56,9 +56,9 @@ export function ProblemBookmarks({ problems, pendingKeys, onToggle, onOpenMemo }
             ))}
           </ul>
         ) : (
-          <div className="flex flex-col items-center gap-3 py-12 text-center text-muted-foreground">
-            <Bookmark className="size-8" />
-            <p className="text-sm">{search.trim() ? "검색 결과가 없어요." : "아직 북마크한 문제가 없어요."}</p>
+          <div className="py-12 text-center">
+            <p className="text-sm font-medium">{search.trim() ? "검색 결과가 없어요." : "아직 북마크한 문제가 없어요."}</p>
+            {!search.trim() && <p className="mt-1 text-xs text-muted-foreground">풀이 기록이나 문제 메모에서 북마크 아이콘을 누르면 여기에 모여요.</p>}
           </div>
         )}
       </CardContent>

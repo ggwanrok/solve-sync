@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 
-export type JoinedRoomProgress = { id: string; name: string; period: "daily" | "weekly"; goal: number; solved: number | null; isOwner: boolean }
+export type JoinedRoomProgress = { id: string; name: string; period: "daily" | "weekly"; goal: number; solved: number | null }
 
 const COLLAPSED_COUNT = 3
 

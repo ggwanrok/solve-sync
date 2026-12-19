@@ -6,7 +6,7 @@ import { getViewer } from "@/lib/server/viewer"
 
 export async function setProblemReview({ platform, problemId }: ProblemRef, needsReview: boolean) {
   if (!isProblemPlatform(platform) || typeof problemId !== "string" || !/^\d{1,100}$/.test(problemId) || typeof needsReview !== "boolean") {
-    return { ok: false as const, message: "복습할 문제 정보가 올바르지 않아요." }
+    return { ok: false as const, message: "북마크할 문제 정보가 올바르지 않아요." }
   }
 
   const { supabase, user } = await getViewer()

@@ -165,7 +165,7 @@ export function StudyRoomGrid({
 
       {editing && (
         <p id="study-room-order-help" className="text-xs leading-5 text-muted-foreground">
-          손잡이를 드래그하거나 화살표로 위치를 바꾸세요. 저장한 배치는 내 계정에만 적용돼요.
+          손잡이를 드래그하거나 화살표로 위치를 바꿔 주세요. 저장한 배치는 내 계정에만 적용돼요.
         </p>
       )}
 
@@ -222,7 +222,7 @@ export function StudyRoomGrid({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h2 className="truncate text-base font-semibold tracking-tight">{room.name}</h2>
-                    {room.is_private && <Lock className="size-3.5 text-muted-foreground" />}
+                    {room.is_private && <><Lock className="size-3.5 text-muted-foreground" aria-hidden="true" /><span className="sr-only">비공개</span></>}
                     {leader && <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-xs"><Crown className="size-3 text-warning-foreground" />방장</Badge>}
                     {!leader && joined && <Badge variant="secondary" className="px-1.5 py-0 text-xs">참여 중</Badge>}
                   </div>

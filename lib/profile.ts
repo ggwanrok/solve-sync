@@ -5,7 +5,6 @@ export const PROFILE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as 
 export const NICKNAME_MIN_LENGTH = 2
 export const NICKNAME_MAX_LENGTH = 20
 export const PROFILE_BIO_MAX_LENGTH = 40
-export const DEFAULT_PROFILE_IMAGE = "/placeholder-user.jpg"
 
 export function normalizeNickname(input: unknown) {
   if (typeof input !== "string") return null
@@ -45,8 +44,7 @@ export function hasValidProfileImageSignature(bytes: Uint8Array, type: string) {
   return false
 }
 
+// 앱 저장소에 올린 사진만 쓴다. 없으면 null이고, 화면은 이름 첫 글자를 보여 준다(UserAvatar).
 export function profileImageUrl(imageUrl: string | null | undefined) {
-  return imageUrl?.includes("/storage/v1/object/public/avatars/")
-    ? imageUrl
-    : DEFAULT_PROFILE_IMAGE
+  return imageUrl?.includes("/storage/v1/object/public/avatars/") ? imageUrl : null
 }

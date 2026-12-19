@@ -13,6 +13,7 @@ import { authenticatedFetch } from "@/lib/authenticated-fetch"
 import { usePendingActions } from "@/lib/use-pending-action"
 import { nextPokeExpiration, pokeExpiresAt, POKE_COOLDOWN_MS } from "@/lib/study-poke"
 import type { StudyRoomProfile } from "@/lib/study-room-data"
+import { koreanMessage } from "@/lib/korean-message"
 
 export type StudyMemberFriendStatus = "self" | "friend" | "none" | "outgoing_pending" | "incoming_pending"
 
@@ -95,6 +96,10 @@ export function StudyRoomMembers({
         setStatuses((current) => ({ ...current, [member.userId]: "friend" }))
         toast.info(result.message)
         router.refresh()
+      } else if (result.status === "accepted") {
+        setStatuses((current) => ({ ...current, [member.userId]: "friend" }))
+        toast.success(result.message)
+        router.refresh()
       } else if (result.status === "incoming_pending") {
         toast.info(result.message)
         router.refresh()
@@ -102,7 +107,7 @@ export function StudyRoomMembers({
         toast.error(result.message)
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "친구 요청을 보내지 못했어요.")
+      toast.error(koreanMessage(error, "친구 요청을 보내지 못했어요."))
     } finally {
       actions.finish(`friend:${member.userId}`)
     }
@@ -144,7 +149,7 @@ export function StudyRoomMembers({
       setPokeExpirations((current) => ({ ...current, [member.userId]: Date.now() + POKE_COOLDOWN_MS }))
       toast.success(`${memberName(member.profile)}님을 콕 찔렀어요.`)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "콕 찌르기 알림을 보내지 못했어요.")
+      toast.error(koreanMessage(error, "콕 찌르기 알림을 보내지 못했어요."))
     } finally {
       actions.finish(`poke:${member.userId}`)
     }
@@ -153,7 +158,7 @@ export function StudyRoomMembers({
   return (
     <Card className="h-fit">
       <CardHeader>
-        <CardTitle>참가 인원</CardTitle>
+        <CardTitle>멤버</CardTitle>
         <CardAction><Badge variant="secondary">{members.length}명</Badge></CardAction>
       </CardHeader>
       <CardContent className="px-0">
@@ -206,7 +211,7 @@ export function StudyRoomMembers({
                     {status === "none" && (
                       <Button type="button" size="xs" variant="outline" disabled={friendPending || !member.profile?.handle} aria-busy={friendPending} onClick={() => requestFriend(member)}>
                         <UserPlus />
-                        친구 신청
+                        친구 요청
                       </Button>
                     )}
                   </div>

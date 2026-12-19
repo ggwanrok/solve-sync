@@ -44,7 +44,7 @@ export function ChatWindow({
   room: ChatRoom
   viewerId: string
   messages: ChatMessage[]
-  // 처음 불러오는 중이거나 실패했을 때 빈 대화("첫 메시지를 보내보세요")로 보이지 않게 구분한다.
+  // 처음 불러오는 중이거나 실패했을 때 빈 대화("첫 메시지를 보내 보세요")로 보이지 않게 구분한다.
   status: "loading" | "failed" | "ready"
   hasOlder: boolean
   visible: boolean
@@ -170,7 +170,7 @@ export function ChatWindow({
               autoFocus
               value={nameDraft}
               onChange={(event) => setNameDraft(event.target.value)}
-              onKeyDown={(event) => { if (event.key === "Escape") setRenaming(false) }}
+              onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); setRenaming(false) } }}
               maxLength={CHAT_ROOM_NAME_MAX}
               placeholder="비우면 멤버 이름으로 표시"
               aria-label="새 채팅방 이름"
@@ -195,7 +195,7 @@ export function ChatWindow({
                 <DropdownMenuItem onClick={() => setInviteOpen(true)}>친구 초대</DropdownMenuItem>
               </>
             )}
-            <DropdownMenuItem variant="destructive" onClick={() => setConfirmLeave(true)}>나가기</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onClick={() => setConfirmLeave(true)}>{room.is_group ? "나가기" : "대화 숨기기"}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <Button type="button" variant="ghost" size="icon-xs" onClick={onClose} aria-label="대화창 닫기"><X /></Button>
@@ -228,7 +228,7 @@ export function ChatWindow({
               <Button type="button" variant="outline" size="xs" onClick={onRetry}>다시 시도</Button>
             </div>
           ) : (
-            <p className="m-auto text-center text-xs text-muted-foreground">첫 메시지를 보내보세요.</p>
+            <p className="m-auto text-center text-xs text-muted-foreground">첫 메시지를 보내 보세요.</p>
           )
         )}
         {messages.map((message, index) => {

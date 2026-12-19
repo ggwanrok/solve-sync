@@ -6,10 +6,23 @@ import { Toaster } from '@/components/ui/sonner'
 import '@fontsource-variable/pretendard/dynamic-subset.css'
 import './globals.css'
 
+const SITE_DESCRIPTION = '프로그래머스와 백준 풀이를 자동으로 모아 진행도를 보고, 친구들과 스터디룸에서 함께 목표를 채우는 알고리즘 스터디'
+
 export const metadata: Metadata = {
+  // 스터디룸 초대 링크를 메신저에 보내면 미리보기(제목, 설명, 아이콘)가 보이게 한다.
+  // 로그인 전 링크는 로그인 화면으로 가므로 이 기본 값이 미리보기에 쓰인다.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://solve-sync.vercel.app'),
   title: 'SolveSync',
-  description:
-    '프로그래머스와 백준 풀이를 자동으로 모아 진행도를 보고, 친구들과 스터디룸에서 함께 목표를 채우는 알고리즘 스터디',
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: 'SolveSync',
+    locale: 'ko_KR',
+    title: 'SolveSync',
+    description: SITE_DESCRIPTION,
+    images: [{ url: '/icon-512.png', width: 512, height: 512, alt: 'SolveSync' }],
+  },
+  twitter: { card: 'summary', title: 'SolveSync', description: SITE_DESCRIPTION },
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },

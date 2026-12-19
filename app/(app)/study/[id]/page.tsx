@@ -137,15 +137,17 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="page-container">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex items-center justify-between gap-3">
         <Button render={<Link href="/study" />} nativeButton={false} variant="ghost" size="sm" className="-ml-3 w-fit gap-1.5"><ArrowLeft className="size-4" />스터디룸 목록</Button>
-        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-start">
+        <div className="flex items-center gap-2">
           {room.ownerId === user?.id && (
             <StudyRoomSettingsDialog
               studyId={id}
               initialName={room.name}
               initialDescription={room.description}
               initialIsPrivate={room.isPrivate}
+              otherMembers={(detail.members || []).filter((member) => member.userId !== user?.id).map((member) => ({ userId: member.userId, name: member.profile?.nickname || member.profile?.handle || "멤버" }))}
+              memberCount={detail.members.length}
             />
           )}
           <StudyRoomMembershipActions studyId={id} isOwner={room.ownerId === user?.id} isMember={isMember} />

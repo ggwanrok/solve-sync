@@ -18,7 +18,7 @@ import type { ContributionDay } from "@/components/contribution-graph"
 import { HeroGrass, HeroPanel, HeroStat, HeroUnit } from "@/components/hero-panel"
 import { cn } from "@/lib/utils"
 import { DURATION, EASE, usePageTurn } from "@/lib/motion"
-import { DASHBOARD_RANKING_LABELS, isPodiumRank, type DashboardRankingType, type DashboardRankingPage, type DashboardResult, type ViewerRanking } from "@/lib/dashboard"
+import { DASHBOARD_PAGE_SIZE, DASHBOARD_RANKING_LABELS, isPodiumRank, type DashboardRankingType, type DashboardRankingPage, type DashboardResult, type ViewerRanking } from "@/lib/dashboard"
 import { useActionTransition } from "@/lib/use-pending-action"
 
 const levelColor = [
@@ -46,10 +46,12 @@ function greeting(name: string, streak: number | null, todayCount: number) {
 }
 
 // 대시보드 첫 판: 인사, 숫자 넷, 최근 16주 잔디.
-function DashboardHero({ name, contributions, ranking, summary, rankingType }: {
+// unavailable: 랭킹을 불러오지 못했다. 이때는 "집계 전"이 아니라 "—"로 둔다.
+function DashboardHero({ name, contributions, ranking, unavailable, summary, rankingType }: {
   name: string
   contributions: ContributionDay[]
   ranking: ViewerRanking | null
+  unavailable: boolean
   summary: DashboardSummaryFigures | null
   rankingType: DashboardRankingType
 }) {
@@ -64,17 +66,20 @@ function DashboardHero({ name, contributions, ranking, summary, rankingType }: {
       action={<RankingFormulaHelp className="text-hero-foreground/80 hover:bg-white/15 hover:text-hero-foreground data-popup-open:bg-white/15 data-popup-open:text-hero-foreground" />}
       aside={contributions.length > 0 && <HeroGrass data={contributions} />}
     >
-      {/* 1~3위는 순위 칸만 홀로그램 카드로 바뀐다 */}
+      {/* 1~3위는 순위 칸만 홀로그램 카드로 바뀐다. 음수 여백으로 다른 칸과 같은 줄 높이를 차지해,
+          알고리즘/SQL을 바꿀 때 첫 판 높이가 달라지지 않게 한다. */}
       {podiumRank ? (
-        <PodiumHoloCard label={`${label} 순위`}>
-          <span className="text-4xl leading-none font-extrabold text-foreground">{podiumRank}</span>
-          <span className="text-sm text-muted-foreground">위</span>
-        </PodiumHoloCard>
+        <div className="-my-4">
+          <PodiumHoloCard label={`${label} 순위`}>
+            <span className="text-3xl leading-none font-extrabold text-foreground sm:text-4xl">{podiumRank}</span>
+            <span className="text-sm text-muted-foreground">위</span>
+          </PodiumHoloCard>
+        </div>
       ) : (
         <HeroStat label={`${label} 순위`}>
           {ranking?.rankingPosition
             ? <><AnimatedNumber value={ranking.rankingPosition} /><HeroUnit>위</HeroUnit></>
-            : <span className="text-2xl font-semibold text-hero-foreground/80">집계 전</span>}
+            : unavailable ? "—" : <span className="text-2xl font-semibold text-hero-foreground/80">집계 전</span>}
         </HeroStat>
       )}
       <HeroStat label={`${label} 점수`}>
@@ -83,7 +88,7 @@ function DashboardHero({ name, contributions, ranking, summary, rankingType }: {
       <HeroStat label="총 푼 문제">
         {summary ? <><AnimatedNumber value={summary.totalSolved} /><HeroUnit>문제</HeroUnit></> : "—"}
       </HeroStat>
-      <HeroStat label="연속 스트릭">
+      <HeroStat label="연속 풀이">
         {summary ? <><AnimatedNumber value={summary.currentStreak} /><HeroUnit>일</HeroUnit></> : "—"}
       </HeroStat>
     </HeroPanel>
@@ -101,7 +106,9 @@ function LevelBreakdown({ ranking, rankingType, pending, onTypeChange }: {
   onTypeChange: (rankingType: DashboardRankingType) => void
 }) {
   const counts = ranking?.levelSolved ?? NO_LEVELS
-  const total = counts.reduce((sum, count) => sum + count, 0)
+  const levelTotal = counts.reduce((sum, count) => sum + count, 0)
+  // 총수는 난이도 미확인까지 포함한다(프로필 창, 첫 판과 같은 수).
+  const total = ranking?.totalSolved ?? 0
   const showTierRange = rankingType === "algorithm"
 
   return (
@@ -109,7 +116,7 @@ function LevelBreakdown({ ranking, rankingType, pending, onTypeChange }: {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 id="level-breakdown-title" className="text-sm font-semibold">{DASHBOARD_RANKING_LABELS[rankingType]} 단계별 풀이</h2>
-          <p className="text-xs text-muted-foreground"><MetaList items={[!!ranking?.unknownSolved && `난이도 미확인 ${ranking.unknownSolved}문제`, `총 ${formatScore(total)}문제`]} /></p>
+          <p className="text-xs text-muted-foreground"><MetaList items={[`총 ${formatScore(total)}문제`, !!ranking?.unknownSolved && `난이도 미확인 ${ranking.unknownSolved}문제`]} /></p>
         </div>
         <div role="group" aria-label="랭킹 유형" className="flex gap-1">
           {(["algorithm", "sql"] as const).map((type) => (
@@ -130,7 +137,7 @@ function LevelBreakdown({ ranking, rankingType, pending, onTypeChange }: {
         </div>
       </div>
       <div aria-hidden="true" className="mt-4 flex h-2.5 gap-[3px]">
-        {total
+        {levelTotal
           ? counts.map((count, level) => count ? <div key={level} className="min-w-1 rounded-[3px]" style={{ flexGrow: count, backgroundColor: levelColor[level] }} /> : null)
           : <div className="flex-1 rounded-[3px] bg-muted" />}
       </div>
@@ -184,7 +191,7 @@ export function DashboardRankings({ initialResult, viewerId, viewerName, contrib
 
   return (
     <>
-      <DashboardHero name={viewerName} contributions={contributions} ranking={data?.viewer ?? null} summary={summary} rankingType={rankingType} />
+      <DashboardHero name={viewerName} contributions={contributions} ranking={data?.viewer ?? null} unavailable={!data} summary={summary} rankingType={rankingType} />
       {data && (
         <LevelBreakdown
           ranking={data.viewer}
@@ -212,13 +219,19 @@ function LeaderboardCard({ data, error, pending, rankingType, viewerId, friendId
 }) {
   const entries = data?.entries || []
   const page = data?.page ?? 1
+  const myPage = data?.viewer?.rankingPosition ? Math.ceil(data.viewer.rankingPosition / DASHBOARD_PAGE_SIZE) : null
   const pageTurn = usePageTurn(rankingType, page)
 
   return (
     <Card className="h-full min-w-0" aria-busy={pending}>
       <CardHeader>
         <CardTitle>{DASHBOARD_RANKING_LABELS[rankingType]} 랭킹</CardTitle>
-        {pending && <CardAction><LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label="랭킹 불러오는 중" /></CardAction>}
+        {pending ? (
+          <CardAction><LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label="랭킹 불러오는 중" /></CardAction>
+        ) : myPage && myPage !== page ? (
+          // 내 순위가 지금 페이지에 없으면 한 번에 그 페이지로 간다.
+          <CardAction><Button type="button" variant="ghost" size="xs" onClick={() => loadPage(myPage)}>내 순위로</Button></CardAction>
+        ) : null}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
             {/* 한 페이지 10명 높이를 항상 확보해 마지막 페이지에서도 카드 높이가 줄지 않게 한다. 행 3.5rem + 간격 0.25rem */}

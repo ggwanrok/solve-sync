@@ -72,18 +72,18 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
 
   function openNotification(item: StudyNotification) {
     if (!confirmLeave()) return
+    // 원래 하려던 이동을 먼저 하고, 읽음 처리는 뒤에서 한다. 읽음 처리가 실패해도 이동은 막지 않는다.
+    setOpen(false)
+    router.push(item.url)
+    if (item.readAt) return
     run(async () => {
       setPendingItemId(item.id)
       try {
-        if (!item.readAt) {
-          markOptimistically(item.id)
-          await markRead(item.id)
-          router.refresh()
-        }
-        setOpen(false)
-        router.push(item.url)
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "알림을 읽음 처리하지 못했어요.")
+        markOptimistically(item.id)
+        await markRead(item.id)
+        router.refresh()
+      } catch {
+        // 다음에 알림함을 열 때 다시 안 읽음으로 보인다. 이동은 이미 했으므로 따로 알리지 않는다.
       } finally {
         setPendingItemId(null)
       }
@@ -104,7 +104,11 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={(nextOpen) => { if (!pending) setOpen(nextOpen) }}>
+    <DropdownMenu open={open} onOpenChange={(nextOpen) => {
+      if (pending) return
+      setOpen(nextOpen)
+      if (nextOpen) router.refresh()
+    }}>
       <DropdownMenuTrigger
         render={
           <Button
@@ -126,9 +130,12 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
         <div className="flex items-center justify-between border-b px-5 py-4">
           <div>
             <p className="text-sm font-semibold">알림</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              {unreadCount > 0 ? `읽지 않은 알림 ${unreadCount}개` : "새로운 알림이 없어요"}
-            </p>
+            {/* 비었을 때는 아래 본문이 이미 말하므로 머리에서는 말하지 않는다 */}
+            {items.length > 0 && (
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                {unreadCount > 0 ? `읽지 않은 알림 ${unreadCount}개` : "모두 읽었어요"}
+              </p>
+            )}
           </div>
           {unreadCount > 0 && (
             <Button type="button" variant="ghost" size="xs" onClick={markAllRead} disabled={pending} aria-busy={pending} className="gap-1 text-muted-foreground">
@@ -167,7 +174,7 @@ export function NotificationCenter({ inbox }: { inbox: StudyNotificationInbox })
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate text-xs font-semibold">{item.title}</span>
-                      {!item.readAt && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-label="읽지 않음" />}
+                      {!item.readAt && <><span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary" /><span className="sr-only">읽지 않음</span></>}
                       <time dateTime={item.createdAt} suppressHydrationWarning className="ml-auto shrink-0 text-[11px] font-normal text-muted-foreground">{relativeDate(item.createdAt)}</time>
                     </span>
                     <span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{item.body}</span>

@@ -2,10 +2,9 @@
 
 import { MetaList } from "@/components/meta-list"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, Crown, ExternalLink, History, LoaderCircle } from "lucide-react"
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Crown, ExternalLink, History, LoaderCircle } from "lucide-react"
 import { toast } from "sonner"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
@@ -19,6 +18,7 @@ import type { StudyHistoryPageData, StudyPeriodProblemRow } from "@/lib/study-ro
 import { PLATFORM_LABELS, type ProblemPlatform } from "@/lib/problem-platform"
 import { createClient } from "@/utils/supabase/client"
 import { formatMonthDay, formatMonthDayTime } from "@/lib/date-format"
+import { koreanMessage } from "@/lib/korean-message"
 
 export type StudyProgressProfile = {
   handle: string
@@ -78,7 +78,7 @@ function periodDateLabel(period: HistoryPeriod, goalPeriod: "daily" | "weekly") 
 }
 
 // problems가 null이면 불러오기에 실패한 것이다. 빈 배열("카운트된 문제가 없습니다")과 구분한다.
-function ProblemList({ id, problems, open, loading }: { id: string; problems: StudyProgressProblem[] | null; open: boolean; loading: boolean }) {
+function ProblemList({ id, problems, open, loading, onRetry }: { id: string; problems: StudyProgressProblem[] | null; open: boolean; loading: boolean; onRetry: () => void }) {
   return (
     <div
       id={id}
@@ -95,7 +95,10 @@ function ProblemList({ id, problems, open, loading }: { id: string; problems: St
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />문제 목록을 불러오는 중...</div>
           ) : problems === null ? (
-            <p role="alert" className="py-2 text-xs text-muted-foreground">문제 목록을 불러오지 못했어요. 접었다 다시 펼치면 다시 불러와요.</p>
+            <div role="alert" className="flex items-center justify-between gap-3 py-1 text-xs text-muted-foreground">
+              문제 목록을 불러오지 못했어요.
+              <Button type="button" variant="outline" size="xs" onClick={onRetry}>다시 시도</Button>
+            </div>
           ) : problems.length ? (
             <ul className="space-y-1.5">
               {problems.map((problem) => (
@@ -139,6 +142,7 @@ function MemberProgressCard({
   problems,
   loadingProblems,
   onToggle,
+  onRetry,
 }: {
   member: CurrentStudyProgressMember
   goalCount: number
@@ -148,6 +152,7 @@ function MemberProgressCard({
   problems: StudyProgressProblem[] | null
   loadingProblems: boolean
   onToggle: () => void
+  onRetry: () => void
 }) {
   const name = displayName(member.profile)
   const percent = Math.min(100, Math.round((member.solvedCount / goalCount) * 100))
@@ -197,7 +202,7 @@ function MemberProgressCard({
         ) : (
           <div className="flex flex-col gap-3 p-4">{memberSummary}</div>
         )}
-        {showProgress && <ProblemList id={problemsId} problems={problems} open={open} loading={loadingProblems} />}
+        {showProgress && <ProblemList id={problemsId} problems={problems} open={open} loading={loadingProblems} onRetry={onRetry} />}
       </CardContent>
     </Card>
   )
@@ -210,6 +215,7 @@ function HistoryMemberRow({
   problems,
   loadingProblems,
   onToggle,
+  onRetry,
 }: {
   member: StudyProgressHistoryEntry
   goalCount: number
@@ -217,6 +223,7 @@ function HistoryMemberRow({
   problems: StudyProgressProblem[] | null
   loadingProblems: boolean
   onToggle: () => void
+  onRetry: () => void
 }) {
   const name = displayName(member.profile)
   const percent = Math.min(100, Math.round((member.solvedCount / goalCount) * 100))
@@ -248,7 +255,7 @@ function HistoryMemberRow({
         </div>
         <Progress value={percent} className="col-span-2 h-1.5" />
       </button>
-      <ProblemList id={problemsId} problems={problems} open={open} loading={loadingProblems} />
+      <ProblemList id={problemsId} problems={problems} open={open} loading={loadingProblems} onRetry={onRetry} />
     </div>
   )
 }
@@ -264,6 +271,7 @@ function HistoryCard({
   failedProblemKeys,
   onToggle,
   onToggleMember,
+  onRetryMember,
 }: {
   period: HistoryPeriod
   goalPeriod: "daily" | "weekly"
@@ -275,6 +283,7 @@ function HistoryCard({
   failedProblemKeys: Record<string, boolean>
   onToggle: () => void
   onToggleMember: (member: StudyProgressHistoryEntry) => void
+  onRetryMember: (member: StudyProgressHistoryEntry) => void
 }) {
   const unit = goalPeriod === "daily" ? "일차" : "주차"
   const membersId = useId()
@@ -319,6 +328,7 @@ function HistoryCard({
                     problems={problemsByKey[memberKey] ?? (failedProblemKeys[memberKey] ? null : [])}
                     loadingProblems={Boolean(loadingProblemKeys[memberKey])}
                     onToggle={() => onToggleMember(member)}
+                    onRetry={() => onRetryMember(member)}
                   />
                 )
               })}
@@ -393,7 +403,7 @@ export function StudyProgress({
       setOpenHistoryMembers(new Set())
     } catch (error) {
       // 첫 페이지 실패는 아래 "다시 시도" 카드로 보여 준다. 이미 목록이 있으면 그대로 두고 토스트만 띄운다.
-      if (historyLoaded) toast.error(error instanceof Error ? error.message : "지난 기록을 불러오지 못했어요.")
+      if (historyLoaded) toast.error(koreanMessage(error, "지난 기록을 불러오지 못했어요."))
     } finally {
       historyRequestRef.current = false
       setLoadingHistory(false)
@@ -509,18 +519,16 @@ export function StudyProgress({
         problems={problemsByKey[problemKey] ?? (failedProblemKeys[problemKey] ? null : [])}
         loadingProblems={Boolean(loadingProblemKeys[problemKey])}
         onToggle={() => toggleCurrentMember(member)}
+        onRetry={() => { if (currentPeriod) void loadProblems(member.userId, currentPeriod.start, problemKey) }}
       />
     )
   }
 
-  // 비멤버에게는 풀이 없이 이름만 남아 옆의 "참가 인원"과 같은 목록이 되므로, 멤버 전용 안내 하나로 대신한다.
+  // 비멤버에게는 풀이 없이 이름만 남아 옆의 "멤버" 목록과 같아지므로, 멤버 전용 안내 하나로 대신한다.
   if (!canViewProgress) {
     return (
       <section aria-labelledby="study-progress-heading">
-        <div className="mb-3 flex items-center gap-2">
-          <Clock className="size-4 text-muted-foreground" />
-          <h2 id="study-progress-heading" className="font-semibold">멤버별 풀이현황</h2>
-        </div>
+        <h2 id="study-progress-heading" className="mb-3 font-semibold">멤버별 풀이현황</h2>
         <Card>
           <CardContent className="p-5 text-center">
             <p className="text-sm font-medium">풀이현황은 멤버 전용이에요.</p>
@@ -536,11 +544,7 @@ export function StudyProgress({
       if (value === "history" && !historyLoaded && !loadingHistory) void loadHistoryPage(1, historyOrder)
     }}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Clock className="size-4 text-muted-foreground" />
-          <h2 className="font-semibold">멤버별 풀이현황</h2>
-          <Badge variant="secondary">{currentMembers.length}</Badge>
-        </div>
+        <h2 className="font-semibold">멤버별 풀이현황</h2>
         {canViewProgress && (
           <TabsList aria-label="스터디 목표 기록 선택">
             <TabsTrigger value="current"><CalendarDays data-icon="inline-start" />{currentLabel}</TabsTrigger>
@@ -615,6 +619,7 @@ export function StudyProgress({
                   failedProblemKeys={failedProblemKeys}
                   onToggle={() => toggleHistoryPeriod(period.periodStart)}
                   onToggleMember={toggleHistoryMember}
+                  onRetryMember={(member) => void loadProblems(member.userId, member.periodStart, `${member.periodStart}:${member.userId}`)}
                 />
               ))}
               </div>

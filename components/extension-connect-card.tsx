@@ -109,7 +109,7 @@ export function ExtensionConnectCard({ request, signedIn, accountLabel }: { requ
         <X className="size-4" />연결 취소
       </Button>
       <p className="mt-4 text-center text-[11px] leading-relaxed text-muted-foreground">
-        계정당 최대 {MAX_EXTENSION_CONNECTIONS}개까지 연결할 수 있어요. 승인 코드는 5분 동안 한 번만 사용되며, 로그인 정보는 확장 프로그램에 전달되지 않아요.
+        기기는 계정당 최대 {MAX_EXTENSION_CONNECTIONS}대까지 연결할 수 있어요. 승인 코드는 5분 동안 한 번만 사용되며, 로그인 정보는 확장 프로그램에 전달되지 않아요.
       </p>
     </div>
   )

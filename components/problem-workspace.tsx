@@ -8,7 +8,6 @@ import {
   Bookmark,
   Check,
   ExternalLink,
-  Loader2,
   NotebookPen,
   Search,
 } from "lucide-react"
@@ -50,10 +49,10 @@ const fieldDescriptions: Array<{
   maxLength: number
   code?: boolean
 }> = [
-  { key: "approach", label: "접근 방법", placeholder: "문제를 보고 떠올린 핵심 아이디어와 풀이 순서를 적어보세요.", rows: 4, maxLength: PROBLEM_MEMO_APPROACH_LIMIT },
-  { key: "solutionCode", label: "해결 코드", placeholder: "최종 해결 코드를 붙여 넣어보세요.", rows: 10, maxLength: PROBLEM_MEMO_CODE_LIMIT, code: true },
-  { key: "difficultyReason", label: "틀리거나 시간이 오래 걸린 이유", placeholder: "막혔던 지점, 잘못 생각한 부분과 오래 걸린 이유를 적어보세요.", rows: 4, maxLength: PROBLEM_MEMO_DIFFICULTY_REASON_LIMIT },
-  { key: "learnings", label: "배운 점", placeholder: "이 문제를 통해 새로 알게 된 점이나 다음에 기억할 내용을 적어보세요.", rows: 4, maxLength: PROBLEM_MEMO_LEARNINGS_LIMIT },
+  { key: "approach", label: "접근 방법", placeholder: "문제를 보고 떠올린 핵심 아이디어와 풀이 순서를 적어 보세요.", rows: 4, maxLength: PROBLEM_MEMO_APPROACH_LIMIT },
+  { key: "solutionCode", label: "해결 코드", placeholder: "최종 해결 코드를 붙여 넣어 보세요.", rows: 10, maxLength: PROBLEM_MEMO_CODE_LIMIT, code: true },
+  { key: "difficultyReason", label: "틀리거나 시간이 오래 걸린 이유", placeholder: "막혔던 지점, 잘못 생각한 부분과 오래 걸린 이유를 적어 보세요.", rows: 4, maxLength: PROBLEM_MEMO_DIFFICULTY_REASON_LIMIT },
+  { key: "learnings", label: "배운 점", placeholder: "이 문제를 통해 새로 알게 된 점이나 다음에 기억할 내용을 적어 보세요.", rows: 4, maxLength: PROBLEM_MEMO_LEARNINGS_LIMIT },
 ]
 
 function initialDraft(problem: SolvedProblemNote): ProblemMemoFields {
@@ -63,9 +62,9 @@ function initialDraft(problem: SolvedProblemNote): ProblemMemoFields {
 }
 
 
-export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initialProblems: SolvedProblemNote[]; initialProblemKey?: string }) {
+export function ProblemWorkspace({ initialProblems, initialProblemKey, initialTab = "notes" }: { initialProblems: SolvedProblemNote[]; initialProblemKey?: string; initialTab?: "notes" | "bookmarks" }) {
   const linkedProblemId = initialProblemKey ? initialProblems.find((problem) => problemKey(problem) === initialProblemKey)?.id : undefined
-  const [tab, setTab] = useState<"notes" | "bookmarks">("notes")
+  const [tab, setTab] = useState<"notes" | "bookmarks">(initialTab)
   const [problems, setProblems] = useState(initialProblems)
   const [selectedId, setSelectedId] = useState(() => linkedProblemId || filterProblemNotes(initialProblems, "all", "")[0]?.id || "")
   const [search, setSearch] = useState("")
@@ -140,9 +139,12 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
     })
   }
 
+  // 목록으로 돌아오면 맨 위가 아니라 보던 문제 자리로 간다.
   function showProblemList() {
     setMobileEditorOpen(false)
-    window.requestAnimationFrame(scrollToWorkspaceTop)
+    window.requestAnimationFrame(() => {
+      document.querySelector(`[data-problem-id="${CSS.escape(selectedId)}"]`)?.scrollIntoView({ block: "center" })
+    })
   }
 
   async function save() {
@@ -192,13 +194,13 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
             </Card>
           ) : (
             <div className="grid min-w-0 items-start gap-5 md:grid-cols-[16rem_minmax(0,1fr)]">
-              <Card className={cn("min-w-0 md:sticky md:top-21", mobileEditorOpen && "hidden md:flex")}>
+              <Card className={cn("min-w-0 md:sticky md:top-[8.25rem] lg:top-21", mobileEditorOpen && "hidden md:flex")}>
                 <CardHeader className="border-b">
                   <CardTitle>풀이한 문제</CardTitle>
                   <CardDescription>메모할 문제를 골라 주세요.</CardDescription>
                   <div className="relative mt-2">
                     <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="문제명, 알고리즘 검색" placeholder="문제명, 알고리즘 검색" className="pl-8" />
+                    <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="문제 이름, 알고리즘 태그 검색" placeholder="문제 이름, 알고리즘 태그 검색" className="pl-8" />
                   </div>
                   <div role="group" aria-label="문제 메모 필터" className="mt-2 grid grid-cols-3 gap-1">
                     {([['all', '전체'], ['written', '작성'], ['empty', '미작성']] as const).map(([value, label]) => (
@@ -206,19 +208,21 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                     ))}
                   </div>
                 </CardHeader>
-                <CardContent className="max-h-[calc(100vh-22rem)] min-h-40 overflow-auto px-2">
+                <CardContent className="min-h-40 px-2 md:max-h-[calc(100vh-22rem)] md:overflow-auto">
                   {filteredProblems.length ? (
                     <div className="flex flex-col gap-1">
                       {filteredProblems.map((problem) => (
-                        <div key={problem.id} className={cn("flex min-w-0 items-center rounded-xl pr-1", selected?.id === problem.id && "bg-muted")}>
+                        <div key={problem.id} data-problem-id={problem.id} className={cn("flex min-w-0 items-center rounded-xl pr-1", selected?.id === problem.id && "bg-muted")}>
                           <button
                             type="button"
+                            aria-current={selected?.id === problem.id || undefined}
                             onClick={() => selectProblem(problem.id)}
                             className="group flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", problem.memo ? "bg-card text-success" : "bg-muted text-muted-foreground")}>{problem.memo ? <Check className="size-3.5" /> : <NotebookPen className="size-3.5" />}</span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-medium">{problem.title}</span>
+                              <span className="sr-only">{problem.memo ? "메모 있음" : "메모 없음"}</span>
                               <span className="mt-0.5 block truncate text-[11px] text-muted-foreground"><MetaList items={[PLATFORM_LABELS[problem.platform], problem.language || "언어 미확인", formatDate(problem.acceptedAt), dirtyIds.has(problem.id) && "저장 전"]} /></span>
                             </span>
                           </button>
@@ -232,7 +236,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
 
               {selected && draft && (
                 <div className={cn("min-w-0 space-y-5 pb-20 md:pb-0", !mobileEditorOpen && "hidden md:block")}>
-                  <div className="sticky top-16 z-20 -mx-4 flex min-w-0 items-center gap-2 border-y bg-background/95 px-4 py-3 backdrop-blur md:hidden">
+                  <div className="sticky top-[7.125rem] z-20 -mx-4 flex min-w-0 items-center gap-2 border-y bg-background/95 px-4 py-3 backdrop-blur md:hidden">
                     <Button type="button" variant="ghost" size="sm" className="-ml-2" onClick={showProblemList}>
                       <ArrowLeft />문제 목록
                     </Button>
@@ -243,14 +247,9 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                   <section className="panel p-5 sm:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <ProblemDifficultyBadge difficulty={selected.difficulty} platform={selected.platform} tier={selected.tier} />
-                          <Badge variant="outline">{PLATFORM_LABELS[selected.platform]}</Badge>
-                          <Badge variant="outline">{selected.problemType === "sql" ? "SQL" : "알고리즘"}</Badge>
-                          {selected.language && <Badge variant="outline">{selected.language}</Badge>}
-                        </div>
+                        <ProblemDifficultyBadge difficulty={selected.difficulty} platform={selected.platform} tier={selected.tier} />
                         <h2 ref={editorHeadingRef} tabIndex={-1} className="mt-3 text-xl font-semibold tracking-tight outline-none sm:text-2xl">{selected.title}</h2>
-                        <p className="mt-1 text-xs text-muted-foreground"><MetaList items={[`${formatDate(selected.acceptedAt)} 해결`, `문제 #${selected.problemId}`]} /></p>
+                        <p className="mt-1 text-xs text-muted-foreground"><MetaList items={[PLATFORM_LABELS[selected.platform], selected.problemType === "sql" ? "SQL" : "알고리즘", selected.language, `${formatDate(selected.acceptedAt)} 해결`, `문제 #${selected.problemId}`]} /></p>
                       </div>
                       <div className="flex shrink-0 flex-wrap gap-2">
                         <ProblemReviewButton title={selected.title} needsReview={selected.needsReview} pending={reviews.pendingKeys.has(problemKey(selected))} onClick={() => reviews.toggle(selected, selected.needsReview)} />
@@ -262,19 +261,14 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                   <Card>
                     <CardHeader className="border-b">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div>
-                          <CardTitle>풀이 기록</CardTitle>
-                        </div>
-                        {selected.memo && <Badge variant="outline">최근 수정 {formatDate(selected.memo.updatedAt)}</Badge>}
+                        <CardTitle>메모</CardTitle>
+                        {selected.memo && <p className="text-xs text-muted-foreground">마지막 수정 {formatDate(selected.memo.updatedAt)}</p>}
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-6">
                       <div>
-                        <label htmlFor="algorithm-tags" className="text-sm font-semibold">알고리즘 테마</label>
-                        <div className="mt-3 space-y-2">
-                          <Input id="algorithm-tags" value={draft.algorithmTags} maxLength={PROBLEM_MEMO_TAGS_LIMIT} onChange={(event) => updateDraft("algorithmTags", event.target.value)} placeholder="예: 그리디, 정렬, 투 포인터" />
-                          <p className="text-xs text-muted-foreground">쉼표로 구분하면 문제 검색에도 활용할 수 있어요.</p>
-                        </div>
+                        <label htmlFor="algorithm-tags" className="text-sm font-semibold">알고리즘 태그</label>
+                        <Input id="algorithm-tags" className="mt-3" value={draft.algorithmTags} maxLength={PROBLEM_MEMO_TAGS_LIMIT} onChange={(event) => updateDraft("algorithmTags", event.target.value)} placeholder="예: 그리디, 정렬, 투 포인터" />
                       </div>
 
                       <div className="space-y-6">
@@ -282,7 +276,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                           <div key={field.key} className="space-y-2 border-t pt-6">
                             <div className="flex items-center justify-between gap-2">
                               <label id={`memo-${field.key}-label`} htmlFor={field.code ? undefined : `memo-${field.key}`} className="text-sm font-semibold">{field.label}</label>
-                              <span className="text-[11px] text-muted-foreground">{draft[field.key].length}/{field.maxLength}</span>
+                              {draft[field.key].length >= field.maxLength * 0.8 && <span className="text-[11px] tabular-nums text-muted-foreground">{draft[field.key].length}/{field.maxLength}</span>}
                             </div>
                             {field.code ? (
                               <SolutionCodeEditor
@@ -301,18 +295,18 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey }: { initi
                         ))}
                       </div>
 
-                      <div className="flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="text-xs text-muted-foreground"><span>한 문제당 하나의 메모가 유지되며, 다시 저장하면 기존 메모가 수정돼요.</span></div>
-                        <Button type="button" onClick={save} disabled={!dirtyIds.has(selected.id) || saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="hidden sm:min-w-28 md:inline-flex">
-                          {dirtyIds.has(selected.id) ? <><NotebookPen />저장</> : <><Check />저장</>}
+                      <div className="hidden justify-end border-t pt-5 md:flex">
+                        <Button type="button" onClick={save} disabled={!dirtyIds.has(selected.id) || saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="min-w-28">
+                          {/* 저장된 메모가 있고 고친 게 없을 때만 체크를 보인다 */}
+                          {dirtyIds.has(selected.id) || !selected.memo ? <><NotebookPen />저장</> : <><Check />저장됨</>}
                         </Button>
                       </div>
                     </CardContent>
                   </Card>
 
-                  <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+                  <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pt-3 pr-20 pl-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
                     <Button type="button" onClick={save} disabled={!dirtyIds.has(selected.id) || saves.keys.has(selected.id)} aria-busy={saves.keys.has(selected.id)} className="h-11 w-full">
-                      {dirtyIds.has(selected.id) ? <><NotebookPen />저장</> : <><Check />저장</>}
+                      {dirtyIds.has(selected.id) || !selected.memo ? <><NotebookPen />저장</> : <><Check />저장됨</>}
                     </Button>
                   </div>
                 </div>

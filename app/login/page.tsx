@@ -11,6 +11,7 @@ import { MetaList } from "@/components/meta-list"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { PLATFORM_LABELS, type ProblemPlatform } from "@/lib/problem-platform"
+import { safeNextPath } from "@/lib/auth-next"
 import { createClient } from "@/utils/supabase/client"
 
 function GoogleIcon({ className }: { className?: string }) {
@@ -48,9 +49,13 @@ export default function LoginPage() {
   const signInWithGoogle = async () => {
     if (!start()) return
     try {
+      // 로그인이 필요한 화면에서 왔으면(?next=) 로그인한 뒤 그 화면으로 돌아간다.
+      const callback = new URL("/auth/callback", window.location.origin)
+      const next = safeNextPath(new URLSearchParams(window.location.search).get("next"), window.location.origin)
+      if (next) callback.searchParams.set("next", next)
       const { error } = await createClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: { redirectTo: callback.toString() },
       })
       if (error) throw error
     } catch (error) {

@@ -14,6 +14,7 @@ export type ExternalConnectionResponse = {
   authRequired?: boolean
   unavailable?: boolean
   accountId?: string
+  connection?: { installationId?: string } | null
 }
 
 export type ChromeRuntime = {
@@ -50,7 +51,7 @@ export const extensionBrowserStatusCopy: Record<ExtensionBrowserStatus, { label:
   },
   disconnected: {
     label: "연결 필요",
-    description: "SolveSync 확장 프로그램을 열고 ‘SolveSync 계정 연결’을 눌러 주세요.",
+    description: "SolveSync 확장 프로그램을 열고 ‘계정 연결’을 눌러 주세요.",
   },
   "reconnect-required": {
     label: "다시 연결 필요",
@@ -83,10 +84,12 @@ function responseStatus(response: ExternalConnectionResponse | undefined, accoun
   return response.accountId === accountId ? "connected" : "different-account"
 }
 
+// onConnection: 이 브라우저가 이 계정에 연결돼 있으면 그 설치 id를 알려 준다(마이페이지 기기 목록의 "이 브라우저" 표시).
 export function requestExtensionBrowserStatus(
   runtime: ChromeRuntime | undefined,
   accountId: string,
   signal?: AbortSignal,
+  onConnection?: (installationId: string | null) => void,
 ): Promise<ExtensionBrowserStatus> {
   if (signal?.aborted) return Promise.resolve("unavailable")
   if (!runtime?.sendMessage) return Promise.resolve("not-detected")
@@ -109,7 +112,9 @@ export function requestExtensionBrowserStatus(
       runtime.sendMessage(extensionId, { type: "GET_CONNECTION_STATUS" }, (response) => {
         // Read lastError even after cancellation so Chrome does not log an unchecked error.
         if (runtime.lastError) return finish("not-detected")
-        finish(responseStatus(response, accountId))
+        const status = responseStatus(response, accountId)
+        onConnection?.(status === "connected" ? response?.connection?.installationId ?? null : null)
+        finish(status)
       })
     } catch {
       finish("not-detected")
