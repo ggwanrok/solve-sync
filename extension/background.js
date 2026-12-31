@@ -72,9 +72,11 @@ async function enqueue(event) {
     const id = eventId(event);
     const existingIndex = queue.findIndex((item) => item.id === id);
     const existing = existingIndex === -1 ? null : queue[existingIndex];
+    // 보내기 전에 같은 문제를 다시 맞혀도 처음 맞힌 시각을 남긴다. 시작 시각이 정답 시각보다 늦으면 서버가 거절하므로 함께 둔다
+    const { startedAt, acceptedAt, durationSeconds } = existing && existing.status !== 'rejected' ? existing.event : event;
     const item = {
       id,
-      event,
+      event: { ...event, startedAt, acceptedAt, durationSeconds },
       queuedAt: existing?.queuedAt || new Date().toISOString(),
       attempts: 0,
       nextAttemptAt: 0,

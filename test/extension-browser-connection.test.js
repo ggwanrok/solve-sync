@@ -171,3 +171,28 @@ test('문제 메모는 입력 가능한 확장 프로그램 팝업 창으로 연
   assert.equal(background.sessionStored[promptKey].problem.problemId, '12948');
   assert.equal(background.sessionStored[promptKey].memo.algorithmTags, '문자열');
 });
+
+test('보내기 전에 같은 문제를 다시 맞혀도 처음 맞힌 시각을 남긴다', async () => {
+  const { context, stored } = loadBackground();
+  const first = { problemId: '1', language: 'java', startedAt: '2026-12-01T09:00:00.000Z', acceptedAt: '2026-12-01T09:30:00.000Z', durationSeconds: 1800 };
+  const again = { problemId: '1', language: 'python3', startedAt: '2026-12-01T10:00:00.000Z', acceptedAt: '2026-12-01T10:05:00.000Z', durationSeconds: 300 };
+
+  await context.enqueue(first);
+  await context.enqueue(again);
+
+  const [queue] = Object.values(stored).filter(Array.isArray);
+  assert.equal(queue.length, 1);
+  assert.deepEqual({ ...queue[0].event }, { ...first, language: 'python3' });
+});
+
+test('거절된 풀이를 다시 맞히면 새 시각으로 바꾼다', async () => {
+  const { context, stored } = loadBackground();
+  const again = { problemId: '1', startedAt: '2026-12-01T10:00:00.000Z', acceptedAt: '2026-12-01T10:05:00.000Z', durationSeconds: 300 };
+  const item = await context.enqueue({ ...again, acceptedAt: '2026-12-01T09:00:00.000Z' });
+  await context.updateQueueItem(item.id, { status: 'rejected' });
+
+  await context.enqueue(again);
+
+  const [queue] = Object.values(stored).filter(Array.isArray);
+  assert.deepEqual({ ...queue[0].event }, again);
+});
