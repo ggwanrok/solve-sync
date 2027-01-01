@@ -2,7 +2,7 @@
 
 > 푸는 순간 기록되고, 함께라서 꾸준해지는 코딩테스트 스터디 플랫폼
 
-SolveSync(솔브싱크)는 프로그래머스 풀이 기록을 자동으로 모으고, 친구와 스터디 멤버가 함께 목표를 이어갈 수 있도록 만든 서비스입니다.
+SolveSync(솔브싱크)는 프로그래머스와 백준 풀이 기록을 자동으로 모으고, 친구와 스터디 멤버가 함께 목표를 이어갈 수 있도록 만든 서비스입니다.
 
 문제를 풀 때마다 기록을 따로 옮길 필요가 없습니다. Chrome 확장 프로그램이 정답 제출을 감지해 풀이를 저장하고, SolveSync는 그 기록을 대시보드와 스터디 진행 현황에 바로 반영합니다.
 
@@ -10,10 +10,11 @@ SolveSync(솔브싱크)는 프로그래머스 풀이 기록을 자동으로 모�
 
 ## 주요 기능
 
-- **풀이 자동 기록** — 프로그래머스에서 정답을 제출하면 문제, 난이도, 언어, 풀이 시각과 소요 시간을 자동으로 저장합니다.
+- **풀이 자동 기록** — 프로그래머스와 백준에서 문제를 맞히면 문제, 난이도, 언어, 풀이 시각을 자동으로 저장합니다. 소요 시간은 프로그래머스에서만 기록합니다.
 - **성장 대시보드** — 누적 풀이와 최근 활동, 기여 그래프로 알고리즘 학습 흐름을 확인합니다. 전체 풀이 기록과 랭킹을 각각 10개씩 페이지로 넘겨 볼 수 있습니다.
-- **유형별 랭킹** — 알고리즘과 SQL을 별도 순위로 조회합니다. 기본 화면은 알고리즘이며, 유형을 바꾸면 내 순위와 단계별 풀이도 함께 전환됩니다.
+- **유형별 랭킹** — 알고리즘과 SQL을 별도 순위로 조회합니다. 기본 화면은 알고리즘이며, 유형을 바꾸면 내 순위와 단계별 풀이도 함께 전환됩니다. 프로그래머스 단계와 백준 티어는 같은 기준의 점수로 환산합니다.
 - **친구 연결** — 고유한 `@핸들`로 사용자를 찾고 친구 요청을 주고받습니다.
+- **친구 채팅** — 친구와 1:1로, 또는 최대 20명이 그룹으로 실시간 대화합니다. 메시지마다 아직 읽지 않은 사람 수를 보여 주고, 새 메시지는 웹 푸시로도 알립니다.
 - **스터디룸** — 일간 또는 주간 목표와 최소 문제 난이도를 정하고 멤버별 달성 현황을 함께 확인합니다.
 - **공개·비공개 스터디** — 누구나 참여하는 공개방과 비밀번호로 보호되는 비공개방을 만들 수 있습니다.
 - **스터디 라운지** — 같은 스터디의 멤버들과 댓글을 남기고 실시간으로 대화합니다.
@@ -51,9 +52,11 @@ Chrome 웹 스토어에서 [SolveSync 확장 프로그램](https://chromewebstor
 
 정답 기록은 서버 전송 전에 확장 프로그램의 로컬 대기열에 먼저 보관됩니다. 네트워크 또는 인증 문제로 즉시 전송하지 못한 기록은 자동으로 다시 전송되며, 확장 프로그램 팝업에서 대기 건수와 최근 오류를 확인하거나 **지금 동기화**를 실행할 수 있습니다.
 
-### 4. 프로그래머스 문제 풀기
+### 4. 프로그래머스와 백준에서 문제 풀기
 
 평소처럼 프로그래머스에서 문제를 풀고 코드를 제출합니다. 제출 결과가 정답이면 확장 프로그램이 풀이 정보를 SolveSync로 전송합니다.
+
+백준에서는 로그인한 상태로 **채점 현황** 화면을 열어 두면, 내 제출이 ‘맞았습니다’로 바뀌는 순간 기록합니다. 화면을 처음 열었을 때는 최근 3분 안에 맞은 제출만 기록합니다. 확장 프로그램은 이미 열려 있는 화면만 읽고 백준에 따로 요청을 보내지 않으며, 티어는 서버가 solved.ac에서 조회합니다.
 
 웹의 **계정에 등록된 기기**는 다른 브라우저에서 연결한 기기까지 포함하며, **현재 브라우저: 연결됨**은 지금 사용하는 확장 프로그램이 로그인한 계정에 연결되어 있음을 뜻합니다. 연동 안내와 마이페이지에서 상세 상태를 확인할 수 있고, **다시 확인**을 누르거나 탭으로 돌아오면 상태와 등록된 기기 목록을 다시 조회합니다. 연결을 마친 뒤 첫 기록이 도착하면 대시보드에 풀이가 누적됩니다. 같은 문제를 다시 풀어도 한 문제는 하나의 기록으로 관리됩니다.
 
@@ -62,6 +65,8 @@ Chrome 웹 스토어에서 [SolveSync 확장 프로그램](https://chromewebstor
 **친구** 메뉴에서 상대방의 핸들을 검색해 친구 요청을 보냅니다. 상대방이 요청을 수락하면 친구 목록에 연결됩니다.
 
 **내 친구 → 순서 편집**에서 손잡이를 드래그하거나 화살표 버튼으로 원하는 순서를 정한 뒤 **순서 저장**을 누릅니다. 손잡이에 키보드 초점을 둔 상태에서도 위·아래 방향키로 이동할 수 있습니다. 순서는 내 계정에 저장되어 다른 기기에도 적용되며, 새 친구는 목록 끝에 추가됩니다. **취소**하면 저장 전 순서로 돌아갑니다.
+
+화면 오른쪽 아래의 채팅 버튼을 누르면 친구와 대화할 수 있습니다. 친구 한 명을 고르면 1:1 대화가, 두 명 이상을 고르면 그룹 대화가 만들어집니다. 그룹에서는 누구나 자기 친구를 초대하고 이름을 바꾸고 나갈 수 있습니다. 1:1 메시지는 친구 사이에서만 보낼 수 있습니다.
 
 ### 6. 스터디룸 참여하기
 
@@ -78,10 +83,10 @@ Chrome 웹 스토어에서 [SolveSync 확장 프로그램](https://chromewebstor
 
 ```mermaid
 flowchart LR
-    A["프로그래머스 정답 제출"] --> B["Chrome 확장 프로그램"]
+    A["프로그래머스 · 백준 정답"] --> B["Chrome 확장 프로그램"]
     B -->|"기기 전용 토큰"| C["SolveSync API"]
     C --> D["Supabase"]
-    D --> E["대시보드 · 친구 · 스터디룸"]
+    D --> E["대시보드 · 친구 · 채팅 · 스터디룸"]
 ```
 
 기기 연결 시 PKCE와 5분 유효 일회용 승인 코드를 사용하며, 장기 토큰은 URL에 노출하지 않습니다. 기기 전용 토큰은 원문 대신 SHA-256 해시로 저장합니다. 브라우저에서 사용하는 Supabase Publishable Key와 서버 전용 Secret Key를 분리하고, 사용자 데이터 접근은 PostgreSQL Row Level Security로 제한합니다.
@@ -125,6 +130,8 @@ npm install
 
 방장이 스터디룸 이름·설명·공개 여부를 변경할 수 있게 하려면 기존 데이터베이스에 `supabase/study-room-settings.sql`을 실행합니다. 공개 방을 비공개로 바꿀 때만 새 입장 비밀번호가 필요하며, 비공개 방을 공개로 바꾸면 기존 비밀번호와 인증 기록이 폐기됩니다. 새 설치용 `schema.sql`에도 포함되어 있습니다. 비공개를 유지한 채 입장 비밀번호를 바꾸려면 `supabase/study-room-password-change.sql`을 이어서 **실행한 뒤 앱을 배포**합니다. 비밀번호를 바꾸면 기존 비밀번호로 받은 열람 권한도 폐기됩니다.
 
+기존 데이터베이스에서 백준 풀이를 기록하려면 `supabase/common-tier-score.sql`, `supabase/solve-platform-display.sql`, `supabase/study-solve-platform.sql`을 차례로 실행합니다. 풀이에 백준 티어를 저장하고, 두 플랫폼의 난이도를 같은 기준의 점수로 환산하며, 목록에 플랫폼과 티어를 함께 돌려줍니다. 친구 채팅을 사용하려면 `supabase/chat.sql`을 실행합니다. 이 파일들은 아래의 `supabase/flow-fixes.sql`보다 먼저 적용합니다. 새 설치용 `schema.sql`에는 모두 포함되어 있습니다.
+
 DB 함수가 보내는 오류, 알림, 채팅 시스템 메시지 문구를 앱 화면과 같은 "~요"로 맞추려면 기존 데이터베이스에 `supabase/db-message-tone.sql`을 실행합니다. 실행하는 순간 DB에 있는 함수 정의에서 문구만 바꿔 다시 만들기 때문에 다른 내용을 덮어쓰지 않고, 여러 번 실행해도 안전합니다. 이미 저장된 알림과 채팅 시스템 메시지는 예전 문구로 남습니다. 새 설치용 `schema.sql`에는 바뀐 문구와 함께 채팅(`chat.sql`)과 라운지 안 읽음 표시(`study-lounge-read.sql`)도 들어 있습니다.
 
 가입할 때 Google 프로필 사진 주소를 저장하지 않게 하고 앱이 쓰지 않는 옛 함수(`record_programmers_event`, `claim_study_goal_reminders`, 4인자 `study_room_directory`)를 지우려면 기존 데이터베이스에 `supabase/cleanup-legacy-functions.sql`을 실행합니다. 이미 저장된 사진 주소는 그대로 남습니다. 새 설치용 `schema.sql`에는 반영되어 있습니다.
@@ -161,12 +168,16 @@ NEXT_PUBLIC_VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=mailto:privacy@example.com
 CRON_SECRET=
+SOLVEDAC_CLIENT_ID=
+SOLVEDAC_CLIENT_SECRET=
 SOLVESYNC_EXTENSION_IDS=
 NEXT_PUBLIC_SOLVESYNC_EXTENSION_ID=dgghaooaokpafdhjgieajelgbilacmkd
 PRIVACY_CONTACT_EMAIL=privacy@example.com
 ```
 
-`NEXT_PUBLIC_*` 변수는 브라우저에서 사용하는 공개 설정입니다. `SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, 데이터베이스 비밀번호와 Google Client Secret에는 절대 `NEXT_PUBLIC_` 접두사를 붙이거나 Git에 커밋하지 마세요. Chrome Web Store에 배포한 뒤에는 `SOLVESYNC_EXTENSION_IDS`에 확정된 확장 프로그램 ID를 입력합니다. 여러 ID는 쉼표로 구분하며, 압축해제 설치로 개발하는 동안에는 비워둘 수 있습니다. `NEXT_PUBLIC_SOLVESYNC_EXTENSION_ID`에는 웹 앱이 현재 브라우저의 연동 상태를 확인할 배포 확장 프로그램 ID를 입력합니다. `PRIVACY_CONTACT_EMAIL`은 `/about` 개인정보 처리방침에 표시할 운영자 문의 주소입니다.
+`NEXT_PUBLIC_*` 변수는 브라우저에서 사용하는 공개 설정입니다. `SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `SOLVEDAC_CLIENT_SECRET`, 데이터베이스 비밀번호와 Google Client Secret에는 절대 `NEXT_PUBLIC_` 접두사를 붙이거나 Git에 커밋하지 마세요. Chrome Web Store에 배포한 뒤에는 `SOLVESYNC_EXTENSION_IDS`에 확정된 확장 프로그램 ID를 입력합니다. 여러 ID는 쉼표로 구분하며, 압축해제 설치로 개발하는 동안에는 비워둘 수 있습니다. `NEXT_PUBLIC_SOLVESYNC_EXTENSION_ID`에는 웹 앱이 현재 브라우저의 연동 상태를 확인할 배포 확장 프로그램 ID를 입력합니다. `PRIVACY_CONTACT_EMAIL`은 `/about` 개인정보 처리방침에 표시할 운영자 문의 주소입니다.
+
+`SOLVEDAC_CLIENT_ID`와 `SOLVEDAC_CLIENT_SECRET`은 백준 문제의 제목과 티어를 조회하는 solved.ac API 키입니다. 비워 두어도 풀이는 저장되지만 티어가 기록되지 않습니다.
 
 웹 푸시용 VAPID 키는 최초 한 번 생성하고 로컬과 Vercel 배포 환경에 같은 값을 등록합니다. 키를 바꾸면 기존 브라우저 구독을 다시 받아야 합니다.
 
@@ -189,7 +200,7 @@ npm run dev
 기본 확장 프로그램은 배포된 SolveSync 서버를 사용합니다. 로컬 API와 연결하려면 다음 두 파일의 운영 주소를 `http://localhost:3000`으로 바꿉니다.
 
 - `extension/config.js`의 `API_BASE`
-- `extension/manifest.json`의 `optional_host_permissions`
+- `extension/manifest.json`의 `host_permissions`와 `externally_connectable`
 
 변경 후 `chrome://extensions`에서 SolveSync 확장 프로그램을 새로고침합니다.
 
@@ -198,7 +209,7 @@ npm run dev
 ```text
 app/                     Next.js 페이지, Server Actions, Route Handlers
 components/              화면 및 공통 UI 컴포넌트
-extension/               프로그래머스 연동 Chrome 확장 프로그램
+extension/               프로그래머스·백준 연동 Chrome 확장 프로그램
 lib/                     인증·서버 조회·공통 유틸리티
 public/                  아이콘과 정적 에셋
 supabase/                데이터베이스 스키마와 기능별 SQL
