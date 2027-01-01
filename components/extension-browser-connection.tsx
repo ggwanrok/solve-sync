@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import {
   extensionBrowserStatusCopy,
   requestExtensionBrowserStatus,
+  shouldRefreshOnReturn,
   type ChromeRuntime,
   type ExtensionBrowserStatus,
   type ExtensionDevice,
@@ -26,6 +27,8 @@ function useExtensionBrowserStatus(accountId: string, connectionVersion: string,
     let cancelled = false
     let controller: AbortController | null = null
     let scheduled: ReturnType<typeof setTimeout> | undefined
+    // 다른 탭이나 창으로 나간 시각. 뒤에서 열린 탭은 처음부터 나가 있던 것으로 본다.
+    let leftAt = document.hasFocus() ? null : Date.now()
 
     // quiet이면 지난 상태를 그대로 두고 조용히 다시 확인한다. 탭으로 돌아올 때마다 "확인 중"으로 깜빡이지 않게 한다.
     const check = (refreshAccount = false, quiet = false) => {
@@ -43,21 +46,34 @@ function useExtensionBrowserStatus(accountId: string, connectionVersion: string,
         })
     }
 
-    const recheckNow = (quiet = false) => {
+    const schedule = (run: () => void) => {
+      // Tab visibility and window focus often change together; check once for both.
       clearTimeout(scheduled)
-      void check(true, quiet)
+      scheduled = setTimeout(run, 150)
+    }
+    const onLeave = () => {
+      clearTimeout(scheduled)
+      leftAt ??= Date.now()
     }
     const onReturn = () => {
-      if (document.visibilityState !== "visible") return
-      // Tab visibility and window focus often change together; refresh once for both.
-      clearTimeout(scheduled)
-      scheduled = setTimeout(() => recheckNow(true), 150)
+      if (document.visibilityState !== "visible") return onLeave()
+      schedule(() => {
+        void check(shouldRefreshOnReturn(leftAt, Date.now()), true)
+        leftAt = null
+      })
+    }
+    const onOnline = () => {
+      if (document.visibilityState === "visible") schedule(() => void check(true, true))
     }
 
-    recheckRef.current = () => recheckNow()
+    recheckRef.current = () => {
+      clearTimeout(scheduled)
+      void check(true)
+    }
     void check()
     window.addEventListener("focus", onReturn)
-    window.addEventListener("online", onReturn)
+    window.addEventListener("blur", onLeave)
+    window.addEventListener("online", onOnline)
     document.addEventListener("visibilitychange", onReturn)
     return () => {
       cancelled = true
@@ -65,7 +81,8 @@ function useExtensionBrowserStatus(accountId: string, connectionVersion: string,
       clearTimeout(scheduled)
       recheckRef.current = () => {}
       window.removeEventListener("focus", onReturn)
-      window.removeEventListener("online", onReturn)
+      window.removeEventListener("blur", onLeave)
+      window.removeEventListener("online", onOnline)
       document.removeEventListener("visibilitychange", onReturn)
     }
   }, [accountId, connectionVersion, refreshDevices])
@@ -89,7 +106,7 @@ export function ExtensionConnectionProvider({ accountId, devices, children }: {
   children: ReactNode
 }) {
   const router = useRouter()
-  // 탭으로 돌아오면 서버 화면을 새로 받아 기기 목록과 새 풀이를 반영한다. 문제 화면은 메모 전체(해결 코드 포함)를
+  // 잠시 나갔다가 탭으로 돌아오면 서버 화면을 새로 받아 기기 목록과 새 풀이를 반영한다. 문제 화면은 메모 전체(해결 코드 포함)를
   // 다시 받게 되어 무거우므로 건너뛴다(메모는 이 화면에서 쓰고 저장한다). 함수가 화면마다 바뀌면 연결 확인을
   // 처음부터 다시 하므로, 지금 주소는 부를 때 읽는다.
   const refreshDevices = useCallback(() => { if (!window.location.pathname.startsWith("/notes")) router.refresh() }, [router])

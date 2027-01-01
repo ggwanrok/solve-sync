@@ -87,6 +87,12 @@ function responseStatus(response: ExternalConnectionResponse | undefined, accoun
   return response.accountId === accountId ? "connected" : "different-account"
 }
 
+// 잠깐 창을 바꿨다 돌아온 것이면 화면을 새로 받지 않는다. 새로 받을 때마다 미리 받아 둔 메뉴 화면이 모두 버려져,
+// 돌아오자마자 누른 메뉴가 늦게 열린다. 문제를 제출하고 돌아오는 데는 이보다 오래 걸린다.
+export function shouldRefreshOnReturn(leftAt: number | null, now: number) {
+  return leftAt !== null && now - leftAt >= 5_000
+}
+
 // onConnection: 이 브라우저가 이 계정에 연결돼 있으면 그 설치 id를 알려 준다(마이페이지 기기 목록의 "이 브라우저" 표시).
 export function requestExtensionBrowserStatus(
   runtime: ChromeRuntime | undefined,

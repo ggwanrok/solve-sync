@@ -85,3 +85,10 @@ test("기기 조회 실패를 0개로 표시하지 않고 계정 범위를 명�
   assert.equal(registeredExtensionDevicesLabel(0), "계정에 연결된 기기 0대")
   assert.equal(registeredExtensionDevicesLabel(null), "계정에 연결된 기기 확인 불가")
 })
+
+test("5초 넘게 나갔다 돌아왔을 때만 화면을 새로 받는다", async () => {
+  const { shouldRefreshOnReturn } = await browserConnection
+  assert.equal(shouldRefreshOnReturn(null, 10_000), false)
+  assert.equal(shouldRefreshOnReturn(10_000, 14_999), false)
+  assert.equal(shouldRefreshOnReturn(10_000, 15_000), true)
+})
