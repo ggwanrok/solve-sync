@@ -3,7 +3,7 @@
 import { ExternalLink, MessageCircle, Plus, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { ChatWindow } from "@/components/chat-window"
 import { NewChatDialog, type ChatFriend } from "@/components/new-chat-dialog"
@@ -565,12 +565,7 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
 
   const activeRoom = activeKind === "chat" && activeId ? roomById(activeId) : undefined
   const activeLounge = activeKind === "lounge" && activeId ? lounges?.find((lounge) => lounge.id === activeId) : undefined
-  // 멤버 구성이 같으면 같은 객체를 넘겨야 라운지가 실시간 채널을 다시 열지 않는다.
-  const loungeMembersKey = JSON.stringify(activeLounge?.members ?? [])
-  const loungeProfiles = useMemo<Record<string, LoungeProfile | null>>(() => {
-    const members = JSON.parse(loungeMembersKey) as NonNullable<LoungeSummary["members"]>
-    return Object.fromEntries(members.map((member) => [member.id, { handle: member.handle, nickname: member.nickname, avatar_url: member.avatar_url }]))
-  }, [loungeMembersKey])
+  const loungeProfiles: Record<string, LoungeProfile | null> = Object.fromEntries((activeLounge?.members ?? []).map((member) => [member.id, { handle: member.handle, nickname: member.nickname, avatar_url: member.avatar_url }]))
   const windowContent = activeRoom ? (
     <ChatWindow
       key={activeRoom.id}

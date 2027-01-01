@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionTransition, usePendingAction } from "@/lib/use-pending-action"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
 import type { RealtimeChannel } from "@supabase/supabase-js"
 import { LoaderCircle, MessageSquare, RefreshCw, Send, WifiOff } from "lucide-react"
 import { useSearchParams } from "next/navigation"
@@ -112,6 +112,9 @@ export function StudyLounge({
   const messageInputRef = useRef<HTMLInputElement>(null)
   const scrollAreaRef = useRef<HTMLDivElement>(null)
   const preserveScrollHeightRef = useRef<number | null>(null)
+  // 위로 올려 지난 메시지를 읽는 중이면 새로 받아도 맨 아래로 끌어내리지 않는다(chat-window.tsx와 같다).
+  const nearBottomRef = useRef(true)
+  const lastCommentIdRef = useRef<string | null>(null)
   const initialLoadStartedRef = useRef(false)
   const realtimeHealthyRef = useRef(false)
   const recentSyncInFlightRef = useRef(false)
@@ -203,6 +206,11 @@ export function StudyLounge({
     }
   }, [fetchCommentPage, studyId])
 
+  // 서버가 화면을 새로 그리면 memberProfiles는 내용이 같아도 새 객체다. 채널이 그때마다 끊겼다 다시 이어지지 않게 effect 밖에서 읽는다.
+  const receiveComment = useEffectEvent((inserted: InsertedComment) => {
+    setComments((current) => appendComment(current, { ...inserted, profile: memberProfiles[inserted.author_id] ?? null }))
+  })
+
   useEffect(() => {
     const supabase = supabaseRef.current
     let active = true
@@ -214,14 +222,7 @@ export function StudyLounge({
         { event: "INSERT", schema: "public", table: "study_comments", filter: `study_id=eq.${studyId}` },
         (payload) => {
           const inserted = payload.new as InsertedComment
-          if (!inserted.id || inserted.study_id !== studyId) return
-
-          setComments((current) =>
-            appendComment(current, {
-              ...inserted,
-              profile: memberProfiles[inserted.author_id] ?? null,
-            }),
-          )
+          if (inserted.id && inserted.study_id === studyId) receiveComment(inserted)
         },
       )
       .subscribe((status, error) => {
@@ -301,7 +302,7 @@ export function StudyLounge({
       }
       document.removeEventListener("visibilitychange", handleVisibility)
     }
-  }, [channelGeneration, compact, fetchCommentPage, loadRecentComments, memberProfiles, studyId])
+  }, [channelGeneration, compact, fetchCommentPage, loadRecentComments, studyId])
 
   const latestCommentId = comments.at(-1)?.id ?? null
   useEffect(() => {
@@ -318,9 +319,12 @@ export function StudyLounge({
       element.scrollTop += element.scrollHeight - preserveScrollHeightRef.current
       preserveScrollHeightRef.current = null
     } else {
-      element.scrollTop = element.scrollHeight
+      const last = comments.at(-1)
+      const sentByMe = last?.author_id === currentUserId && last.id !== lastCommentIdRef.current
+      if (nearBottomRef.current || sentByMe) element.scrollTop = element.scrollHeight
     }
-  }, [comments])
+    lastCommentIdRef.current = comments.at(-1)?.id ?? null
+  }, [comments, currentUserId])
 
   useEffect(() => {
     if (!targetCommentId || !COMMENT_ID_PATTERN.test(targetCommentId) || focusedCommentRef.current === targetCommentId) return
@@ -498,7 +502,10 @@ export function StudyLounge({
             </Button>
           </div>
         )}
-        <div ref={scrollAreaRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-2">
+        <div ref={scrollAreaRef} onScroll={(event) => {
+          const element = event.currentTarget
+          nearBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80
+        }} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-2">
           {loadingInitial ? (
             <div className="flex h-full shrink-0 items-center justify-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />메시지를 불러오는 중</div>
           ) : loadFailed && comments.length === 0 ? (
