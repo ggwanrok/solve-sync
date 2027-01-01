@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 export type PodiumRank = 1 | 2 | 3
 
 // 홀로 카드 바탕. 포인터를 따라 살짝 기울고 무지개 광택이 따라 움직인다. 스타일은 globals.css의 .holo-*.
-// 순위 칸과 1~3위 프로필 창 머리가 함께 쓴다. tilt는 기우는 정도(도)로, 넓은 판은 작게 준다.
+// 순위 칸과 1~3위 프로필 창 머리가 함께 쓴다. tilt는 기우는 정도(배율)로, 0이면 기울지 않고 광택만 움직인다.
 export function HoloSurface({ className, tilt = 1, children }: { className?: string; tilt?: number; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()

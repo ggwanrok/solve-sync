@@ -51,7 +51,7 @@ type MemberProfileDialogProps = {
   onTriggerClick?: () => void
 }
 
-// 프로필 머리 칸. 1~3위면 홀로 바탕(넓은 판이라 기우는 정도는 작게), 아니면 회색 바탕.
+// 프로필 머리 칸. 1~3위면 홀로 바탕, 아니면 회색 바탕. 안에 누를 버튼이 있어 기울이지 않고 광택만 따라오게 한다.
 // 닫기 버튼은 대화상자 모서리가 아니라 머리 칸 안쪽에 두어, 홀로 테두리 위에 겹치지 않게 한다.
 function ProfileHeader({ podium, children }: { podium: boolean; children: ReactNode }) {
   const layout = "relative flex flex-col items-center px-5 py-7 text-center sm:flex-row sm:pr-14 sm:text-left"
@@ -64,7 +64,7 @@ function ProfileHeader({ podium, children }: { podium: boolean; children: ReactN
       </DialogClose>
     </div>
   )
-  return podium ? <HoloSurface tilt={0.35}>{content}</HoloSurface> : content
+  return podium ? <HoloSurface tilt={0}>{content}</HoloSurface> : content
 }
 
 function formatNumber(value: number) {
