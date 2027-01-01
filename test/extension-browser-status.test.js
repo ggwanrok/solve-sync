@@ -87,8 +87,8 @@ test("기기 조회 실패를 0개로 표시하지 않고 계정 범위를 명�
 })
 
 test("5초 넘게 나갔다 돌아왔을 때만 화면을 새로 받는다", async () => {
-  const { shouldRefreshOnReturn } = await browserConnection
-  assert.equal(shouldRefreshOnReturn(null, 10_000), false)
-  assert.equal(shouldRefreshOnReturn(10_000, 14_999), false)
-  assert.equal(shouldRefreshOnReturn(10_000, 15_000), true)
+  const { shouldCheckOnReturn } = await browserConnection
+  assert.equal(shouldCheckOnReturn(null, 10_000), false)
+  assert.equal(shouldCheckOnReturn(10_000, 14_999), false)
+  assert.equal(shouldCheckOnReturn(10_000, 15_000), true)
 })

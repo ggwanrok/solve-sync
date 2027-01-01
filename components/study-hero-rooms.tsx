@@ -19,7 +19,7 @@ export function StudyHeroRooms({ rooms }: { rooms: JoinedRoomProgress[] }) {
       <ul id="study-hero-rooms" className="space-y-0.5">
         {visibleRooms.map((room) => (
           <li key={room.id}>
-            <Link href={`/study/${room.id}`} className="block rounded-lg px-3 py-1.5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link href={`/study/${room.id}`} prefetch className="block rounded-lg px-3 py-1.5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="truncate font-medium">{room.name}</span>
                 <span className="shrink-0 text-xs tabular-nums text-hero-foreground/80">{room.period === "daily" ? "오늘" : "이번 주"} {room.solved ?? "—"}/{room.goal}</span>

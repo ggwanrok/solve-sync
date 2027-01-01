@@ -1,10 +1,9 @@
 "use client"
 
 import { MetaList } from "@/components/meta-list"
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { LoaderCircle } from "lucide-react"
-import { loadDashboardRanking } from "@/app/dashboard-actions"
 import { DashboardPagination } from "@/components/dashboard-pagination"
 import { AnimatedNumber } from "@/components/animated-number"
 import { PodiumHoloBadge, PodiumHoloCard } from "@/components/podium-holo"
@@ -19,7 +18,9 @@ import { HeroGrass, HeroPanel, HeroStat, HeroUnit } from "@/components/hero-pane
 import { cn } from "@/lib/utils"
 import { DURATION, EASE, usePageTurn } from "@/lib/motion"
 import { DASHBOARD_PAGE_SIZE, DASHBOARD_RANKING_LABELS, isPodiumRank, type DashboardRankingType, type DashboardRankingPage, type DashboardResult, type ViewerRanking } from "@/lib/dashboard"
-import { useActionTransition } from "@/lib/use-pending-action"
+import { loadRankingPage } from "@/lib/dashboard-data"
+import { useDashboardPage } from "@/lib/use-dashboard-page"
+import { createClient } from "@/utils/supabase/client"
 
 const levelColor = [
   "var(--difficulty-0)",
@@ -29,6 +30,15 @@ const levelColor = [
   "var(--difficulty-4)",
   "var(--difficulty-5)",
 ] as const
+
+const RANKING_TYPES = ["algorithm", "sql"] as const
+
+async function fetchRanking(page: number, rankingType: DashboardRankingType) {
+  const result = await loadRankingPage(createClient(), page, rankingType)
+  // 사진도 함께 미리 받아, 목록이 바뀔 때 이름 첫 글자에서 사진으로 깜빡이지 않게 한다.
+  if (result.ok) for (const { avatarUrl } of result.data.entries) if (avatarUrl) new Image().src = avatarUrl
+  return result
+}
 
 function formatScore(value: number) {
   return new Intl.NumberFormat("ko-KR").format(value)
@@ -121,7 +131,7 @@ function LevelBreakdown({ ranking, rankingType, pending, onTypeChange }: {
           <p className="text-xs text-muted-foreground"><MetaList items={[`총 ${formatScore(total)}문제`, !!ranking?.unknownSolved && `난이도 미확인 ${ranking.unknownSolved}문제`]} /></p>
         </div>
         <div role="group" aria-label="랭킹 유형" className="flex gap-1">
-          {(["algorithm", "sql"] as const).map((type) => (
+          {RANKING_TYPES.map((type) => (
             <button
               key={type}
               type="button"
@@ -169,37 +179,9 @@ export function DashboardRankings({ initialResult, viewerId, viewerName, contrib
   summary: DashboardSummaryFigures | null
   children: ReactNode
 }) {
-  const [data, setData] = useState(initialResult.ok ? initialResult.data : null)
-  const [error, setError] = useState(initialResult.ok ? null : initialResult.message)
-  const [rankingType, setRankingType] = useState<DashboardRankingType>("algorithm")
-  const [pending, run] = useActionTransition()
-
-  function loadPage(page: number, nextType = rankingType) {
-    run(async () => {
-      setError(null)
-      try {
-        const result = await loadDashboardRanking(page, nextType)
-        if (!result.ok) {
-          setError(result.message)
-          return
-        }
-        setData(result.data)
-        setRankingType(nextType)
-      } catch {
-        setError("랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.")
-      }
-    })
-  }
-
-  // 새 풀이가 들어오면(탭으로 돌아올 때 서버가 새 합계를 보냄) 보던 유형과 페이지 그대로 랭킹을 다시 받는다.
+  // 서버가 화면을 새로 보내면(탭으로 돌아올 때 등) 보던 유형과 페이지 그대로 새 순위로 바뀐다.
   // 컴포넌트를 새로 만들지 않으므로 알고리즘/SQL 선택과 숫자 움직임이 그대로 남는다.
-  const seenTotalRef = useRef(summary?.totalSolved)
-  const reload = useEffectEvent(() => { if (data) loadPage(data.page, rankingType) })
-  useEffect(() => {
-    if (seenTotalRef.current === summary?.totalSolved) return
-    seenTotalRef.current = summary?.totalSolved
-    reload()
-  }, [summary?.totalSolved])
+  const { data, group: rankingType, error, pending, loadPage } = useDashboardPage(initialResult, RANKING_TYPES, fetchRanking)
 
   return (
     <>

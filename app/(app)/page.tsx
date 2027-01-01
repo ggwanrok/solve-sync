@@ -37,7 +37,7 @@ export default async function DashboardPage() {
         summary={summary ? { totalSolved: summary.totalSolved, currentStreak: summary.currentStreak } : null}
       >
         {/* 새 풀이가 들어오면(탭으로 돌아올 때 새로 받음) 풀이 기록을 새로 시작해, 위 숫자와 아래 목록이 어긋나지 않게 한다. */}
-        <DashboardSolvesCard key={summary?.totalSolved ?? "none"} initialResult={solvesResult} />
+        <DashboardSolvesCard key={summary?.totalSolved ?? "none"} initialResult={solvesResult} viewerId={user.id} />
       </DashboardRankings>
     </div>
   )

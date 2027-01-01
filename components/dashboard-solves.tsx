@@ -3,35 +3,34 @@
 import { MetaList } from "@/components/meta-list"
 import { ExternalLink, NotebookPen } from "lucide-react"
 import Link from "next/link"
-import { loadDashboardSolves } from "@/app/dashboard-actions"
 import { DashboardPagination } from "@/components/dashboard-pagination"
 import { ProblemDifficultyBadge } from "@/components/difficulty-badge"
 import { ProblemReviewButton } from "@/components/problem-review-button"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { DashboardResult, DashboardSolvesPage } from "@/lib/dashboard"
+import { loadSolvesPage } from "@/lib/dashboard-data"
 import { useDashboardPage } from "@/lib/use-dashboard-page"
 import { PLATFORM_LABELS, problemKey } from "@/lib/problem-platform"
 import { useProblemReview } from "@/lib/use-problem-review"
 import { usePageTurn } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { formatDate } from "@/lib/date-format"
+import { createClient } from "@/utils/supabase/client"
 
-export function DashboardSolvesCard({ initialResult }: { initialResult: DashboardResult<DashboardSolvesPage> }) {
-  const { data, setData, error, pending, loadPage } = useDashboardPage(initialResult, loadDashboardSolves)
+export function DashboardSolvesCard({ initialResult, viewerId }: { initialResult: DashboardResult<DashboardSolvesPage>; viewerId: string }) {
+  const { data, updateData, error, pending, loadPage } = useDashboardPage(initialResult, ["solves"], (page) => loadSolvesPage(createClient(), viewerId, page))
   const reviews = useProblemReview((problem, needsReview) => {
-    setData((current) => current ? {
+    updateData((current) => ({
       ...current,
       entries: current.entries.map((solve) => solve.platform === problem.platform && solve.problem_id === problem.problemId ? { ...solve, needsReview } : solve),
-    } : current)
+    }))
   })
-  // 북마크 저장은 그 버튼만 돌게 하고 페이지 넘김은 막지 않는다. 화면 낭독기용 aria-busy에만 함께 반영한다.
-  const busy = pending || reviews.pendingKeys.size > 0
   const page = data?.page ?? 1
   const pageTurn = usePageTurn("solves", page)
 
   return (
-    <Card className="h-full min-w-0" aria-busy={busy}>
+    <Card className="h-full min-w-0" aria-busy={pending}>
       <CardHeader>
         <CardTitle>풀이 기록</CardTitle>
       </CardHeader>
@@ -48,7 +47,6 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
                   compact
                   title={solve.title || `문제 ${solve.problem_id}`}
                   needsReview={solve.needsReview}
-                  pending={reviews.pendingKeys.has(problemKey(problem))}
                   disabled={pending}
                   onClick={() => reviews.toggle(problem, solve.needsReview)}
                 />
@@ -64,7 +62,7 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
                 <Link
                   // 줄마다 미리 받으면 요청 열 개가 위 메뉴의 미리 받기를 뒤로 밀어낸다.
                   prefetch={false}
-                  href={`/notes?problem=${encodeURIComponent(problemKey(problem))}`}
+                  href={`/notes#${problemKey(problem)}`}
                   aria-label={`${solve.title || `문제 ${solve.problem_id}`} 메모 열기`}
                   title="메모 열기"
                   className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "shrink-0" })}

@@ -9,12 +9,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { filterBookmarkedProblems, type SolvedProblemNote } from "@/lib/problem-memo"
-import { PLATFORM_LABELS, problemKey, type ProblemRef } from "@/lib/problem-platform"
+import { PLATFORM_LABELS, type ProblemRef } from "@/lib/problem-platform"
 import { formatDate } from "@/lib/date-format"
 
-export function ProblemBookmarks({ problems, pendingKeys, onToggle, onOpenMemo }: {
+export function ProblemBookmarks({ problems, onToggle, onOpenMemo }: {
   problems: SolvedProblemNote[]
-  pendingKeys: ReadonlySet<string>
   onToggle: (problem: ProblemRef, needsReview: boolean) => void
   onOpenMemo: (noteId: string) => void
 }) {
@@ -34,7 +33,7 @@ export function ProblemBookmarks({ problems, pendingKeys, onToggle, onOpenMemo }
           <ul className="divide-y divide-border/60">
             {bookmarks.map((problem) => (
               <li key={problem.id} className="flex min-w-0 items-center gap-2 py-3 first:pt-0 last:pb-0 sm:gap-3">
-                <ProblemReviewButton compact title={problem.title} needsReview={problem.needsReview} pending={pendingKeys.has(problemKey(problem))} onClick={() => onToggle(problem, problem.needsReview)} />
+                <ProblemReviewButton compact title={problem.title} needsReview={problem.needsReview} onClick={() => onToggle(problem, problem.needsReview)} />
                 <a href={problem.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 rounded-lg py-1 outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="truncate text-sm font-medium">{problem.title}</span>

@@ -56,12 +56,20 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
   const notificationSettings = new Map<string, { enabled: boolean; lastPokedAt: string | null }>()
   let dailyChampions: StudyDailyChampion[] = []
 
-  if (user && otherMemberIds.length > 0) {
-    const [friendships, outgoingRequests, incomingRequests] = await Promise.all([
+  const [relationships, memberOnly] = await Promise.all([
+    user && otherMemberIds.length > 0 ? Promise.all([
       supabase.from("friendships").select("friend_id").eq("user_id", user.id).in("friend_id", otherMemberIds),
       supabase.from("friend_requests").select("id,receiver_id").eq("sender_id", user.id).eq("status", "pending").in("receiver_id", otherMemberIds),
       supabase.from("friend_requests").select("id,sender_id").eq("receiver_id", user.id).eq("status", "pending").in("sender_id", otherMemberIds),
-    ])
+    ]) : null,
+    isMember ? Promise.all([
+      supabase.rpc("study_room_notification_settings", { target_study: id }),
+      supabase.rpc("study_daily_champions", { target_study: id }),
+    ]) : null,
+  ])
+
+  if (relationships) {
+    const [friendships, outgoingRequests, incomingRequests] = relationships
     const relationshipError = friendships.error || outgoingRequests.error || incomingRequests.error
     if (relationshipError) throw new Error(`참가자 친구 상태를 불러오지 못했어요: ${relationshipError.message}`)
 
@@ -70,11 +78,8 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ id
     for (const request of incomingRequests.data || []) incomingRequestIds.set(request.sender_id, request.id)
   }
 
-  if (isMember) {
-    const [settingsResult, championResult] = await Promise.all([
-      supabase.rpc("study_room_notification_settings", { target_study: id }),
-      supabase.rpc("study_daily_champions", { target_study: id }),
-    ])
+  if (memberOnly) {
+    const [settingsResult, championResult] = memberOnly
     const { data: settings, error: settingsError } = settingsResult
     if (settingsError) throw new Error(`스터디 알림 설정을 불러오지 못했어요: ${settingsError.message}`)
     for (const setting of settings || []) {

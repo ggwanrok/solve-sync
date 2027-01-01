@@ -1,7 +1,7 @@
 "use client"
 
 import { MetaList } from "@/components/meta-list"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
@@ -62,11 +62,10 @@ function initialDraft(problem: SolvedProblemNote): ProblemMemoFields {
 }
 
 
-export function ProblemWorkspace({ initialProblems, initialProblemKey, initialTab = "notes" }: { initialProblems: SolvedProblemNote[]; initialProblemKey?: string; initialTab?: "notes" | "bookmarks" }) {
-  const linkedProblemId = initialProblemKey ? initialProblems.find((problem) => problemKey(problem) === initialProblemKey)?.id : undefined
-  const [tab, setTab] = useState<"notes" | "bookmarks">(initialTab)
+export function ProblemWorkspace({ initialProblems }: { initialProblems: SolvedProblemNote[] }) {
+  const [tab, setTab] = useState<"notes" | "bookmarks">("notes")
   const [problems, setProblems] = useState(initialProblems)
-  const [selectedId, setSelectedId] = useState(() => linkedProblemId || filterProblemNotes(initialProblems, "all", "")[0]?.id || "")
+  const [selectedId, setSelectedId] = useState(() => filterProblemNotes(initialProblems, "all", "")[0]?.id || "")
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<MemoFilter>("all")
   const [drafts, setDrafts] = useState<Record<string, ProblemMemoFields>>(() => Object.fromEntries(
@@ -78,8 +77,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey, initialTa
     setProblems((current) => current.map((problem) => problem.platform === target.platform && problem.problemId === target.problemId ? { ...problem, needsReview } : problem))
   })
   const draftVersions = useRef<Record<string, number>>({})
-  // 바로가기로 들어오면 휴대폰에서도 목록 대신 그 문제의 메모를 먼저 보여 준다.
-  const [mobileEditorOpen, setMobileEditorOpen] = useState(Boolean(linkedProblemId))
+  const [mobileEditorOpen, setMobileEditorOpen] = useState(false)
   const editorHeadingRef = useRef<HTMLHeadingElement>(null)
 
   const [previousProblems, setPreviousProblems] = useState(initialProblems)
@@ -149,11 +147,25 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey, initialTa
     })
   }
 
-  // 바로가기(?problem=)로 들어오면 목록도 그 문제가 보이게 스크롤한다(넓은 화면의 목록은 안쪽 스크롤이 있다).
-  useEffect(() => {
-    if (!linkedProblemId) return
-    document.querySelector(`[data-problem-id="${CSS.escape(linkedProblemId)}"]`)?.scrollIntoView({ block: "nearest" })
-  }, [linkedProblemId])
+  // 바로가기로 들어오면 그 문제의 메모(/notes#플랫폼:문제번호)나 북마크 탭(/notes#bookmarks)을 먼저 연다.
+  // # 뒤는 서버로 가지 않아 미리 받아 둔 문제 화면이 바로 열린다. ?로 넣으면 문제마다 서버를 기다려야 한다.
+  const linkOpenedRef = useRef(false)
+  const openLink = useEffectEvent(() => {
+    const target = window.location.hash.slice(1)
+    if (!target || linkOpenedRef.current) return
+    const linked = problems.find((problem) => problemKey(problem) === target)
+    if (target === "bookmarks") setTab("bookmarks")
+    else if (linked) {
+      setSelectedId(linked.id)
+      // 휴대폰에서도 목록 대신 메모를 먼저 보여 주고, 넓은 화면의 목록(안쪽 스크롤)은 그 문제가 보이게 한다.
+      setMobileEditorOpen(true)
+      document.querySelector(`[data-problem-id="${CSS.escape(linked.id)}"]`)?.scrollIntoView({ block: "nearest" })
+    } else return
+    linkOpenedRef.current = true
+  })
+  // 받아 둔 목록에 아직 없는 문제면 새 목록이 왔을 때 연다. 주소는 화면이 바뀐 다음에 바뀌므로 그리는 동안에는 읽을 수 없다.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useLayoutEffect(() => { openLink() }, [initialProblems])
 
   async function save() {
     if (!selected || !draft || !saves.start(selected.id)) return
@@ -234,7 +246,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey, initialTa
                               <span className="mt-0.5 block truncate text-[11px] text-muted-foreground"><MetaList items={[PLATFORM_LABELS[problem.platform], problem.language || "언어 미확인", formatDate(problem.acceptedAt), dirtyIds.has(problem.id) && "저장 전"]} /></span>
                             </span>
                           </button>
-                          <ProblemReviewButton compact title={problem.title} needsReview={problem.needsReview} pending={reviews.pendingKeys.has(problemKey(problem))} onClick={() => reviews.toggle(problem, problem.needsReview)} />
+                          <ProblemReviewButton compact title={problem.title} needsReview={problem.needsReview} onClick={() => reviews.toggle(problem, problem.needsReview)} />
                         </div>
                       ))}
                     </div>
@@ -260,7 +272,7 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey, initialTa
                         <p className="mt-1 text-xs text-muted-foreground"><MetaList items={[PLATFORM_LABELS[selected.platform], selected.problemType === "sql" ? "SQL" : "알고리즘", selected.language, `${formatDate(selected.acceptedAt)} 해결`, `문제 #${selected.problemId}`]} /></p>
                       </div>
                       <div className="flex shrink-0 flex-wrap gap-2">
-                        <ProblemReviewButton title={selected.title} needsReview={selected.needsReview} pending={reviews.pendingKeys.has(problemKey(selected))} onClick={() => reviews.toggle(selected, selected.needsReview)} />
+                        <ProblemReviewButton title={selected.title} needsReview={selected.needsReview} onClick={() => reviews.toggle(selected, selected.needsReview)} />
                         <Button render={<a href={selected.url} target="_blank" rel="noreferrer" />} nativeButton={false} variant="outline">문제 열기 <ExternalLink /></Button>
                       </div>
                     </div>
@@ -327,7 +339,6 @@ export function ProblemWorkspace({ initialProblems, initialProblemKey, initialTa
         <TabsContent value="bookmarks" keepMounted>
           <ProblemBookmarks
             problems={problems}
-            pendingKeys={reviews.pendingKeys}
             onToggle={reviews.toggle}
             onOpenMemo={(problemId) => {
               setTab("notes")

@@ -10,11 +10,6 @@ export function confirmLeave() {
   return !warning || window.confirm(warning)
 }
 
-// 이미 확인을 받은 이동(새로고침 버튼 등)에서 브라우저의 떠나기 경고가 한 번 더 뜨지 않게 푼다.
-export function allowLeave() {
-  warning = null
-}
-
 // message가 있는 동안 경고를 건다. 없으면(저장했거나 되돌렸으면) 푼다.
 export function useLeaveGuard(message: string | null) {
   useEffect(() => {

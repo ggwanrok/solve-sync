@@ -4,11 +4,10 @@ import { Bookmark } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-// pending: 이 북마크를 저장하는 중(스피너). disabled: 다른 일(페이지 불러오기 등) 때문에 잠시 못 누름(스피너 없음).
-export function ProblemReviewButton({ needsReview, title, pending, disabled = false, compact = false, onClick }: {
+// 누르면 저장을 기다리지 않고 바로 바뀐다(useProblemReview). disabled: 페이지를 불러오는 동안 잠시 못 누름.
+export function ProblemReviewButton({ needsReview, title, disabled = false, compact = false, onClick }: {
   needsReview: boolean
   title: string
-  pending: boolean
   disabled?: boolean
   compact?: boolean
   onClick: () => void
@@ -20,8 +19,7 @@ export function ProblemReviewButton({ needsReview, title, pending, disabled = fa
       variant={compact ? "ghost" : needsReview ? "secondary" : "outline"}
       size={compact ? "icon" : "default"}
       className={cn(needsReview && "text-primary")}
-      disabled={pending || disabled}
-      aria-busy={pending}
+      disabled={disabled}
       aria-pressed={needsReview}
       aria-label={label}
       title={label}

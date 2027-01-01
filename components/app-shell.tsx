@@ -4,8 +4,8 @@ import { Popover } from "@base-ui/react/popover"
 import { RefreshCw, UserRound } from "lucide-react"
 import { MotionConfig } from "motion/react"
 import Link, { useLinkStatus } from "next/link"
-import { usePathname } from "next/navigation"
-import { Suspense, useCallback, useState } from "react"
+import { usePathname, useRouter } from "next/navigation"
+import { Suspense, useCallback, useState, useTransition } from "react"
 import { Logo } from "@/components/logo"
 import { ContributionGraph, type ContributionDay } from "@/components/contribution-graph"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { StudyNotificationInbox } from "@/lib/study-notification"
 import { CountBadge } from "@/components/count-badge"
-import { allowLeave, confirmLeave } from "@/lib/leave-guard"
 import { authenticatedFetch } from "@/lib/authenticated-fetch"
 
 export type ShellUser = AccountUser & { pendingFriendRequestCount: number }
@@ -128,7 +127,8 @@ function ProfileMenu({ user, contributions, refreshLabel, refreshPending, onRefr
 }
 
 export function AppShell({ children, user, contributions, notificationInbox }: { children: React.ReactNode; user: ShellUser; contributions: ContributionDay[]; notificationInbox: StudyNotificationInbox }) {
-  const [refreshPending, setRefreshPending] = useState(false)
+  const router = useRouter()
+  const [refreshPending, startRefresh] = useTransition()
   // 알림함과 받은 친구 요청 수. 서버가 레이아웃을 새로 그리면(탭으로 돌아올 때 등) 그 값을 따르고,
   // 벨을 열거나 알림을 읽으면 이 둘만 새로 받는다(페이지 전체를 다시 그리지 않게).
   const [seed, setSeed] = useState({ inbox: notificationInbox, pendingFriendRequestCount: user.pendingFriendRequestCount })
@@ -161,16 +161,8 @@ export function AppShell({ children, user, contributions, notificationInbox }: {
           ? "연동 방법"
         : null
 
-  function refreshCurrentPage() {
-    // 저장하지 않은 메모가 있으면 먼저 묻고, 확인했으면 브라우저 경고는 다시 띄우지 않는다.
-    // 그래서 새로고침이 취소될 일이 없어 진행 표시는 페이지가 바뀔 때까지 그대로 둔다.
-    if (!confirmLeave()) return
-    allowLeave()
-    setRefreshPending(true)
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => window.location.reload())
-    })
-  }
+  // 화면을 비우지 않고 서버의 내용을 모두 새로 받는다. 저장하지 않은 메모는 그대로 남는다.
+  const refreshCurrentPage = () => startRefresh(() => router.refresh())
 
   return (
     // 동작 줄이기 설정이면 motion/react의 자리 이동, 크기 움직임을 끈다 (CSS 쪽은 globals.css).
