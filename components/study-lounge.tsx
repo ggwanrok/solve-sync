@@ -575,7 +575,7 @@ export function StudyLounge({
 
   return (
     <Card className="h-fit lg:sticky lg:top-20">
-      <CardHeader className="flex-row items-center gap-2">
+      <CardHeader className="flex flex-row items-center gap-2">
         <MessageSquare className="size-4 text-muted-foreground" />
         <CardTitle className="text-base">스터디 라운지</CardTitle>
         <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground" aria-live="polite">

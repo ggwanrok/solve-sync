@@ -171,7 +171,7 @@ export default async function FriendsPage() {
         />
         <Card className="grid min-h-[26rem] grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-0 py-0 lg:min-h-0">
           <section className="flex min-h-0 flex-col gap-5 py-5">
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">받은 요청</CardTitle>
               {receivedRequests.length > 0 && <CountBadge count={receivedRequests.length} />}
             </CardHeader>
@@ -198,7 +198,7 @@ export default async function FriendsPage() {
           </section>
 
           <section className="flex min-h-0 flex-col gap-5 border-t py-5">
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">보낸 요청</CardTitle>
               {sentRequests.length > 0 && <Badge variant="secondary">{sentRequests.length}</Badge>}
             </CardHeader>
