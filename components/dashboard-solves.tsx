@@ -62,6 +62,8 @@ export function DashboardSolvesCard({ initialResult }: { initialResult: Dashboar
                   <span className="sr-only">새 탭에서 문제 열기</span>
                 </a>
                 <Link
+                  // 줄마다 미리 받으면 요청 열 개가 위 메뉴의 미리 받기를 뒤로 밀어낸다.
+                  prefetch={false}
                   href={`/notes?problem=${encodeURIComponent(problemKey(problem))}`}
                   aria-label={`${solve.title || `문제 ${solve.problem_id}`} 메모 열기`}
                   title="메모 열기"
