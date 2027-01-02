@@ -148,6 +148,20 @@ export function ChatDock({ viewerId }: { viewerId: string }) {
     return () => document.removeEventListener("keydown", onKeyDown)
   }, [closeWindow, panelOpen, windowShown])
 
+  // 채팅 바깥을 누르면 목록과 대화창을 함께 접는다(다시 열면 보던 대화와 쓰던 글이 그대로다).
+  // 메뉴·대화상자·토스트는 앱 틀 밖(포털)에 그려지므로 바깥으로 치지 않는다.
+  // capture: 누른 것이 "대화하기"라면 먼저 접고 나서 그 버튼이 다시 열게 한다.
+  useEffect(() => {
+    if (!panelOpen) return
+    function onClick(event: MouseEvent) {
+      const target = event.target as Node
+      const inChat = [toggleRef, panelRef, windowRef].some((ref) => ref.current?.contains(target))
+      if (!inChat && toggleRef.current?.parentElement?.contains(target)) setPanelOpen(false)
+    }
+    document.addEventListener("click", onClick, true)
+    return () => document.removeEventListener("click", onClick, true)
+  }, [panelOpen])
+
   // 휴대폰에서 채팅 안의 링크(라운지 "스터디룸으로 이동" 등)로 다른 화면에 가면 화면을 덮은 목록과 대화창을 닫는다.
   // 링크 이동과 겹치지 않게, 이때는 쌓아 둔 대화창 기록을 걷어 내지(history.back) 않는다.
   const keepHistoryRef = useRef(false)
